@@ -190,23 +190,6 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                         ),
                       ),
                       SizedBox(height: 22.h),
-                      FadeSlideIn(
-                        delay: const Duration(milliseconds: 340),
-                        child: OutlinedButton.icon(
-                          onPressed: _logoutUser,
-                          icon: const Icon(Icons.logout_rounded),
-                          label: const Text('تسجيل الخروج'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFFC94B55),
-                            side: const BorderSide(color: Color(0xFFE9B7BC)),
-                            minimumSize: Size.fromHeight(48.h),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15.r)),
-                            textStyle: TextStyle(
-                                fontSize: 14.sp, fontWeight: FontWeight.w800),
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -250,11 +233,6 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                         color: Colors.white,
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w800)),
-              ),
-              IconButton(
-                tooltip: 'تسجيل الخروج',
-                onPressed: _logoutUser,
-                icon: const Icon(Icons.logout_rounded, color: Colors.white),
               ),
             ]),
             SizedBox(height: 8.h),

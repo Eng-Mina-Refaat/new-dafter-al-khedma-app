@@ -177,7 +177,18 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
                 Text('الكروت اللي حصل عليها',
                     style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: _ink)),
                 const SizedBox(height: 8),
-                CardStatsSection(student: student, options: _classInfo?.attendanceOptions ?? const []),
+                CardStatsSection(
+                  student: student,
+                  options: _classInfo?.attendanceOptions ?? const [],
+                  onDeleteWarning: (date, option) {
+                    context.read<StudentCubit>().deleteWarning(
+                          widget.classId,
+                          student.id,
+                          date,
+                          option,
+                        );
+                  },
+                ),
               ],
             ),
           ),

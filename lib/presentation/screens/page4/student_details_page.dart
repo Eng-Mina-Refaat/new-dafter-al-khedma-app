@@ -263,7 +263,18 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
                 const SizedBox(height: 16),
                 Text('الكروت اللي حصل عليها', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15.sp)),
                 const SizedBox(height: 10),
-                CardStatsSection(student: student, options: classOptions),
+                CardStatsSection(
+                  student: student,
+                  options: classOptions,
+                  onDeleteWarning: (date, option) {
+                    context.read<StudentCubit>().deleteWarning(
+                          widget.classId,
+                          student.id,
+                          date,
+                          option,
+                        );
+                  },
+                ),
                 const SizedBox(height: 12),
                 Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: () => Navigator.pop(sheetContext), child: const Text('إغلاق'))),
               ],

@@ -48,9 +48,15 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
     try {
       final repo = StudentRepository();
       final map = <String, List<StudentModel>>{};
-      for (final c in widget.classes) {
-        map[c.id] = await repo.getStudents(c.id);
+
+      // تحميل البيانات بشكل متوازٍ لتحسين الأداء
+      final futures = widget.classes.map((c) => repo.getStudents(c.id)).toList();
+      final results = await Future.wait(futures);
+
+      for (int i = 0; i < widget.classes.length; i++) {
+        map[widget.classes[i].id] = results[i];
       }
+
       final stats = MeetingStats.fromClasses(widget.classes, map);
       if (!mounted) return;
       setState(() {

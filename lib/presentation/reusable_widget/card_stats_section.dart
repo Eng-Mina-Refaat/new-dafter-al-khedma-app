@@ -10,10 +10,14 @@ class CardStatsSection extends StatelessWidget {
   /// كروت الفصل بالترتيب (اختياري). لو موجودة بتظهر حتى الكروت اللي عددها صفر.
   final List<String> options;
 
+  /// دالة اختيارية لحذف تحذير (عند توفرها تظهر زر حذف لكل تحذير)
+  final void Function(String date, String option)? onDeleteWarning;
+
   const CardStatsSection({
     super.key,
     required this.student,
     this.options = const [],
+    this.onDeleteWarning,
   });
 
   static const Color _ink = Color(0xFF302942);
@@ -91,6 +95,14 @@ class CardStatsSection extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (onDeleteWarning != null)
+                      IconButton(
+                        icon: Icon(Icons.delete_outline_rounded, color: _red, size: 18.sp),
+                        tooltip: 'حذف هذا التحذير',
+                        onPressed: () => onDeleteWarning!(w.date, w.option),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
                   ],
                 ),
               )),

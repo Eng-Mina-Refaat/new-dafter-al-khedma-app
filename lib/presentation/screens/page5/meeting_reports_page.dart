@@ -115,8 +115,13 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
       final byClassDate = <String, Map<String, Map<String, int>>>{};
       final cutoff = _lastFriday(DateTime.now());
 
-      for (final c in _classes) {
-        final students = await repo.getStudents(c.id);
+      // تحميل البيانات بشكل متوازٍ لتحسين الأداء
+      final studentsFutures = _classes.map((c) => repo.getStudents(c.id)).toList();
+      final studentsResults = await Future.wait(studentsFutures);
+
+      for (int i = 0; i < _classes.length; i++) {
+        final c = _classes[i];
+        final students = studentsResults[i];
         map[c.id] = students;
         final months = <String, _MonthAgg>{};
         final meetingDatesByMonth = <String, Set<String>>{};

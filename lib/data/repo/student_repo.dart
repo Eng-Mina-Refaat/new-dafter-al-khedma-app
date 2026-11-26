@@ -41,6 +41,52 @@ class StudentRepository {
     }
   }
 
+  /// تحسين الأداء: جلب ملخص إحصائي للفصل فقط (بدون بيانات الحضور الكاملة)
+  Future<Map<String, dynamic>> getClassStatsSummary(String classId) async {
+    try {
+      final doc = await _firestore
+          .collection('classes')
+          .doc(classId)
+          .get(const GetOptions(source: Source.cache));
+      if (doc.exists && doc.data()?['statsSummary'] != null) {
+        return Map<String, dynamic>.from(doc.data()!['statsSummary']);
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  /// تحسين الأداء: جلب عدد المخدومين والنقاط الإجمالية فقط (استعلام خفيف)
+  Future<({int studentsCount, int totalPoints, int totalWarnings})> getLightStats(
+      String classId) async {
+    final snapshot = await _firestore
+        .collection('classes')
+        .doc(classId)
+        .collection('students')
+        .get(const GetOptions(source: Source.cache));
+
+    int totalPoints = 0;
+    int totalWarnings = 0;
+
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      totalPoints += (data['points'] as num?)?.toInt() ?? 0;
+      final attendance = data['attendance'] as Map<String, dynamic>?;
+      if (attendance != null) {
+        attendance.forEach((date, options) {
+          if (options is Map) {
+            options.forEach((option, checked) {
+              if (checked == true && StudentModel.isWarningOption(option)) {
+                totalWarnings++;
+              }
+            });
+          }
+        });
+      }
+    }
+
+    return (studentsCount: snapshot.docs.length, totalPoints: totalPoints, totalWarnings: totalWarnings);
+  }
+
   /// نقاط الكروت المحفوظة في الفصل (قراءة فقط، ولو مش موجودة بترجع فاضية).
   Future<Map<String, int>> getCardPoints(String classId) async {
     try {
@@ -105,6 +151,46 @@ class StudentRepository {
             classId: classId, cardPoints: cardPoints))
         .toList();
     return (students: students, hasMore: hasMore);
+  }
+
+  /// تحسين الأداء: جلب بيانات مخدومين خفيفة (اسم، كود، نقاط، تحذيرات فقط - بدون attendance)
+  Future<List<StudentModel>> getStudentsLight(String classId) async {
+    final snapshot = await _firestore
+        .collection('classes')
+        .doc(classId)
+        .collection('students')
+        .get(const GetOptions(source: Source.cache));
+
+    return snapshot.docs
+        .map((doc) {
+          final data = doc.data();
+          final attendance = data['attendance'] as Map<String, dynamic>?;
+          int warningsCount = 0;
+          if (attendance != null) {
+            attendance.forEach((date, options) {
+              if (options is Map) {
+                options.forEach((option, checked) {
+                  if (checked == true && StudentModel.isWarningOption(option)) {
+                    warningsCount++;
+                  }
+                });
+              }
+            });
+          }
+          return StudentModel(
+            id: doc.id,
+            name: data['name'] ?? '',
+            code: data['code'] ?? '',
+            classId: classId,
+            phone: data['phone']?.toString() ?? '',
+            details: data['details']?.toString() ?? '',
+            birthDate: DateTime.tryParse(data['birthDate']?.toString() ?? '') ?? DateTime(2000),
+            attendance: {},
+            points: (data['points'] as num?)?.toInt() ?? 0,
+            warningReasons: {},
+          ).copyWith(points: (data['points'] as num?)?.toInt() ?? 0);
+        })
+        .toList();
   }
 
   /// إحصائيات مجمّعة خفيفة للفصل بدون تحميل كل سجلات الحضور بالتفصيل للـ UI.
@@ -228,6 +314,33 @@ class StudentRepository {
               ? FieldValue.delete()
               : reason.trim(),
     });
+  }
+
+  /// حذف تحذير واحد فقط من سجل المخدوم (يمسح سبب التحذير وكارت التحذير من التاريخ المحدد)
+  Future<void> deleteWarning(
+    String classId,
+    String studentId,
+    String date,
+    String option,
+  ) async {
+    final batch = _firestore.batch();
+    final studentRef = _firestore
+        .collection('classes')
+        .doc(classId)
+        .collection('students')
+        .doc(studentId);
+
+    // حذف سبب التحذير
+    batch.update(studentRef, {
+      FieldPath(['warningReasons', date, option]): FieldValue.delete(),
+    });
+
+    // إلغاء كارت التحذير من الحضور (ضبطه على false)
+    batch.update(studentRef, {
+      FieldPath(['attendance', date, option]): false,
+    });
+
+    await batch.commit();
   }
 
   Future<String> _generateUniqueCode() async {
