@@ -1,5 +1,6 @@
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/business_logic/user_cubit/user_state.dart';
+import 'package:absence_management/presentation/reusable_widget/auth_widgets.dart';
 import 'package:absence_management/presentation/screens/page1/login_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,9 +20,6 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _isPasswordVisible = false;
-
-  static const Color primaryColor = Color.fromARGB(255, 169, 127, 251);
-  static const Color buttonColor = Color(0xFF82ad2e);
 
   @override
   void dispose() {
@@ -46,15 +44,18 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryColor,
+      backgroundColor: AuthColors.purple,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: primaryColor,
+        backgroundColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        foregroundColor: Colors.white,
+        centerTitle: true,
         title: const Text(
           'تسجيل مستخدم جديد',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-        centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
       body: BlocListener<UserCubit, UserState>(
@@ -95,68 +96,130 @@ class _RegisterPageState extends State<RegisterPage> {
             );
           }
         },
-        child: SafeArea(
-          child: Form(key: _formKey, child: _buildContent()),
+        child: AuthBackground(
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 24.h),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: 440.w),
+                  child: Form(key: _formKey, child: _buildContent()),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 
   Widget _buildContent() {
-    return Padding(
-      padding: EdgeInsets.all(18.0.r),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 20),
-            _buildRegistrationHeader(),
-            const SizedBox(height: 30),
-            _buildTextField(
-              keyboardType: TextInputType.name,
-              controller: _nameController,
-              hintText: 'أدخل اسمك',
-              validator: _validateName,
-              prefixIcon: const Icon(Icons.person),
-            ),
-            SizedBox(height: 20.h),
-            _buildTextField(
-              keyboardType: TextInputType.phone,
-              controller: _phoneController,
-              hintText: 'أدخل رقم الهاتف',
-              maxLines: 11,
-              validator: _validatePhoneNumber,
-              prefixIcon: const Icon(Icons.phone),
-            ),
-            SizedBox(height: 10.h),
-            _buildTextField(
-              keyboardType: TextInputType.emailAddress,
-              controller: _emailController,
-              hintText: 'أدخل البريد الإلكتروني',
-              validator: _validateEmail,
-              prefixIcon: const Icon(Icons.email),
-            ),
-            SizedBox(height: 20.h),
-            _buildPasswordField(),
-            SizedBox(height: 32.h),
-            _buildRegisterButton(),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FadeSlideIn(
+          beginOffset: const Offset(0, -.15),
+          child: _buildRegistrationHeader(),
         ),
-      ),
+        SizedBox(height: 20.h),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 150),
+          child: AuthCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 220),
+                  child: AuthField(
+                    keyboardType: TextInputType.name,
+                    controller: _nameController,
+                    hint: 'الاسم',
+                    validator: _validateName,
+                    icon: Icons.person_rounded,
+                    textInputAction: TextInputAction.next,
+                  ),
+                ),
+                SizedBox(height: 14.h),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 290),
+                  child: AuthField(
+                    keyboardType: TextInputType.phone,
+                    controller: _phoneController,
+                    hint: 'رقم الهاتف',
+                    maxLength: 11,
+                    validator: _validatePhoneNumber,
+                    icon: Icons.phone_rounded,
+                    textInputAction: TextInputAction.next,
+                  ),
+                ),
+                SizedBox(height: 14.h),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 360),
+                  child: AuthField(
+                    keyboardType: TextInputType.emailAddress,
+                    controller: _emailController,
+                    hint: 'البريد الإلكتروني',
+                    validator: _validateEmail,
+                    icon: Icons.email_rounded,
+                    textInputAction: TextInputAction.next,
+                  ),
+                ),
+                SizedBox(height: 14.h),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 430),
+                  child: _buildPasswordField(),
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  'كلمة المرور 8 أحرف على الأقل وتحتوي على حروف وأرقام.',
+                  style: TextStyle(fontSize: 11.sp, color: Colors.black45),
+                ),
+                SizedBox(height: 20.h),
+                AuthButton(
+                  label: 'تسجيل',
+                  icon: Icons.check_circle_outline_rounded,
+                  onPressed: _submitForm,
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 14.h),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 520),
+          child: Center(
+            child: TextButton(
+              onPressed: () => Navigator.maybePop(context),
+              child: Text(
+                'عندي حساب بالفعل؟ تسجيل الدخول',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13.sp,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildPasswordField() {
-    return _buildTextField(
+    return AuthField(
       keyboardType: TextInputType.text,
       controller: _passwordController,
-      hintText: 'أدخل كلمة المرور',
+      hint: 'كلمة المرور',
       validator: _validatePassword,
       obscureText: !_isPasswordVisible,
-      prefixIcon: const Icon(Icons.lock),
+      icon: Icons.lock_rounded,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => _submitForm(),
       suffixIcon: IconButton(
         icon: Icon(
-          _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+          _isPasswordVisible
+              ? Icons.visibility_rounded
+              : Icons.visibility_off_rounded,
           color: Colors.grey,
         ),
         onPressed: () =>
@@ -168,90 +231,29 @@ class _RegisterPageState extends State<RegisterPage> {
   Widget _buildRegistrationHeader() {
     return Column(
       children: [
-        Container(
-          padding: EdgeInsets.all(13.r),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: const Color.fromARGB(147, 0, 0, 0),
-                blurRadius: 10,
-                spreadRadius: 1.r,
-              ),
-            ],
-          ),
-          child: Icon(
-            Icons.person_add,
-            size: 46.sp,
-            color: primaryColor,
-          ),
-        ),
-        const SizedBox(height: 16),
+        SizedBox(height: kToolbarHeight * .6),
+        const PopInBadge(icon: Icons.person_add_alt_1_rounded, size: 38),
+        SizedBox(height: 14.h),
         Text(
           'أنشئ حساب جديد',
           style: TextStyle(
-            fontSize: 22.sp,
-            fontWeight: FontWeight.bold,
+            fontSize: 24.sp,
+            fontWeight: FontWeight.w900,
             color: Colors.white,
           ),
           textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 6.h),
         Text(
-          'يرجى إدخال بياناتك لإنشاء حساب جديد',
+          'أدخل بياناتك وهيراجعها المسؤول قبل تفعيل الحساب',
           style: TextStyle(
-            fontSize: 14.sp,
-            color: Colors.white,
+            fontSize: 13.sp,
+            color: Colors.white.withOpacity(.9),
+            fontWeight: FontWeight.w600,
           ),
           textAlign: TextAlign.center,
         ),
       ],
-    );
-  }
-
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String hintText,
-    required TextInputType keyboardType,
-    required String? Function(String?) validator,
-    required Widget prefixIcon,
-    bool obscureText = false,
-    int? maxLines,
-    Widget? suffixIcon,
-  }) {
-    return TextFormField(
-      controller: controller,
-      validator: validator,
-      maxLength: maxLines,
-      obscureText: obscureText,
-      keyboardType: keyboardType,
-      textDirection: TextDirection.rtl,
-      style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-      decoration: InputDecoration(
-        fillColor: Colors.white,
-        filled: true,
-        hintText: hintText,
-        prefixIcon: prefixIcon,
-        suffixIcon: suffixIcon,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(11.r),
-          borderSide: BorderSide.none,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRegisterButton() {
-    return ElevatedButton(
-      onPressed: _submitForm,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: buttonColor,
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-        padding: EdgeInsets.symmetric(vertical: 13.r),
-      ),
-      child: const Text('تسجيل'),
     );
   }
 

@@ -64,55 +64,89 @@ class CompetitionCubit extends Cubit<CompetitionState> {
     }
   }
 
+  /// بيرجّع نتيجة المخدوم لو حل المسابقة قبل كده، أو null لو لسه ما حلهاش.
+  /// عمدًا بيرمي الخطأ لو الفحص فشل (نت وحش مثلًا) — علشان ما نسمحش بالدخول
+  /// على سبيل الغلط، وصفحة المسابقات بتعرض رسالة "حاول تاني".
+  Future<CompetitionResultModel?> getUserSolvedResult({
+    required String classId,
+    required String competitionId,
+    required String userId,
+  }) async {
+    final snapshot = await FirebaseFirestore.instance
+        .collection('classes')
+        .doc(classId)
+        .collection('competitions')
+        .doc(competitionId)
+        .collection('results')
+        .where('userId', isEqualTo: userId)
+        .limit(1)
+        .get();
+    if (snapshot.docs.isEmpty) return null;
+    try {
+      return CompetitionResultModel.fromMap(snapshot.docs.first.data());
+    } catch (_) {
+      // مستند قديم ناقص بيانات: برضو معناه إنه حل المسابقة.
+      return CompetitionResultModel(
+        userId: userId,
+        userName: '',
+        competitionId: competitionId,
+        completedAt: DateTime.now(),
+        totalQuestions: 0,
+        correctAnswers: 0,
+        score: 0,
+      );
+    }
+  }
+
+  /// بيحفظ نتيجة المخدوم وإجاباته. بيرمي الخطأ لو الحفظ فشل.
   Future<void> saveCompetitionResult(
       {required String classId,
       required String competitionId,
       required int totalQuestions,
-      required int correctAnswers}) async {
-    try {
-      // الحصول على المستخدم الحالي
-      final user = FirebaseAuth.instance.currentUser;
-      if (user == null) {
-        throw Exception('لا يوجد مستخدم مسجل');
-      }
-
-      // جلب اسم المستخدم
-      final userDoc = await FirebaseFirestore.instance
-          .collection('classes')
-          .doc(classId)
-          .collection('students')
-          .doc(user.uid)
-          .get();
-
-      final userName =
-          userDoc.data()?['name'] ?? user.email ?? 'مستخدم غير معروف';
-
-      // حساب الدرجة
-      final score = (correctAnswers / totalQuestions) * 100;
-
-      // إنشاء نموذج النتيجة
-      final result = CompetitionResultModel(
-        userId: user.uid,
-        userName: userName,
-        competitionId: competitionId,
-        completedAt: DateTime.now(),
-        totalQuestions: totalQuestions,
-        correctAnswers: correctAnswers,
-        score: score,
-      );
-
-      // حفظ النتيجة في Firestore
-      await FirebaseFirestore.instance
-          .collection('classes')
-          .doc(classId)
-          .collection('competitions')
-          .doc(competitionId)
-          .collection('results')
-          .add(result.toMap());
-    } catch (e) {
-      // التعامل مع الأخطاء
-      print('خطأ في حفظ نتيجة المسابقة: $e');
+      required int correctAnswers,
+      Map<String, int>? answers}) async {
+    // الحصول على المستخدم الحالي
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      throw Exception('لا يوجد مستخدم مسجل');
     }
+
+    // جلب اسم المستخدم
+    final userDoc = await FirebaseFirestore.instance
+        .collection('classes')
+        .doc(classId)
+        .collection('students')
+        .doc(user.uid)
+        .get();
+
+    final userName =
+        userDoc.data()?['name'] ?? user.email ?? 'مستخدم غير معروف';
+
+    // حساب الدرجة
+    final score =
+        totalQuestions == 0 ? 0.0 : (correctAnswers / totalQuestions) * 100;
+
+    final result = CompetitionResultModel(
+      userId: user.uid,
+      userName: userName,
+      competitionId: competitionId,
+      completedAt: DateTime.now(),
+      totalQuestions: totalQuestions,
+      correctAnswers: correctAnswers,
+      score: score,
+      answers: answers,
+    );
+
+    // معرّف المستند = uid المخدوم: يعني مستند واحد بس لكل مخدوم في كل مسابقة،
+    // حتى لو اتبعت الطلب مرتين.
+    await FirebaseFirestore.instance
+        .collection('classes')
+        .doc(classId)
+        .collection('competitions')
+        .doc(competitionId)
+        .collection('results')
+        .doc(user.uid)
+        .set(result.toMap());
   }
 
   // دالة لاسترجاع نتائج المسابقة

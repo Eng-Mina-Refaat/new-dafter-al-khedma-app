@@ -1,5 +1,6 @@
 import 'package:absence_management/data/models/audit_log_model.dart';
 import 'package:absence_management/data/repo/audit_repository.dart';
+import 'package:absence_management/presentation/screens/admin_pages/admin_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
@@ -471,6 +472,9 @@ class _AuditLogPageState extends State<AuditLogPage> {
       );
     }
     return AppBar(
+      // في تبويب الأدمن مفيش صفحة قبلها نرجعلها، فنشيل السهم.
+      // أمين الاجتماع بيفتح السجل من صفحته فيفضل السهم عنده.
+      automaticallyImplyLeading: !_isAdminView,
       title: Text(widget.title),
       actions: [
         IconButton(
@@ -478,6 +482,12 @@ class _AuditLogPageState extends State<AuditLogPage> {
           icon: const Icon(Icons.refresh_rounded),
           onPressed: _loading ? null : _load,
         ),
+        if (_isAdminView)
+          IconButton(
+            tooltip: 'تسجيل الخروج',
+            icon: const Icon(Icons.logout_rounded),
+            onPressed: () => AdminUi.logout(context),
+          ),
       ],
     );
   }

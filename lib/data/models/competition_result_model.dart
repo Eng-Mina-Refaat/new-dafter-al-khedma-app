@@ -9,6 +9,9 @@ class CompetitionResultModel {
   final int correctAnswers;
   final double score;
 
+  /// إجابات المخدوم: رقم السؤال -> رقم الاختيار اللي اختاره (-1 = من غير إجابة).
+  final Map<String, int>? answers;
+
   CompetitionResultModel({
     required this.userId,
     required this.userName,
@@ -17,6 +20,7 @@ class CompetitionResultModel {
     required this.totalQuestions,
     required this.correctAnswers,
     required this.score,
+    this.answers,
   });
 
   // تحويل الكائن إلى خريطة (Map) لحفظه في Firestore
@@ -29,6 +33,7 @@ class CompetitionResultModel {
       'totalQuestions': totalQuestions,
       'correctAnswers': correctAnswers,
       'score': score,
+      if (answers != null) 'answers': answers,
     };
   }
 
@@ -41,7 +46,9 @@ class CompetitionResultModel {
       completedAt: (map['completedAt'] as Timestamp).toDate(),
       totalQuestions: map['totalQuestions'],
       correctAnswers: map['correctAnswers'],
-      score: map['score'].toDouble(),
+      score: (map['score'] as num).toDouble(),
+      answers: (map['answers'] as Map?)
+          ?.map((k, v) => MapEntry(k.toString(), (v as num).toInt())),
     );
   }
 }

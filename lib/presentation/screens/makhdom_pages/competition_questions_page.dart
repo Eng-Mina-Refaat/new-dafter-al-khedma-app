@@ -30,17 +30,24 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
   bool isSubmitted = false;
   int score = 0;
 
-  late Timer _timer;
+  Timer? _timer;
   int remainingTime = 0;
+
+  /// بيتم الإرسال دلوقتي (يمنع الضغط المتكرر).
+  bool _sending = false;
+
+  bool get _hasTimer => widget.competition.timer > 0;
 
   @override
   void initState() {
     super.initState();
     remainingTime = widget.competition.timer * 60;
-    _startTimer();
+    // لو المسابقة من غير وقت (0) منشغلش العداد خالص.
+    if (_hasTimer) _startTimer();
   }
 
   void _startTimer() {
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (remainingTime > 0) {
         setState(() {
@@ -52,60 +59,74 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
     });
   }
 
-  void _submitAnswers() async {
-    if (isSubmitted) return;
+  Future<void> _submitAnswers() async {
+    if (isSubmitted || _sending) return;
+    _sending = true;
+    _timer?.cancel();
+    if (mounted) setState(() {});
 
     try {
-      _timer.cancel();
       int correctCount = 0;
-      correctAnswersStatus.clear();
+      final statuses = <bool>[];
+      final answers = <String, int>{};
 
       for (int i = 0; i < widget.competition.questions.length; i++) {
         final question = widget.competition.questions[i];
 
         String? selectedAnswer = userAnswers[i];
-        bool isCorrect = selectedAnswer != null &&
-            question.options.indexOf(selectedAnswer) == question.correctAnswer;
+        final selectedIndex =
+            selectedAnswer == null ? -1 : question.options.indexOf(selectedAnswer);
+        bool isCorrect = selectedIndex == question.correctAnswer;
 
-        correctAnswersStatus.add(isCorrect);
+        statuses.add(isCorrect);
+        answers['$i'] = selectedIndex;
         if (isCorrect) correctCount++;
       }
 
-      setState(() {
-        score = correctCount;
-        isSubmitted = true;
-      });
+      final cubit = context.read<CompetitionCubit>();
+      final userId = FirebaseAuth.instance.currentUser!.uid;
 
-      // Check if user has solved before
-      bool hasSolvedBefore = await context
-          .read<CompetitionCubit>()
-          .checkUserSolveCompetitionBefore(
-            classId: widget.competition.classId,
-            competitionId: widget.competition.id,
-            userId: FirebaseAuth.instance.currentUser!.uid,
-          );
-
-      if (hasSolvedBefore) {
+      // أمان إضافي: لو اتحلت من جهاز تاني أثناء ما كان بيحل.
+      final previous = await cubit.getUserSolvedResult(
+        classId: widget.competition.classId,
+        competitionId: widget.competition.id,
+        userId: userId,
+      );
+      if (!mounted) return;
+      if (previous != null) {
         _showAlreadySubmittedDialog();
         return;
       }
 
-      // Save competition result
-      await context.read<CompetitionCubit>().saveCompetitionResult(
-            classId: widget.competition.classId,
-            competitionId: widget.competition.id,
-            totalQuestions: widget.competition.questions.length,
-            correctAnswers: correctCount,
-          );
+      // حفظ النتيجة والإجابات (بيرمي خطأ لو فشل).
+      await cubit.saveCompetitionResult(
+        classId: widget.competition.classId,
+        competitionId: widget.competition.id,
+        totalQuestions: widget.competition.questions.length,
+        correctAnswers: correctCount,
+        answers: answers,
+      );
+      if (!mounted) return;
 
-      // Show result dialog
+      // منكشفش الصح والغلط غير بعد ما الإجابات تتحفظ فعلًا.
+      setState(() {
+        correctAnswersStatus = statuses;
+        score = correctCount;
+        isSubmitted = true;
+      });
       _showResultDialog();
     } catch (e) {
-      // Handle any unexpected errors
-      print('Error submitting competition: $e');
+      debugPrint('Error submitting competition: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('حدث خطأ أثناء تقديم المسابقة')),
+        const SnackBar(
+            content: Text('تعذر إرسال الإجابات، تأكد من الإنترنت وحاول تاني')),
       );
+      // لو لسه فيه وقت نكمل العداد، ولو خلص يدوس إرسال تاني.
+      if (_hasTimer && remainingTime > 0) _startTimer();
+    } finally {
+      _sending = false;
+      if (mounted) setState(() {});
     }
   }
 
@@ -114,9 +135,9 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text("المشاركة في المسابقة"),
+        title: const Text("تم الحل من قبل"),
         content: const Text(
-            "لقد شاركت في المسابقة سابقًا، لا يمكنك المشاركة مرة أخرى."),
+            "انت دخلت وحليت المسابقة دي قبل كده وإجاباتك اتبعتت، ومينفعش تشارك فيها تاني."),
         actions: [
           TextButton(
             onPressed: () {
@@ -132,11 +153,12 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
 
   void _showResultDialog() {
     Future.delayed(Duration.zero, () {
+      if (!mounted) return;
       showDialog(
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
-          title: const Text("النتيجة النهائية"),
+          title: const Text("تم إرسال إجاباتك"),
           content: Text(
             "لقد حصلت على $score من ${widget.competition.questions.length}",
             textAlign: TextAlign.center,
@@ -163,7 +185,7 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
@@ -178,8 +200,9 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
           children: [
             Text(widget.competition.title,
                 style: const TextStyle(color: Colors.white)),
-            Text(_formatTime(remainingTime),
-                style: const TextStyle(color: Colors.white, fontSize: 18)),
+            if (_hasTimer)
+              Text(_formatTime(remainingTime),
+                  style: const TextStyle(color: Colors.white, fontSize: 18)),
           ],
         ),
         centerTitle: true,
@@ -224,7 +247,7 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
                           title: Text(option),
                           value: option,
                           groupValue: userAnswers[index],
-                          onChanged: isSubmitted
+                          onChanged: (isSubmitted || _sending)
                               ? null
                               : (value) {
                                   setState(() {
@@ -244,9 +267,16 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
       floatingActionButton: isSubmitted
           ? null
           : FloatingActionButton.extended(
-              onPressed: _submitAnswers,
-              label: const Text("إرسال الإجابات"),
-              icon: const Icon(Icons.check),
+              onPressed: _sending ? null : _submitAnswers,
+              label: Text(_sending ? "جارٍ الإرسال..." : "إرسال الإجابات"),
+              icon: _sending
+                  ? SizedBox(
+                      width: 18.r,
+                      height: 18.r,
+                      child: const CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Icon(Icons.check),
             ),
     );
   }

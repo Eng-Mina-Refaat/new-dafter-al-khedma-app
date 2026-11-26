@@ -1,8 +1,10 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:absence_management/business_logic/competition_cubit/competition_cubit.dart';
 import 'package:absence_management/data/models/competition_model.dart';
+import 'package:absence_management/data/models/competition_result_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/competition_questions_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -30,6 +32,101 @@ class _CompetitionsForMakhdomPageState
 
   static const Color _purple = Color(0xFF7552C8);
   static const Color _ink = Color(0xFF302942);
+
+  /// بيمنع الضغط المتكرر أثناء فحص "هل حل المسابقة قبل كده؟".
+  bool _checking = false;
+
+  /// بيفتح المسابقة بس لو المخدوم ما حلهاش قبل كده، وإلا بيعرض رسالة.
+  Future<void> _openCompetition(CompetitionModel competition) async {
+    if (_checking) return;
+    setState(() => _checking = true);
+    try {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) throw Exception('المستخدم غير مسجل دخول');
+
+      final previous = await context
+          .read<CompetitionCubit>()
+          .getUserSolvedResult(
+            classId: competition.classId,
+            competitionId: competition.id,
+            userId: uid,
+          );
+      if (!mounted) return;
+
+      if (previous != null) {
+        await _showAlreadySolvedDialog(competition, previous);
+        return;
+      }
+
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => CompetitionQuestionsPage(
+            competition: competition,
+            studentModel: widget.studentModel,
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('تعذر التحقق من حالة المسابقة، تأكد من الإنترنت وحاول تاني')),
+      );
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
+  }
+
+  Future<void> _showAlreadySolvedDialog(
+      CompetitionModel competition, CompetitionResultModel previous) {
+    final hasScore = previous.totalQuestions > 0;
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22.r)),
+        icon: Container(
+          padding: EdgeInsets.all(12.r),
+          decoration: const BoxDecoration(
+              color: Color(0xFFEAF4DD), shape: BoxShape.circle),
+          child: Icon(Icons.verified_rounded,
+              color: const Color(0xFF548B2A), size: 34.sp),
+        ),
+        title: const Text('تم الحل من قبل', textAlign: TextAlign.center),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(
+            'انت دخلت وحليت مسابقة "${competition.title}" قبل كده، وإجاباتك اتبعتت.\nمينفعش تدخلها تاني.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13.sp, height: 1.6),
+          ),
+          if (hasScore) ...[
+            SizedBox(height: 12.h),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1ECFA),
+                borderRadius: BorderRadius.circular(14.r),
+              ),
+              child: Text(
+                'درجتك: ${previous.correctAnswers} من ${previous.totalQuestions}',
+                style: TextStyle(
+                    color: _purple,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 14.sp),
+              ),
+            ),
+          ],
+        ]),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('حسنًا'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +162,12 @@ class _CompetitionsForMakhdomPageState
             return ListView(
               padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
               children: [
+                if (_checking)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: 10.h),
+                    child: const LinearProgressIndicator(
+                        color: _purple, minHeight: 3),
+                  ),
                 Container(
                   padding: EdgeInsets.all(18.r),
                   decoration: BoxDecoration(
@@ -134,17 +237,7 @@ class _CompetitionsForMakhdomPageState
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(18.r),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => CompetitionQuestionsPage(
-                  competition: competition,
-                  studentModel: widget.studentModel,
-                ),
-              ),
-            );
-          },
+          onTap: _checking ? null : () => _openCompetition(competition),
           child: Padding(
             padding: EdgeInsets.all(14.r),
             child: Row(

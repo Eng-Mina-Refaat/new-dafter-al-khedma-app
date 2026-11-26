@@ -1,6 +1,7 @@
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/data/repo/student_repo.dart';
+import 'package:absence_management/presentation/reusable_widget/auth_widgets.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/competitions_for_makhdom_page.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_home.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_login_page.dart';
@@ -31,6 +32,7 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
   }
 
   Future<void> _loadUserData() async {
+    _errorMessage = null;
     try {
       final userId = _auth.currentUser?.uid;
       if (userId != null) {
@@ -135,91 +137,268 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
       );
     }
 
+    final name = (_userData?.name ?? '').trim();
+    final initial = name.isEmpty ? '?' : String.fromCharCode(name.runes.first);
+
+    // مفيش AppBar هنا: الصفحة دي هي الرئيسية للمخدوم فمفيش سهم رجوع.
     return Scaffold(
       backgroundColor: const Color(0xFFF6F5FA),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF7552C8),
-        foregroundColor: Colors.white,
-        centerTitle: true,
-        title: const Text('حساب المخدوم'),
-        actions: [
-          IconButton(tooltip: 'تسجيل الخروج', onPressed: _logoutUser, icon: const Icon(Icons.logout_rounded)),
-        ],
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: EdgeInsets.all(20.r),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight - 40.h),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: 480.w),
+      body: RefreshIndicator(
+        color: const Color(0xFF7552C8),
+        onRefresh: _loadUserData,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          children: [
+            _header(name, initial),
+            Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 480.w),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(18.w, 22.h, 18.w, 28.h),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.all(22.r),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFF7552C8), Color(0xFF9679D5)], begin: Alignment.topRight, end: Alignment.bottomLeft),
-                          borderRadius: BorderRadius.circular(24.r),
-                        ),
-                        child: Column(children: [
-                          CircleAvatar(radius: 35.r, backgroundColor: Colors.white.withOpacity(.18), child: const Icon(Icons.person_rounded, color: Colors.white, size: 38)),
-                          SizedBox(height: 12.h),
-                          Text('أهلاً ${_userData?.name ?? ''}', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 21.sp, fontWeight: FontWeight.w800)),
-                          SizedBox(height: 6.h),
-                          Text('من هنا تقدر تتابع بياناتك ونقاطك ومسابقات الفصل.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 12.sp, height: 1.5)),
-                        ]),
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 100),
+                        child: Text('الخدمات',
+                            style: TextStyle(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w900,
+                                color: const Color(0xFF302942))),
                       ),
-                      SizedBox(height: 22.h),
-                      _actionCard(
-                        title: 'تفاصيل المخدوم',
-                        subtitle: 'عرض بياناتك ونقاطك والكروت اللي حصلت عليها',
-                        icon: Icons.badge_outlined,
-                        onTap: _navigateToMakhdomHome,
+                      SizedBox(height: 10.h),
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 180),
+                        child: _actionCard(
+                          title: 'تفاصيل المخدوم',
+                          subtitle: 'بياناتك ونقاطك والكروت اللي حصلت عليها',
+                          icon: Icons.badge_rounded,
+                          color: const Color(0xFF7552C8),
+                          onTap: _navigateToMakhdomHome,
+                        ),
                       ),
                       SizedBox(height: 12.h),
-                      _actionCard(
-                        title: 'المسابقات',
-                        subtitle: 'عرض المسابقات المتاحة للفصل',
-                        icon: Icons.emoji_events_outlined,
-                        onTap: _navigateToMakhdomCompetitionsPage,
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 260),
+                        child: _actionCard(
+                          title: 'المسابقات',
+                          subtitle: 'المسابقات المتاحة لفصلك وحلّها',
+                          icon: Icons.emoji_events_rounded,
+                          color: const Color(0xFFDE8B32),
+                          onTap: _navigateToMakhdomCompetitionsPage,
+                        ),
+                      ),
+                      SizedBox(height: 22.h),
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 340),
+                        child: OutlinedButton.icon(
+                          onPressed: _logoutUser,
+                          icon: const Icon(Icons.logout_rounded),
+                          label: const Text('تسجيل الخروج'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFFC94B55),
+                            side: const BorderSide(color: Color(0xFFE9B7BC)),
+                            minimumSize: Size.fromHeight(48.h),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15.r)),
+                            textStyle: TextStyle(
+                                fontSize: 14.sp, fontWeight: FontWeight.w800),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 
+  Widget _header(String name, String initial) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF6A47BD), Color(0xFF9679D5)],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(34.r)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF7552C8).withOpacity(.28),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 26.h),
+          child: Column(children: [
+            Row(children: [
+              SizedBox(width: 48.r),
+              Expanded(
+                child: Text('حساب المخدوم',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w800)),
+              ),
+              IconButton(
+                tooltip: 'تسجيل الخروج',
+                onPressed: _logoutUser,
+                icon: const Icon(Icons.logout_rounded, color: Colors.white),
+              ),
+            ]),
+            SizedBox(height: 8.h),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 800),
+              curve: Curves.elasticOut,
+              builder: (_, v, child) => Transform.scale(scale: v, child: child),
+              child: Container(
+                padding: EdgeInsets.all(4.r),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withOpacity(.25),
+                ),
+                child: CircleAvatar(
+                  radius: 38.r,
+                  backgroundColor: Colors.white,
+                  child: Text(
+                    initial,
+                    style: TextStyle(
+                        fontSize: 32.sp,
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFF7552C8)),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 12.h),
+            FadeSlideIn(
+              delay: const Duration(milliseconds: 120),
+              child: Text('أهلاً $name',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 21.sp,
+                      fontWeight: FontWeight.w900)),
+            ),
+            SizedBox(height: 4.h),
+            Text('من هنا تتابع بياناتك ونقاطك ومسابقات الفصل',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: Colors.white.withOpacity(.85), fontSize: 12.sp)),
+            SizedBox(height: 16.h),
+            FadeSlideIn(
+              delay: const Duration(milliseconds: 220),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  _headerChip(Icons.stars_rounded, 'النقاط',
+                      '${_userData?.points ?? 0}'),
+                  SizedBox(width: 10.w),
+                  _headerChip(Icons.tag_rounded, 'الكود',
+                      (_userData?.code ?? '').isEmpty ? '-' : _userData!.code),
+                ],
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _headerChip(IconData icon, String label, String value) => Container(
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(.16),
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: Colors.white.withOpacity(.22)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, color: Colors.white, size: 18.sp),
+          SizedBox(width: 6.w),
+          Text('$label: ',
+              style: TextStyle(color: Colors.white70, fontSize: 12.sp)),
+          Text(value,
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w900)),
+        ]),
+      );
+
   Widget _actionCard({
     required String title,
     required String subtitle,
     required IconData icon,
+    required Color color,
     required VoidCallback onTap,
-  }) => Card(
-    color: Colors.white,
-    elevation: 1,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17.r)),
-    child: ListTile(
-      onTap: onTap,
-      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 9.h),
-      leading: Container(
-        width: 46.r,
-        height: 46.r,
-        decoration: BoxDecoration(color: const Color(0xFFEDE7FA), borderRadius: BorderRadius.circular(14.r)),
-        child: Icon(icon, color: const Color(0xFF7552C8), size: 24.sp),
-      ),
-      title: Text(title, style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: const Color(0xFF302942))),
-      subtitle: Text(subtitle, style: TextStyle(fontSize: 11.sp, color: Colors.black54)),
-      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: Color(0xFF7552C8)),
-    ),
-  );
-
+  }) =>
+      Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20.r),
+          border: Border.all(color: const Color(0xFFECE8F4)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(.04),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20.r),
+            onTap: onTap,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
+              child: Row(children: [
+                Container(
+                  width: 52.r,
+                  height: 52.r,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [color.withOpacity(.95), color.withOpacity(.70)],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    ),
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                  child: Icon(icon, color: Colors.white, size: 27.sp),
+                ),
+                SizedBox(width: 13.w),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title,
+                            style: TextStyle(
+                                fontSize: 15.5.sp,
+                                fontWeight: FontWeight.w900,
+                                color: const Color(0xFF302942))),
+                        SizedBox(height: 3.h),
+                        Text(subtitle,
+                            style: TextStyle(
+                                fontSize: 11.5.sp, color: Colors.black54)),
+                      ]),
+                ),
+                Icon(Icons.arrow_forward_ios_rounded,
+                    size: 16.sp, color: color),
+              ]),
+            ),
+          ),
+        ),
+      );
 }

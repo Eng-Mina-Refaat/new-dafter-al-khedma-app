@@ -2,6 +2,7 @@
 
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/business_logic/user_cubit/user_state.dart';
+import 'package:absence_management/presentation/reusable_widget/auth_widgets.dart';
 import 'package:absence_management/presentation/screens/admin_pages/admin_home_page.dart';
 import 'package:absence_management/presentation/screens/page0/splash_page.dart';
 import 'package:absence_management/presentation/screens/page1/register_page.dart';
@@ -26,10 +27,6 @@ class _LoginPageState extends State<LoginPage> {
   bool _isPasswordVisible = false;
   bool _isLoading = false;
   bool _navigationInitialized = false;
-
-  // استخراج الألوان كمتغيرات ثابتة على مستوى التطبيق
-  static const Color primaryColor = Color.fromARGB(255, 169, 127, 251);
-  static const Color buttonColor = Color(0xFF82ad2e);
 
   @override
   void dispose() {
@@ -213,18 +210,17 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: primaryColor,
+      backgroundColor: AuthColors.purple,
       body: BlocListener<UserCubit, UserState>(
         listener: _handleUserState,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            child: Form(
-              key: _formKey,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: 690.h),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 14.0.r),
-                  child: _buildContent(690.h),
+        child: AuthBackground(
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 20.h),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: 440.w),
+                  child: Form(key: _formKey, child: _buildContent()),
                 ),
               ),
             ),
@@ -262,116 +258,158 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Widget _buildContent(double size) {
+  Widget _buildContent() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(height: 20.h),
-        Text(
-          'دفتر الخدمة',
-          style: TextStyle(
-            fontSize: 24.sp,
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        SizedBox(height: 20.h),
-        _buildHeaderImage(200.h),
-        SizedBox(height: 20.h),
-        Text(
-          'تنظيم ومتابعة حضور المخدومين بشكل فعّال',
-          style: TextStyle(
-            fontSize: 17.sp,
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        SizedBox(height: 25.h),
-        CustomTextField(
-          controller: _emailController,
-          hintText: 'أدخل البريد الإلكتروني',
-          validator: _validateEmail,
-          keyboardType: TextInputType.emailAddress,
-        ),
-        SizedBox(height: 20.h),
-        _buildPasswordField(),
-        Row(
-          children: [
-            TextButton(
-                onPressed: () {
-                  final email = _emailController.text.trim();
-                  if (email.isNotEmpty) {
-                    resetUserPassword(context, email);
-                  } else {
-                    _showMessageDialog(
-                        context, 'تحذير', 'يرجى إدخال البريد الإلكتروني');
-                  }
-                },
-                child: Text(
-                  'نسيت كلمة المرور؟',
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontSize: 15.sp),
-                )),
-          ],
-        ),
-        SizedBox(height: 20.h),
-        _isLoading
-            ? const CircularProgressIndicator(color: buttonColor)
-            : CustomButton(
-                label: 'تسجيل الدخول',
-                onPressed: _submitForm,
-                width: 160.w,
+        FadeSlideIn(
+          beginOffset: const Offset(0, -.15),
+          child: Column(children: [
+            const PopInBadge(icon: Icons.menu_book_rounded, size: 38),
+            SizedBox(height: 14.h),
+            Text(
+              'دفتر الخدمة',
+              style: TextStyle(
+                fontSize: 27.sp,
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
               ),
-        SizedBox(height: 20.h),
-        CustomButton(
-          label: 'تسجيل مستخدم جديد',
-          onPressed: _isLoading ? null : _navigateToRegisterPage,
-          width: 200.w,
+            ),
+            SizedBox(height: 4.h),
+            Text(
+              'تنظيم ومتابعة حضور المخدومين بشكل فعّال',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13.sp,
+                color: Colors.white.withOpacity(.9),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ]),
         ),
-        SizedBox(height: 30.h),
-        _buildFooter(context),
+        SizedBox(height: 20.h),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 150),
+          child: AuthCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeaderImage(),
+                SizedBox(height: 18.h),
+                Text(
+                  'تسجيل دخول الخادم',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w800,
+                    color: AuthColors.ink,
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                AuthField(
+                  controller: _emailController,
+                  hint: 'البريد الإلكتروني',
+                  icon: Icons.email_rounded,
+                  validator: _validateEmail,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                ),
+                SizedBox(height: 14.h),
+                _buildPasswordField(),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: _isLoading ? null : _onForgotPassword,
+                    child: Text(
+                      'نسيت كلمة المرور؟',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: AuthColors.purple,
+                        fontSize: 13.sp,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                AuthButton(
+                  label: 'تسجيل الدخول',
+                  icon: Icons.login_rounded,
+                  loading: _isLoading,
+                  onPressed: _submitForm,
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 16.h),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 300),
+          child: AuthButton(
+            label: 'تسجيل مستخدم جديد',
+            icon: Icons.person_add_alt_1_rounded,
+            outlined: true,
+            onPressed: _isLoading ? null : _navigateToRegisterPage,
+          ),
+        ),
+        SizedBox(height: 26.h),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 420),
+          child: _buildFooter(context),
+        ),
       ],
     );
   }
 
+  void _onForgotPassword() {
+    final email = _emailController.text.trim();
+    if (email.isNotEmpty) {
+      resetUserPassword(context, email);
+    } else {
+      _showMessageDialog(context, 'تحذير', 'يرجى إدخال البريد الإلكتروني');
+    }
+  }
+
   Widget _buildPasswordField() {
-    return CustomTextField(
+    return AuthField(
       controller: _passwordController,
-      hintText: 'أدخل كلمة المرور',
+      hint: 'كلمة المرور',
+      icon: Icons.lock_rounded,
       validator: _validatePassword,
       keyboardType: TextInputType.visiblePassword,
       obscureText: !_isPasswordVisible,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) {
+        if (!_isLoading) _submitForm();
+      },
       suffixIcon: IconButton(
         icon: Icon(
-          _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+          _isPasswordVisible
+              ? Icons.visibility_rounded
+              : Icons.visibility_off_rounded,
           color: Colors.grey,
         ),
         onPressed: () {
           if (mounted) {
-            setState(() {
-              _isPasswordVisible = !_isPasswordVisible;
-            });
+            setState(() => _isPasswordVisible = !_isPasswordVisible);
           }
         },
       ),
     );
   }
 
-  Widget _buildHeaderImage(double size) {
+  Widget _buildHeaderImage() {
     return Container(
-      width: 280.w,
-      height: 200.h,
+      height: 130.h,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18.r),
+        color: const Color(0xFFF1ECFA),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(18.r),
         child: Image.asset(
           'assets/images/back.jpg',
           fit: BoxFit.cover,
+          width: double.infinity,
         ),
       ),
     );
@@ -473,107 +511,5 @@ class _LoginPageState extends State<LoginPage> {
         );
       }
     }
-  }
-}
-
-// ملف custom_text_fields.dart
-class CustomTextField extends StatelessWidget {
-  final TextEditingController controller;
-  final String hintText;
-  final String? Function(String?) validator;
-  final TextInputType keyboardType;
-  final bool obscureText;
-  final Widget? suffixIcon;
-
-  const CustomTextField({
-    super.key,
-    required this.controller,
-    required this.hintText,
-    required this.validator,
-    this.keyboardType = TextInputType.text,
-    this.obscureText = false,
-    this.suffixIcon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      validator: validator,
-      keyboardType: keyboardType,
-      obscureText: obscureText,
-      textDirection: TextDirection.rtl,
-      style: const TextStyle(
-        color: Colors.black,
-        fontWeight: FontWeight.bold,
-      ),
-      decoration: InputDecoration(
-        fillColor: Colors.white,
-        filled: true,
-        hintText: hintText,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF82ad2e), width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.red, width: 2),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.red, width: 2),
-        ),
-        errorStyle: const TextStyle(
-          color: Colors.white, // لون نص الخطأ أبيض ليظهر على الخلفية الأرجوانية
-          fontWeight: FontWeight.bold,
-        ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        suffixIcon: suffixIcon,
-      ),
-    );
-  }
-}
-
-// ملف custom_buttons.dart
-class CustomButton extends StatelessWidget {
-  final String label;
-  final VoidCallback? onPressed;
-  final double width;
-
-  const CustomButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    required this.width,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF82ad2e),
-          foregroundColor: Colors.white,
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          elevation: 3,
-          disabledBackgroundColor: const Color.fromARGB(202, 131, 173, 46),
-        ),
-        child: Text(label),
-      ),
-    );
   }
 }

@@ -169,15 +169,6 @@ class _AllClassesPageState extends State<AllClassesPage> {
     return Scaffold(
       backgroundColor: AdminUi.background,
       appBar: AdminUi.appBar(context, 'كل الفصول', actions: [
-        PopupMenuButton<String>(
-          tooltip: 'أدوات الاجتماع',
-          onSelected: (value) {
-            if (value == 'search') _openGlobalStudentSearch();
-          },
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: 'search', child: Text('بحث عالمي عن مخدوم')),
-          ],
-        ),
         IconButton(tooltip: 'تحديث', onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
       ]),
       body: BlocBuilder<ClassCubit, ClassState>(
@@ -227,6 +218,8 @@ class _AllClassesPageState extends State<AllClassesPage> {
                   ],
                 ),
                 SizedBox(height: 12.h),
+                _globalSearchButton(),
+                SizedBox(height: 12.h),
                 AdminUi.searchField(
                   controller: _searchController,
                   hint: 'ابحث بالكنيسة أو الفصل أو الكود',
@@ -257,6 +250,59 @@ class _AllClassesPageState extends State<AllClassesPage> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  /// زرار البحث العالمي عن مخدوم: واضح ومعمول كبطاقة كاملة بدل قائمة مخفية.
+  Widget _globalSearchButton() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF7552C8), Color(0xFF9B7BE0)],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(18.r),
+        boxShadow: [
+          BoxShadow(
+            color: AdminUi.purple.withOpacity(.28),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18.r),
+          onTap: _openGlobalStudentSearch,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 13.h),
+            child: Row(children: [
+              Container(
+                width: 44.r,
+                height: 44.r,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(.18),
+                  borderRadius: BorderRadius.circular(14.r),
+                ),
+                child: Icon(Icons.travel_explore_rounded, color: Colors.white, size: 25.sp),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('بحث عالمي عن مخدوم',
+                      style: TextStyle(color: Colors.white, fontSize: 15.sp, fontWeight: FontWeight.w800)),
+                  SizedBox(height: 2.h),
+                  Text('بالاسم أو الكود أو رقم الهاتف في كل الفصول',
+                      style: TextStyle(color: Colors.white.withOpacity(.82), fontSize: 11.sp)),
+                ]),
+              ),
+              Icon(Icons.arrow_forward_ios_rounded, color: Colors.white.withOpacity(.9), size: 16.sp),
+            ]),
+          ),
+        ),
       ),
     );
   }
