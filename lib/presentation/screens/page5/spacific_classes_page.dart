@@ -1,0 +1,853 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:absence_management/core/saved_access.dart';
+import 'package:absence_management/data/models/class_model.dart';
+import 'package:absence_management/data/repo/class_repository.dart';
+import 'package:absence_management/presentation/screens/admin_pages/class_details_page.dart';
+import 'package:absence_management/data/models/student_model.dart';
+import 'package:absence_management/data/repo/student_repo.dart';
+import 'package:absence_management/presentation/reusable_widget/manage_cards_dialog.dart';
+import 'package:absence_management/presentation/screens/page0/splash_page.dart';
+import 'package:absence_management/presentation/screens/page5/registration_tracking_page.dart';
+import 'package:absence_management/presentation/screens/page5/meeting_stats_page.dart';
+import 'package:absence_management/presentation/screens/page5/meeting_reports_page.dart';
+import 'package:absence_management/presentation/screens/page5/global_student_search_page.dart';
+import 'package:absence_management/data/services/meeting_export_service.dart';
+import 'package:absence_management/presentation/screens/admin_pages/audit_log_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:absence_management/business_logic/Class_cubit/class_cubit.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+/// صفحة "جميع الفصول" لأمين الاجتماع (الدخول بكود أمين الاجتماع).
+class SpacificClassesPage extends StatefulWidget {
+  final String adminCode;
+  const SpacificClassesPage({
+    super.key,
+    required this.adminCode,
+  });
+
+  @override
+  State<SpacificClassesPage> createState() => _SpacificClassesPageState();
+}
+
+class _SpacificClassesPageState extends State<SpacificClassesPage> {
+  static const Color _purple = Color(0xFF7552C8);
+  static const Color _purpleDark = Color(0xFF5740A0);
+  static const Color _green = Color(0xFF82AD2E);
+  static const Color _ink = Color(0xFF302942);
+  static const Color _red = Color(0xFFC94B55);
+
+  Set<String> expandedItems = {};
+  final Map<String, Future<List<StudentModel>>> _studentsByClass = {};
+
+  Future<List<StudentModel>> _loadClassStudents(String classId) =>
+      _studentsByClass.putIfAbsent(
+          classId, () => StudentRepository().getStudents(classId));
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<ClassCubit>().fetchClassesByAdminCode(widget.adminCode);
+  }
+
+  Future<void> _refresh() async {
+    _studentsByClass.clear();
+    await context.read<ClassCubit>().fetchClassesByAdminCode(widget.adminCode);
+  }
+
+  void _toggleExpanded(String classId) {
+    setState(() {
+      if (expandedItems.contains(classId)) {
+        expandedItems.remove(classId);
+      } else {
+        expandedItems.add(classId);
+      }
+    });
+  }
+
+  Future<void> deleteClass(String id) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          icon: const Icon(Icons.delete_forever_rounded, color: _red),
+          title: const Text('حذف فصل'),
+          content: const Text(
+            'هل انت متأكد من حذف الفصل؟\n'
+            'هيتم حذف كل المخدومين من قاعدة البيانات ومن حسابات الدخول. لا يمكن التراجع.',
+            style: TextStyle(color: _red, fontWeight: FontWeight.bold),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('لا', style: TextStyle(color: Colors.black87)),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: _red),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('نعم، احذف'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    try {
+      final result = await context.read<ClassCubit>().deleteClass(id);
+      if (!mounted) return;
+      Navigator.of(context).pop(); // loading
+      final authMsg = (result['authFailed'] ?? 0) > 0
+          ? ' (تعذر حذف ${result['authFailed']} حساب دخول — ممكن يكونوا غيّروا الباسورد)'
+          : '';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'تم حذف الفصل و${result['firestoreDeleted'] ?? 0} مخدوم$authMsg',
+          ),
+        ),
+      );
+      await _refresh();
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('فشل حذف الفصل: $e')),
+      );
+    }
+  }
+
+  void _codeDialog({
+    required String title,
+    required String message,
+    required String hint,
+    required String successMessage,
+    required void Function(String code) onSave,
+  }) {
+    final TextEditingController codeController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(title),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(message,
+                  style: TextStyle(fontSize: 13.sp, color: Colors.black54)),
+              const SizedBox(height: 16),
+              TextField(
+                controller: codeController,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
+                decoration: InputDecoration(hintText: hint),
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final code = codeController.text.trim();
+                if (code.isEmpty) return;
+                onSave(code);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(successMessage)),
+                );
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SplashPage()),
+                  (route) => false,
+                );
+              },
+              child: const Text('حفظ'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void updateClassCode(ClassModel classModel) => _codeDialog(
+        title: 'تعديل كود الفصل',
+        message: 'الرجاء إدخال كود الفصل الجديد',
+        hint: 'أدخل كود الفصل الجديد',
+        successMessage: 'تم تحديث كود الفصل بنجاح',
+        onSave: (code) =>
+            context.read<ClassCubit>().updateClassCode(classModel, code),
+      );
+
+  void updateAdminCode(ClassModel classModel) => _codeDialog(
+        title: 'تعديل كود الأمين',
+        message: 'الرجاء إدخال كود أمين الاجتماع الجديد',
+        hint: 'أدخل كود الأمين الجديد',
+        successMessage: 'تم تحديث كود امين الاجتماع بنجاح',
+        onSave: (code) =>
+            context.read<ClassCubit>().updateAdminCode(classModel, code),
+      );
+
+  /// إدارة كروت الفصل: تعديل النقاط، حذف كروت، وإضافة كروت جديدة.
+  Future<void> _manageCards(ClassModel classModel) async {
+    final result = await showManageCardsDialog(context, classModel);
+    if (result == null || !mounted) return;
+    try {
+      await ClassRepository()
+          .updateCards(classModel.id, result.options, result.cardPoints);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم حفظ الكروت والنقاط بنجاح')),
+      );
+      await _refresh();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر حفظ الكروت: $e')),
+      );
+    }
+  }
+
+  Future<void> _resetClassPoints(ClassModel classModel) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: Icon(Icons.restart_alt_rounded, color: Colors.orange.shade800),
+        title: Text('تصفير نقاط ${classModel.shortName}'),
+        content: const Text(
+            'هيتم مسح كل الكروت والنقاط وأسباب التحذير المسجلة لكل مخدومين الفصل. '
+            'الخطوة دي مش ممكن التراجع عنها، فيفضل تعمل تصدير Excel من صفحة الفصل الأول.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.orange.shade800),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('تصفير الكل'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      final count = await StudentRepository().resetClassPoints(classModel.id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم تصفير نقاط $count مخدوم')),
+      );
+      await _refresh();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر تصفير النقاط: $e')),
+      );
+    }
+  }
+
+
+  void _openTracking(List<ClassModel> classes) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => RegistrationTrackingPage(classes: classes),
+    ));
+  }
+
+  void _openMeetingStats(List<ClassModel> classes) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => MeetingStatsPage(classes: classes),
+    ));
+  }
+
+  void _openReports(List<ClassModel> classes) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => MeetingReportsPage(classes: classes),
+    ));
+  }
+
+
+  void _openGlobalSearch(List<ClassModel> classes) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => GlobalStudentSearchPage(classes: classes),
+    ));
+  }
+
+  Future<void> _exportMeeting(List<ClassModel> classes) async {
+    try {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('جاري تجهيز ملف الاجتماع بالكامل...')),
+      );
+      final repo = StudentRepository();
+      final data = <String, List<StudentModel>>{};
+      for (final c in classes) {
+        data[c.id] = await repo.getStudents(c.id);
+      }
+      await MeetingExportService().exportMeeting(
+        classes: classes,
+        studentsByClass: data,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('فشل تصدير الاجتماع: $e')),
+      );
+    }
+  }
+
+  void _openAuditLog() {
+    final state = context.read<ClassCubit>().state;
+    final ids = state is ClassLoaded ? state.classes.map((c) => c.id).toList() : <String>[];
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => AuditLogPage(
+        adminCode: widget.adminCode,
+        classIds: ids,
+        title: 'سجل عمليات الاجتماع',
+      ),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF6F5FA),
+      appBar: AppBar(
+        backgroundColor: _purple,
+        centerTitle: true,
+        actions: [
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: 6.w),
+            child: TextButton.icon(
+              onPressed: () async {
+                await SavedAccess.clear();
+                if (!context.mounted) return;
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const SplashPage()),
+                  (route) => false,
+                );
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                backgroundColor: Colors.white.withOpacity(.14),
+                padding: EdgeInsets.symmetric(horizontal: 10.w),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r)),
+              ),
+              icon: const Icon(Icons.logout_rounded, size: 19),
+              label: Text('خروج',
+                  style: TextStyle(
+                      fontSize: 13.sp, fontWeight: FontWeight.bold)),
+            ),
+          ),
+        ],
+        title: Text(
+          'جميع الفصول',
+          style: TextStyle(
+              fontSize: 21.sp,
+              fontWeight: FontWeight.bold,
+              color: Colors.white),
+        ),
+      ),
+      body: BlocBuilder<ClassCubit, ClassState>(
+        builder: (context, state) {
+          if (state is ClassLoading) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (state is ClassLoaded) {
+            final classes = List<ClassModel>.from(state.classes)
+              ..sort((a, b) {
+                final byName = a.className.compareTo(b.className);
+                return byName != 0 ? byName : a.shortName.compareTo(b.shortName);
+              });
+            return RefreshIndicator(
+              onRefresh: _refresh,
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 28.h),
+                children: [
+                  _buildHeader(classes),
+                  SizedBox(height: 12.h),
+                  _buildToolsPanel(classes),
+                  SizedBox(height: 14.h),
+                  if (classes.isEmpty)
+                    _emptyState()
+                  else
+                    ...classes.map(_buildClassCard),
+                ],
+              ),
+            );
+          } else if (state is ClassError) {
+            return Center(child: Text(state.message));
+          } else {
+            return const Center(child: Text('لا توجد بيانات'));
+          }
+        },
+      ),
+    );
+  }
+
+  Widget _buildHeader(List<ClassModel> classes) {
+    final churches = classes.map((c) => c.churchName).where((c) => c.isNotEmpty).toSet();
+    return Container(
+      padding: EdgeInsets.all(18.r),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [_purple, _purpleDark],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+        ),
+        borderRadius: BorderRadius.circular(22.r),
+        boxShadow: [
+          BoxShadow(color: _purple.withOpacity(.18), blurRadius: 16, offset: const Offset(0, 7)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Container(
+              padding: EdgeInsets.all(10.r),
+              decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(.15),
+                  borderRadius: BorderRadius.circular(14.r)),
+              child: Icon(Icons.account_tree_rounded, color: Colors.white, size: 24.sp),
+            ),
+            SizedBox(width: 11.w),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('متابعة فصول الاجتماع',
+                    style: TextStyle(color: Colors.white, fontSize: 17.sp, fontWeight: FontWeight.w800)),
+                SizedBox(height: 3.h),
+                Text(churches.isEmpty ? 'كود الأمين: ${widget.adminCode}' : churches.join(' • '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white70, fontSize: 11.sp)),
+              ]),
+            ),
+          ]),
+          SizedBox(height: 14.h),
+          Text('عدد الفصول: ${classes.length}',
+              style: TextStyle(color: Colors.white, fontSize: 13.sp, fontWeight: FontWeight.w700)),
+          SizedBox(height: 4.h),
+          Text('اضغط على الفصل لعرض مخدوميه، وتحت كل فصل أزرار تعديل الكروت والأكواد.',
+              style: TextStyle(color: Colors.white70, fontSize: 11.sp, height: 1.5)),
+        ],
+      ),
+    );
+  }
+
+  /// لوحة أدوات الاجتماع: كل أداة بأيقونة واسم ووصف قصير.
+  Widget _buildToolsPanel(List<ClassModel> classes) {
+    final disabled = classes.isEmpty;
+    final tools = <({String label, String hint, IconData icon, Color color, VoidCallback? onTap})>[
+      (
+        label: 'متابعة التسجيل',
+        hint: 'مين سجّل آخر اجتماع',
+        icon: Icons.fact_check_rounded,
+        color: _purple,
+        onTap: disabled ? null : () => _openTracking(classes),
+      ),
+      (
+        label: 'إحصائيات الاجتماع',
+        hint: 'ترتيب الفصول والنقاط',
+        icon: Icons.bar_chart_rounded,
+        color: const Color(0xFF3D7BD9),
+        onTap: disabled ? null : () => _openMeetingStats(classes),
+      ),
+      (
+        label: 'تقارير ومقارنات',
+        hint: 'مقارنة شهرين والحضور',
+        icon: Icons.analytics_rounded,
+        color: _green,
+        onTap: disabled ? null : () => _openReports(classes),
+      ),
+      (
+        label: 'سجل العمليات',
+        hint: 'مين عدّل إيه ومتى',
+        icon: Icons.history_rounded,
+        color: const Color(0xFFB7791F),
+        onTap: _openAuditLog,
+      ),
+      (
+        label: 'بحث عن مخدوم',
+        hint: 'في كل فصول الاجتماع',
+        icon: Icons.person_search_rounded,
+        color: const Color(0xFFD9558B),
+        onTap: disabled ? null : () => _openGlobalSearch(classes),
+      ),
+      (
+        label: 'تصدير Excel',
+        hint: 'ملف الاجتماع كامل',
+        icon: Icons.download_rounded,
+        color: const Color(0xFF1E7B4F),
+        onTap: disabled ? null : () => _exportMeeting(classes),
+      ),
+    ];
+    return Container(
+      padding: EdgeInsets.all(14.r),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: const Color(0xFFECE8F4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Text('أدوات الاجتماع',
+                style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w800,
+                    color: _ink)),
+            const Spacer(),
+            TextButton.icon(
+              onPressed: _refresh,
+              style: TextButton.styleFrom(
+                foregroundColor: _purple,
+                padding: EdgeInsets.symmetric(horizontal: 8.w),
+                visualDensity: VisualDensity.compact,
+              ),
+              icon: Icon(Icons.refresh_rounded, size: 17.sp),
+              label: Text('تحديث',
+                  style: TextStyle(
+                      fontSize: 11.sp, fontWeight: FontWeight.bold)),
+            ),
+          ]),
+          SizedBox(height: 8.h),
+          // ارتفاع ثابت يكفي سطرين للاسم وسطرين للوصف علشان الاسم يظهر كامل.
+          GridView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 8.w,
+              mainAxisSpacing: 8.h,
+              mainAxisExtent: 84.h,
+            ),
+            children: [for (final t in tools) _toolTile(t.label, t.hint, t.icon, t.color, t.onTap)],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _toolTile(String label, String hint, IconData icon, Color color, VoidCallback? onTap) {
+    return Opacity(
+      opacity: onTap == null ? .45 : 1,
+      child: Material(
+        color: color.withOpacity(.07),
+        borderRadius: BorderRadius.circular(14.r),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14.r),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 6.h),
+            child: Row(children: [
+              Container(
+                width: 34.r,
+                height: 34.r,
+                decoration: BoxDecoration(
+                    color: color.withOpacity(.15), shape: BoxShape.circle),
+                child: Icon(icon, color: color, size: 18.sp),
+              ),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label,
+                        softWrap: true,
+                        style: TextStyle(
+                            fontSize: 12.sp,
+                            height: 1.25,
+                            fontWeight: FontWeight.w800,
+                            color: _ink)),
+                    SizedBox(height: 2.h),
+                    Text(hint,
+                        softWrap: true,
+                        style: TextStyle(
+                            fontSize: 9.5.sp,
+                            height: 1.25,
+                            color: Colors.black54)),
+                  ],
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _emptyState() => Container(
+        padding: EdgeInsets.symmetric(vertical: 36.h, horizontal: 18.w),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18.r)),
+        child: Column(children: [
+          Icon(Icons.meeting_room_outlined, size: 44.sp, color: _purple.withOpacity(.5)),
+          SizedBox(height: 10.h),
+          const Text('لا توجد فصول مرتبطة بهذا الكود', style: TextStyle(color: Colors.black54)),
+        ]),
+      );
+
+  void _openClass(ClassModel classItem) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ClassDetailsPage(
+          classId: classItem.id,
+          className: classItem.className,
+        ),
+      ),
+    ).then((_) {
+      if (!mounted) return;
+      _studentsByClass.remove(classItem.id);
+      context.read<ClassCubit>().fetchClassesByAdminCode(widget.adminCode);
+    });
+  }
+
+  Widget _buildClassCard(ClassModel classItem) {
+    final isExpanded = expandedItems.contains(classItem.id);
+    final genderColor = switch (classItem.classGender.trim()) {
+      'اولاد' => const Color(0xFF3D7BD9),
+      'بنات' => const Color(0xFFD9558B),
+      _ => _purple,
+    };
+    return Container(
+      margin: EdgeInsets.only(bottom: 12.h),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20.r),
+        border: Border.all(color: const Color(0xFFECE8F4)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(.035), blurRadius: 12, offset: const Offset(0, 4)),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: () => _openClass(classItem),
+            onLongPress: () => _toggleExpanded(classItem.id),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(14.w, 14.h, 8.w, 10.h),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 48.r,
+                    height: 48.r,
+                    decoration: BoxDecoration(
+                      color: genderColor.withOpacity(.12),
+                      borderRadius: BorderRadius.circular(15.r),
+                    ),
+                    child: Icon(Icons.groups_rounded, color: genderColor, size: 26.sp),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(classItem.shortName.isEmpty ? classItem.className : classItem.shortName,
+                            style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w800, color: _ink)),
+                        SizedBox(height: 3.h),
+                        Text(
+                          [classItem.churchName, classItem.className]
+                              .where((p) => p.trim().isNotEmpty)
+                              .join(' • '),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11.sp, color: Colors.black54),
+                        ),
+                        SizedBox(height: 8.h),
+                        Wrap(
+                          spacing: 6.w,
+                          runSpacing: 6.h,
+                          children: [
+                            _infoChip(Icons.key_rounded, 'كود الفصل: ${classItem.classCode}', _purple),
+                            _infoChip(Icons.event_rounded, classItem.meetingDay, _green),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: isExpanded ? 'إخفاء المخدومين' : 'عرض المخدومين',
+                    onPressed: () => _toggleExpanded(classItem.id),
+                    icon: AnimatedRotation(
+                      turns: isExpanded ? .5 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child: const Icon(Icons.expand_more_rounded, color: _purple),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          FutureBuilder<List<StudentModel>>(
+            future: _loadClassStudents(classItem.id),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+                  child: const LinearProgressIndicator(minHeight: 2),
+                );
+              }
+              if (!snapshot.hasData) {
+                return Padding(
+                  padding: EdgeInsets.all(12.r),
+                  child: const Text('تعذر تحميل إحصائيات المخدومين',
+                      style: TextStyle(color: Colors.black45)),
+                );
+              }
+              final students = List<StudentModel>.from(snapshot.data!)
+                ..sort((a, b) => a.name.compareTo(b.name));
+              final totalPoints = students.fold<int>(0, (sum, s) => sum + s.points);
+              final warningStudents = students.where((s) => s.warningsCount > 0).length;
+              return Padding(
+                padding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 4.h),
+                child: Column(
+                  children: [
+                    Row(children: [
+                      _classMetric('المخدومين', '${students.length}', Icons.person_rounded, _purple),
+                      _classMetric('مجموع النقاط', '$totalPoints', Icons.stars_rounded, const Color(0xFFB7791F)),
+                      _classMetric('عليهم تحذيرات', '$warningStudents', Icons.warning_amber_rounded, _red),
+                    ]),
+                    if (isExpanded) ...[
+                      SizedBox(height: 8.h),
+                      if (students.isEmpty)
+                        Padding(
+                          padding: EdgeInsets.all(10.r),
+                          child: const Text('لا يوجد مخدومين في هذا الفصل',
+                              style: TextStyle(color: Colors.black45)),
+                        ),
+                      ...students.map(_studentTile),
+                    ],
+                  ],
+                ),
+              );
+            },
+          ),
+          const Divider(height: 1, color: Color(0xFFF0EDF5)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+            child: Wrap(
+              alignment: WrapAlignment.spaceEvenly,
+              spacing: 4.w,
+              runSpacing: 4.h,
+              children: [
+                _actionButton(Icons.style_rounded, 'الكروت والنقاط', const Color(0xFFB7791F),
+                    () => _manageCards(classItem)),
+                _actionButton(Icons.restart_alt_rounded, 'تصفير النقاط', Colors.orange.shade800,
+                    () => _resetClassPoints(classItem)),
+                _actionButton(Icons.vpn_key_rounded, 'كود الفصل', const Color(0xFF3D7BD9),
+                    () => updateClassCode(classItem)),
+                _actionButton(Icons.admin_panel_settings_rounded, 'كود الأمين', _purple,
+                    () => updateAdminCode(classItem)),
+                _actionButton(Icons.delete_outline_rounded, 'حذف', _red,
+                    () => deleteClass(classItem.id)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _studentTile(StudentModel student) {
+    final warnings = student.warningsCount;
+    return Container(
+      margin: EdgeInsets.only(bottom: 6.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F6FB),
+        borderRadius: BorderRadius.circular(13.r),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 16.r,
+            backgroundColor: const Color(0xFFEDE7FA),
+            child: Text(student.name.trim().isEmpty ? '؟' : student.name.trim()[0],
+                style: const TextStyle(color: Color(0xFF6040AD), fontWeight: FontWeight.bold)),
+          ),
+          SizedBox(width: 9.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(student.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontWeight: FontWeight.w700, color: _ink, fontSize: 13.sp)),
+                Text('الكود: ${student.code}',
+                    style: TextStyle(color: Colors.black54, fontSize: 10.sp)),
+              ],
+            ),
+          ),
+          _miniPill('${student.points} نقطة', const Color(0xFF98630B), const Color(0xFFFFF5D9)),
+          if (warnings > 0) ...[
+            SizedBox(width: 5.w),
+            _miniPill('$warnings تحذير', _red, const Color(0xFFFFEEEE)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _miniPill(String label, Color fg, Color bg) => Container(
+        padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 4.h),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(9.r)),
+        child: Text(label, style: TextStyle(color: fg, fontSize: 10.sp, fontWeight: FontWeight.w800)),
+      );
+
+  Widget _infoChip(IconData icon, String label, Color color) => Container(
+        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+        decoration: BoxDecoration(
+          color: color.withOpacity(.09),
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 13.sp, color: color),
+          SizedBox(width: 4.w),
+          Text(label, style: TextStyle(color: color, fontSize: 10.sp, fontWeight: FontWeight.w700)),
+        ]),
+      );
+
+  Widget _classMetric(String label, String value, IconData icon, Color color) => Expanded(
+        child: Container(
+          margin: EdgeInsetsDirectional.only(end: 6.w),
+          padding: EdgeInsets.symmetric(vertical: 9.h, horizontal: 6.w),
+          decoration: BoxDecoration(
+            color: color.withOpacity(.07),
+            borderRadius: BorderRadius.circular(13.r),
+          ),
+          child: Column(children: [
+            Icon(icon, color: color, size: 18.sp),
+            SizedBox(height: 4.h),
+            Text(value, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.sp, color: _ink)),
+            Text(label,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.black54, fontSize: 10.sp)),
+          ]),
+        ),
+      );
+
+  Widget _actionButton(IconData icon, String label, Color color, VoidCallback onTap) =>
+      TextButton.icon(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          foregroundColor: color,
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+        ),
+        icon: Icon(icon, size: 17.sp),
+        label: Text(label, style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold)),
+      );
+}
