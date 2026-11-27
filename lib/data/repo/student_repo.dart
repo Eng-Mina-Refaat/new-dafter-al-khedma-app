@@ -330,14 +330,15 @@ class StudentRepository {
         .collection('students')
         .doc(studentId);
 
+
     // حذف سبب التحذير
     batch.update(studentRef, {
-      FieldPath(['warningReasons', date, option]): FieldValue.delete(),
+      'warningReasons.$date.$option': FieldValue.delete(),
     });
 
     // إلغاء كارت التحذير من الحضور (ضبطه على false)
     batch.update(studentRef, {
-      FieldPath(['attendance', date, option]): false,
+      'attendance.$date.$option': false,
     });
 
     await batch.commit();
