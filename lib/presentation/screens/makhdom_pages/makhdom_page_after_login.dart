@@ -1,7 +1,9 @@
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/data/repo/student_repo.dart';
+import 'package:absence_management/data/repo/notification_repository.dart';
 import 'package:absence_management/presentation/reusable_widget/auth_widgets.dart';
+import 'package:absence_management/presentation/reusable_widget/notification_bell.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/competitions_for_makhdom_page.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_home.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_login_page.dart';
@@ -190,6 +192,23 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                         ),
                       ),
                       SizedBox(height: 22.h),
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 340),
+                        child: OutlinedButton.icon(
+                          onPressed: _logoutUser,
+                          icon: const Icon(Icons.logout_rounded),
+                          label: const Text('تسجيل الخروج'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: const Color(0xFFC94B55),
+                            side: const BorderSide(color: Color(0xFFE9B7BC)),
+                            minimumSize: Size.fromHeight(48.h),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(15.r)),
+                            textStyle: TextStyle(
+                                fontSize: 14.sp, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -234,6 +253,18 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w800)),
               ),
+              // زرار الخروج العلوي اتشال (فيه زرار تسجيل الخروج تحت في الصفحة).
+              // مكانه جرس الإشعارات.
+              if (_userData != null)
+                NotificationBell(
+                  audiences: [
+                    NotificationAudience.student(_userData!.id),
+                    NotificationAudience.classStudents(_userData!.classId),
+                  ],
+                  color: Colors.white,
+                )
+              else
+                SizedBox(width: 48.r),
             ]),
             SizedBox(height: 8.h),
             TweenAnimationBuilder<double>(

@@ -5,6 +5,7 @@ import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/data/models/audit_log_model.dart';
 import 'package:absence_management/data/models/makhdom_activity_model.dart';
 import 'package:absence_management/data/repo/audit_repository.dart';
+import 'package:absence_management/data/repo/notification_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -41,52 +42,6 @@ class StudentRepository {
     }
   }
 
-  /// تحسين الأداء: جلب ملخص إحصائي للفصل فقط (بدون بيانات الحضور الكاملة)
-  Future<Map<String, dynamic>> getClassStatsSummary(String classId) async {
-    try {
-      final doc = await _firestore
-          .collection('classes')
-          .doc(classId)
-          .get(const GetOptions(source: Source.cache));
-      if (doc.exists && doc.data()?['statsSummary'] != null) {
-        return Map<String, dynamic>.from(doc.data()!['statsSummary']);
-      }
-    } catch (_) {}
-    return {};
-  }
-
-  /// تحسين الأداء: جلب عدد المخدومين والنقاط الإجمالية فقط (استعلام خفيف)
-  Future<({int studentsCount, int totalPoints, int totalWarnings})> getLightStats(
-      String classId) async {
-    final snapshot = await _firestore
-        .collection('classes')
-        .doc(classId)
-        .collection('students')
-        .get(const GetOptions(source: Source.cache));
-
-    int totalPoints = 0;
-    int totalWarnings = 0;
-
-    for (final doc in snapshot.docs) {
-      final data = doc.data();
-      totalPoints += (data['points'] as num?)?.toInt() ?? 0;
-      final attendance = data['attendance'] as Map<String, dynamic>?;
-      if (attendance != null) {
-        attendance.forEach((date, options) {
-          if (options is Map) {
-            options.forEach((option, checked) {
-              if (checked == true && StudentModel.isWarningOption(option)) {
-                totalWarnings++;
-              }
-            });
-          }
-        });
-      }
-    }
-
-    return (studentsCount: snapshot.docs.length, totalPoints: totalPoints, totalWarnings: totalWarnings);
-  }
-
   /// نقاط الكروت المحفوظة في الفصل (قراءة فقط، ولو مش موجودة بترجع فاضية).
   Future<Map<String, int>> getCardPoints(String classId) async {
     try {
@@ -107,6 +62,59 @@ class StudentRepository {
         .count()
         .get();
     return snapshot.count ?? 0;
+  }
+
+  // ───────────── تحميل سريع لمخدومين عدة فصول (للتقارير والإحصائيات) ─────────────
+
+  /// كاش قصير في الذاكرة لمخدومين كل فصل، علشان صفحات التقارير والمقارنات
+  /// وإحصائيات الاجتماع ماتحملش نفس البيانات تاني كل مرة تتفتح.
+  static final Map<String, ({DateTime at, List<StudentModel> students})>
+      _studentsCache = {};
+  static const Duration _studentsCacheTtl = Duration(seconds: 90);
+
+  /// بيمسح الكاش (لفصل واحد أو كله). بيتنادى تلقائيًا مع أي تعديل في المخدومين.
+  static void invalidateStudentsCache([String? classId]) {
+    if (classId == null) {
+      _studentsCache.clear();
+    } else {
+      _studentsCache.remove(classId);
+    }
+  }
+
+  /// بيحمّل مخدومين كذا فصل **بالتوازي** (بدل واحد ورا التاني) ومن غير قراءة
+  /// إضافية لمستند كل فصل (نقاط الكروت بتيجي من [ClassModel]).
+  /// [forceRefresh] بيتجاهل الكاش (للتحديث اليدوي).
+  Future<Map<String, List<StudentModel>>> getStudentsForClasses(
+    List<ClassModel> classes, {
+    bool forceRefresh = false,
+  }) async {
+    final result = <String, List<StudentModel>>{};
+    final now = DateTime.now();
+    final toFetch = <ClassModel>[];
+    for (final c in classes) {
+      final cached = _studentsCache[c.id];
+      if (!forceRefresh &&
+          cached != null &&
+          now.difference(cached.at) < _studentsCacheTtl) {
+        result[c.id] = cached.students;
+      } else {
+        toFetch.add(c);
+      }
+    }
+    await Future.wait(toFetch.map((c) async {
+      final snapshot = await _firestore
+          .collection('classes')
+          .doc(c.id)
+          .collection('students')
+          .get();
+      final students = snapshot.docs
+          .map((doc) => StudentModel.fromMap(doc.data(), doc.id,
+              classId: c.id, cardPoints: c.cardPoints))
+          .toList();
+      _studentsCache[c.id] = (at: DateTime.now(), students: students);
+      result[c.id] = students;
+    }));
+    return result;
   }
 
   Future<List<StudentModel>> getStudents(String classId) async {
@@ -151,46 +159,6 @@ class StudentRepository {
             classId: classId, cardPoints: cardPoints))
         .toList();
     return (students: students, hasMore: hasMore);
-  }
-
-  /// تحسين الأداء: جلب بيانات مخدومين خفيفة (اسم، كود، نقاط، تحذيرات فقط - بدون attendance)
-  Future<List<StudentModel>> getStudentsLight(String classId) async {
-    final snapshot = await _firestore
-        .collection('classes')
-        .doc(classId)
-        .collection('students')
-        .get(const GetOptions(source: Source.cache));
-
-    return snapshot.docs
-        .map((doc) {
-          final data = doc.data();
-          final attendance = data['attendance'] as Map<String, dynamic>?;
-          int warningsCount = 0;
-          if (attendance != null) {
-            attendance.forEach((date, options) {
-              if (options is Map) {
-                options.forEach((option, checked) {
-                  if (checked == true && StudentModel.isWarningOption(option)) {
-                    warningsCount++;
-                  }
-                });
-              }
-            });
-          }
-          return StudentModel(
-            id: doc.id,
-            name: data['name'] ?? '',
-            code: data['code'] ?? '',
-            classId: classId,
-            phone: data['phone']?.toString() ?? '',
-            details: data['details']?.toString() ?? '',
-            birthDate: DateTime.tryParse(data['birthDate']?.toString() ?? '') ?? DateTime(2000),
-            attendance: {},
-            points: (data['points'] as num?)?.toInt() ?? 0,
-            warningReasons: {},
-          ).copyWith(points: (data['points'] as num?)?.toInt() ?? 0);
-        })
-        .toList();
   }
 
   /// إحصائيات مجمّعة خفيفة للفصل بدون تحميل كل سجلات الحضور بالتفصيل للـ UI.
@@ -240,6 +208,7 @@ class StudentRepository {
     required String toClassId,
     String? actorName,
   }) async {
+    invalidateStudentsCache();
     if (fromClassId == toClassId) {
       throw Exception('الفصل المصدر والوجهة واحد');
     }
@@ -303,6 +272,7 @@ class StudentRepository {
     String option,
     String? reason,
   ) async {
+    invalidateStudentsCache();
     await _firestore
         .collection('classes')
         .doc(classId)
@@ -316,32 +286,64 @@ class StudentRepository {
     });
   }
 
-  /// حذف تحذير واحد فقط من سجل المخدوم (يمسح سبب التحذير وكارت التحذير من التاريخ المحدد)
+  /// حذف تحذير واحد بس (تاريخ + كارت) من المخدوم، ومعاه سببه، وإعادة حساب النقاط.
+  /// باقي التحذيرات والكروت بتفضل زي ما هي.
   Future<void> deleteWarning(
     String classId,
     String studentId,
     String date,
-    String option,
-  ) async {
-    final batch = _firestore.batch();
-    final studentRef = _firestore
+    String option, {
+    String? studentName,
+    String? actorName,
+  }) async {
+    invalidateStudentsCache();
+    final ref = _firestore
         .collection('classes')
         .doc(classId)
         .collection('students')
         .doc(studentId);
+    final snap = await ref.get();
+    final data = snap.data();
+    if (data == null) throw Exception('المخدوم غير موجود');
 
+    final cardPoints = await getCardPoints(classId);
+    final student = StudentModel.fromMap(data, snap.id,
+        classId: classId, cardPoints: cardPoints);
 
-    // حذف سبب التحذير
-    batch.update(studentRef, {
-      'warningReasons.$date.$option': FieldValue.delete(),
+    final newAttendance = <String, Map<String, bool>>{
+      for (final e in student.attendance.entries)
+        e.key: Map<String, bool>.from(e.value),
+    };
+    newAttendance[date]?.remove(option);
+    final newPoints = StudentModel.pointsFromAttendance(
+        newAttendance, cardPoints.isEmpty ? null : cardPoints);
+
+    await ref.update({
+      FieldPath(['attendance', date, option]): FieldValue.delete(),
+      FieldPath(['warningReasons', date, option]): FieldValue.delete(),
+      'points': newPoints,
     });
 
-    // إلغاء كارت التحذير من الحضور (ضبطه على false)
-    batch.update(studentRef, {
-      'attendance.$date.$option': false,
-    });
+    // لو مفيش تحذيرات تانية في اليوم ده، نمسح خريطة الأسباب الفاضية.
+    final remainingReasons = student.warningReasons[date];
+    if (remainingReasons != null &&
+        remainingReasons.keys.every((k) => k == option)) {
+      try {
+        await ref.update({
+          FieldPath(['warningReasons', date]): FieldValue.delete(),
+        });
+      } catch (_) {}
+    }
 
-    await batch.commit();
+    await _audit.log(
+      action: AuditLogModel.actionUpdateAttendance,
+      details:
+          'إلغاء تحذير «$option»${studentName != null ? " لـ $studentName" : ""} — يوم $date — النقاط: $newPoints',
+      actorName: actorName,
+      classId: classId,
+      studentId: studentId,
+      studentName: studentName,
+    );
   }
 
   Future<String> _generateUniqueCode() async {
@@ -367,6 +369,7 @@ class StudentRepository {
 
   Future<void> addMultipleStudents(
       String classId, List<StudentModel> students) async {
+    invalidateStudentsCache();
     try {
       // استرجاع بيانات تسجيل الدخول المحفوظة
       String? savedEmail = await storage.read(key: 'email');
@@ -522,6 +525,7 @@ class StudentRepository {
 
   Future<void> deleteStudent(String classId, String studentId,
       {String? studentName}) async {
+    invalidateStudentsCache();
     await _firestore
         .collection('classes')
         .doc(classId)
@@ -549,6 +553,7 @@ class StudentRepository {
   /// بترجع true لو حساب Auth اتحذف، و false لو اتحذف المستند بس.
   Future<bool> deleteStudentCompletely(
       String classId, StudentModel student) async {
+    invalidateStudentsCache();
     await _firestore
         .collection('classes')
         .doc(classId)
@@ -626,6 +631,7 @@ class StudentRepository {
 
   /// حذف فصل بالكامل: كل المخدومين (Firestore + Auth) ثم مستند الفصل.
   Future<Map<String, int>> deleteClassWithStudents(String classId) async {
+    invalidateStudentsCache();
     final classSnapshot = await _firestore.collection('classes').doc(classId).get();
     final classData = classSnapshot.data() ?? <String, dynamic>{};
     final snapshot = await _firestore
@@ -690,6 +696,7 @@ class StudentRepository {
     String? studentName,
     String? actorName,
   }) async {
+    invalidateStudentsCache();
     await _firestore
         .collection('classes')
         .doc(classId)
@@ -712,6 +719,7 @@ class StudentRepository {
 
   /// تصفير نقاط وكروت كل مخدومين الفصل (بيمسح الحضور المسجل والنقاط وأسباب التحذير).
   Future<int> resetClassPoints(String classId) async {
+    invalidateStudentsCache();
     final snapshot = await _firestore
         .collection('classes')
         .doc(classId)
@@ -749,6 +757,7 @@ class StudentRepository {
     String? date,
     bool? checked,
   }) async {
+    invalidateStudentsCache();
     final attendanceWrite = _firestore
         .collection('classes')
         .doc(classId)
@@ -758,6 +767,19 @@ class StudentRepository {
       'attendance': attendance,
       'points': points,
     });
+    // إشعار للمخدوم: الخادم سجّل له كروت يوم الاجتماع (إشعار واحد لكل يوم بيتحدّث).
+    if (checked == true && date != null && date.isNotEmpty) {
+      unawaited(NotificationRepository().send(
+        audience: NotificationAudience.student(studentId),
+        type: 'cards_recorded',
+        title: 'تم تسجيل كروتك',
+        body:
+            'الخادم سجّل لك كروت يوم ${_prettyDate(date)} — نقاطك دلوقتي $points.',
+        id: 'cards_${studentId}_$date',
+        classId: classId,
+        studentId: studentId,
+      ));
+    }
     // Start audit write immediately too: both writes are locally queued by
     // Firestore while offline, instead of waiting for attendance ACK first.
     unawaited(_audit.log(
@@ -774,9 +796,16 @@ class StudentRepository {
     await attendanceWrite;
   }
 
+  static String _prettyDate(String date) {
+    final parsed = DateTime.tryParse(date);
+    if (parsed == null) return date;
+    return '${parsed.day}/${parsed.month}/${parsed.year}';
+  }
+
   Future<void> updateStudent(String classId, StudentModel student, {
     String? actorName,
   }) async {
+    invalidateStudentsCache();
     await _firestore
         .collection('classes')
         .doc(classId)
@@ -855,6 +884,18 @@ class StudentRepository {
 
   Future<void> deleteMakhdomActivity(String uid) async {
     await _firestore.collection('makhdom_activity').doc(uid).delete();
+  }
+
+  /// مسح عدة تسجيلات نشاط مرة واحدة (التسجيل بس، مش حساب المخدوم ولا بياناته).
+  Future<void> deleteMakhdomActivities(Iterable<String> uids) async {
+    final ids = uids.toList();
+    for (var i = 0; i < ids.length; i += 400) {
+      final batch = _firestore.batch();
+      for (final id in ids.skip(i).take(400)) {
+        batch.delete(_firestore.collection('makhdom_activity').doc(id));
+      }
+      await batch.commit();
+    }
   }
 
   Future<String?> loginMokhdoum(String code, String password) async {

@@ -1,4 +1,6 @@
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
+import 'package:absence_management/data/repo/notification_repository.dart';
+import 'package:absence_management/presentation/reusable_widget/notification_bell.dart';
 import 'package:absence_management/presentation/screens/page1/login_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -71,6 +73,11 @@ class AdminUi {
           style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.bold, color: Colors.white)),
       actions: [
         ...actions,
+        // جرس إشعارات الأدمن (خادم جديد مستني الموافقة وغيره)
+        const NotificationBell(
+          audiences: [NotificationAudience.admins],
+          color: Colors.white,
+        ),
         IconButton(
           tooltip: 'تسجيل الخروج',
           onPressed: () => logout(context),

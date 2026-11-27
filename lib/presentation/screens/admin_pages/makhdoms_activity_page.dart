@@ -4,6 +4,7 @@ import 'package:absence_management/data/repo/student_repo.dart';
 import 'package:absence_management/presentation/screens/admin_pages/admin_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// المخدومين اللي سجّلوا دخول في التطبيق (للأدمن): الكود والاسم والفصل والاجتماع
 /// والكنيسة وآخر دخول، مع إيقاف/رفض الحساب وحذفه.
@@ -23,10 +24,93 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
   String _search = '';
   String _filter = 'all'; // all | active | inactive | blocked
 
+  /// مسح تلقائي لتسجيلات المخدومين اللي مدخلوش من أكتر من 24 ساعة.
+  static const String _autoCleanKey = 'makhdom_activity_auto_clean';
+  static const Duration _staleAfter = Duration(hours: 24);
+  bool _autoClean = false;
+
   @override
   void initState() {
     super.initState();
-    _load();
+    _init();
+  }
+
+  Future<void> _init() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _autoClean = prefs.getBool(_autoCleanKey) ?? false;
+    } catch (_) {}
+    await _load();
+  }
+
+  Future<void> _setAutoClean(bool value) async {
+    setState(() => _autoClean = value);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_autoCleanKey, value);
+    } catch (_) {}
+    if (value) await _load();
+  }
+
+  /// التسجيلات اللي ينفع تتمسح تلقائيًا: آخر دخول من أكتر من 24 ساعة
+  /// (الموقوفين مبنمسحهمش علشان الإيقاف ميتشالش بالغلط).
+  List<MakhdomActivity> get _stale =>
+      _items.where((m) => !m.blocked && m.lastLoginOlderThan(_staleAfter)).toList();
+
+  Future<void> _cleanStaleNow() async {
+    final stale = _stale;
+    if (stale.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('مفيش تسجيلات قديمة (أكتر من 24 ساعة) للمسح')));
+      return;
+    }
+    final ok = await AdminUi.confirm(
+      context,
+      title: 'مسح التسجيلات القديمة',
+      message:
+          'هيتم مسح ${stale.length} تسجيل لمخدومين مدخلوش من أكتر من 24 ساعة. '
+          'ده بيمسح التسجيل من القائمة بس، وحساب المخدوم وبياناته وكروته مش هتتأثر، '
+          'وهيظهر تاني أول ما يدخل.',
+      action: 'مسح',
+      color: AdminUi.orange,
+    );
+    if (!ok) return;
+    try {
+      await _repo.deleteMakhdomActivities(stale.map((m) => m.id));
+      if (!mounted) return;
+      final ids = stale.map((m) => m.id).toSet();
+      setState(() => _items.removeWhere((m) => ids.contains(m.id)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('تم مسح ${ids.length} تسجيل')));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('تعذر المسح: $e')));
+    }
+  }
+
+  Future<void> _removeRecord(MakhdomActivity m) async {
+    final ok = await AdminUi.confirm(
+      context,
+      title: 'مسح التسجيل',
+      message: m.blocked
+          ? 'ده مخدوم موقوف، ومسح تسجيله هيشيل الإيقاف ويرجّعله إمكانية الدخول. متأكد؟'
+          : 'هيتم مسح تسجيل ${m.name} من القائمة بس. حسابه وبياناته وكروته مش هتتأثر، وهيظهر تاني أول ما يدخل.',
+      action: 'مسح',
+      color: AdminUi.orange,
+    );
+    if (!ok) return;
+    try {
+      await _repo.deleteMakhdomActivity(m.id);
+      if (!mounted) return;
+      setState(() => _items.removeWhere((x) => x.id == m.id));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('تم مسح تسجيل ${m.name}')));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('تعذر المسح: $e')));
+    }
   }
 
   @override
@@ -41,8 +125,30 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
       _error = null;
     });
     try {
-      final items = await _repo.fetchMakhdomActivity();
+      var items = await _repo.fetchMakhdomActivity();
+      if (_autoClean) {
+        // مسح تلقائي: اللي مدخلوش من أكتر من 24 ساعة (غير الموقوفين).
+        final stale = items
+            .where((m) => !m.blocked && m.lastLoginOlderThan(_staleAfter))
+            .toList();
+        if (stale.isNotEmpty) {
+          try {
+            await _repo.deleteMakhdomActivities(stale.map((m) => m.id));
+            final gone = stale.map((m) => m.id).toSet();
+            items = items.where((m) => !gone.contains(m.id)).toList();
+          } catch (_) {}
+        }
+      }
+      // الترتيب: الكنيسة ← الاجتماع ← الفصل ← الأحدث دخولًا.
+      int byText(String a, String b) =>
+          a.trim().toLowerCase().compareTo(b.trim().toLowerCase());
       items.sort((a, b) {
+        final c = byText(a.churchName, b.churchName);
+        if (c != 0) return c;
+        final m = byText(a.meetingName, b.meetingName);
+        if (m != 0) return m;
+        final k = byText(a.classDisplay, b.classDisplay);
+        if (k != 0) return k;
         final aa = a.lastLoginAt ?? DateTime.fromMillisecondsSinceEpoch(0);
         final bb = b.lastLoginAt ?? DateTime.fromMillisecondsSinceEpoch(0);
         return bb.compareTo(aa);
@@ -160,6 +266,25 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
           onPressed: _loading ? null : _load,
           icon: const Icon(Icons.refresh_rounded),
         ),
+        PopupMenuButton<String>(
+          tooltip: 'مسح التسجيلات',
+          icon: const Icon(Icons.cleaning_services_rounded),
+          onSelected: (value) {
+            if (value == 'auto') _setAutoClean(!_autoClean);
+            if (value == 'now') _cleanStaleNow();
+          },
+          itemBuilder: (_) => [
+            CheckedPopupMenuItem(
+              value: 'auto',
+              checked: _autoClean,
+              child: const Text('مسح تلقائي (أكتر من 24 ساعة)'),
+            ),
+            const PopupMenuItem(
+              value: 'now',
+              child: Text('مسح القديمة دلوقتي'),
+            ),
+          ],
+        ),
       ]),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: AdminUi.purple))
@@ -226,11 +351,72 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
                               : 'لا يوجد مخدومين مطابقين',
                         )
                       else
-                        ...visible.map(_card),
+                        ..._grouped(visible),
                     ],
                   ),
                 ),
     );
+  }
+
+  /// المخدومين متقسمين: عنوان للكنيسة، وتحته عنوان للاجتماع، وتحته المخدومين.
+  List<Widget> _grouped(List<MakhdomActivity> list) {
+    String churchOf(MakhdomActivity m) =>
+        m.churchName.trim().isEmpty ? 'بدون كنيسة' : m.churchName.trim();
+    String meetingOf(MakhdomActivity m) =>
+        m.meetingName.trim().isEmpty ? 'بدون اجتماع' : m.meetingName.trim();
+
+    final widgets = <Widget>[];
+    String? lastChurch;
+    String? lastMeeting;
+    for (final m in list) {
+      final church = churchOf(m);
+      final meeting = meetingOf(m);
+      if (church != lastChurch) {
+        final count = list.where((x) => churchOf(x) == church).length;
+        widgets.add(Padding(
+          padding: EdgeInsets.only(top: 8.h, bottom: 6.h),
+          child: Row(children: [
+            Icon(Icons.church_rounded, size: 18.sp, color: AdminUi.purple),
+            SizedBox(width: 6.w),
+            Expanded(
+              child: Text(church,
+                  style: TextStyle(
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.w900,
+                      color: AdminUi.purple)),
+            ),
+            Text('$count',
+                style: TextStyle(fontSize: 12.sp, color: Colors.black45)),
+          ]),
+        ));
+        lastChurch = church;
+        lastMeeting = null;
+      }
+      if (meeting != lastMeeting) {
+        final count = list
+            .where((x) => churchOf(x) == church && meetingOf(x) == meeting)
+            .length;
+        widgets.add(Padding(
+          padding: EdgeInsets.only(bottom: 6.h, right: 6.w),
+          child: Row(children: [
+            Icon(Icons.school_rounded, size: 15.sp, color: Colors.black45),
+            SizedBox(width: 5.w),
+            Expanded(
+              child: Text('اجتماع: $meeting',
+                  style: TextStyle(
+                      fontSize: 12.5.sp,
+                      fontWeight: FontWeight.w800,
+                      color: AdminUi.ink)),
+            ),
+            Text('$count',
+                style: TextStyle(fontSize: 11.sp, color: Colors.black45)),
+          ]),
+        ));
+        lastMeeting = meeting;
+      }
+      widgets.add(_card(m));
+    }
+    return widgets;
   }
 
   Widget _line(IconData icon, String label, String value) {
@@ -331,6 +517,8 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
                 _setBlocked(m, true);
               case 'allow':
                 _setBlocked(m, false);
+              case 'remove':
+                _removeRecord(m);
               case 'delete':
                 _delete(m);
             }
@@ -354,10 +542,18 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
                     contentPadding: EdgeInsets.zero),
               ),
             const PopupMenuItem(
+              value: 'remove',
+              child: ListTile(
+                  leading: Icon(Icons.playlist_remove_rounded,
+                      color: AdminUi.orange),
+                  title: Text('مسح التسجيل'),
+                  contentPadding: EdgeInsets.zero),
+            ),
+            const PopupMenuItem(
               value: 'delete',
               child: ListTile(
                   leading: Icon(Icons.delete_outline_rounded, color: AdminUi.red),
-                  title: Text('حذف'),
+                  title: Text('حذف المخدوم نهائيًا'),
                   contentPadding: EdgeInsets.zero),
             ),
           ],

@@ -1,4 +1,5 @@
 import 'package:absence_management/data/models/competition_model.dart';
+import 'package:absence_management/data/repo/notification_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class QuizRepository {
@@ -31,6 +32,15 @@ class QuizRepository {
         .doc(classId)
         .collection("competitions")
         .add(competition.toMap());
+
+    // إشعار لكل مخدومين الفصل: في مسابقة جديدة
+    await NotificationRepository().send(
+      audience: NotificationAudience.classStudents(classId),
+      type: 'competition_added',
+      title: 'مسابقة جديدة',
+      body: 'خادم فصلك أضاف مسابقة «${competition.title}». ادخل على المسابقات وابدأ حلها!',
+      classId: classId,
+    );
   }
 
   /// جلب مسابقة محددة بواسطة المعرف

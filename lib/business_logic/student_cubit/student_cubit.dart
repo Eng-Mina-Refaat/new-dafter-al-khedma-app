@@ -1,6 +1,5 @@
 // cubit/student_cubit.dart
 import 'package:absence_management/data/models/student_model.dart';
-import 'package:absence_management/data/repo/notification_repo.dart';
 import 'package:absence_management/data/repo/student_repo.dart';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,7 +8,6 @@ part 'student_state.dart';
 
 class StudentCubit extends Cubit<StudentState> {
   final StudentRepository _repository;
-  final NotificationRepository _notificationRepo = NotificationRepository();
 
   StudentCubit(this._repository) : super(StudentInitial());
 
@@ -35,7 +33,6 @@ class StudentCubit extends Cubit<StudentState> {
 
   Future<void> deleteStudent(String classId, String studentId) async {
     try {
-      // محاولة حذف الطالب من قاعدة البيانات فقط (للحالات التي لا نحتاج فيها لحذف Auth)
       await _repository.deleteStudent(classId, studentId);
       getStudents(classId);
     } catch (e) {
@@ -81,6 +78,31 @@ class StudentCubit extends Cubit<StudentState> {
     }
   }
 
+  /// حذف تحذير واحد من المخدوم (تاريخ + كارت) وإعادة حساب النقاط.
+  /// بترجع true لو اتحذف.
+  Future<bool> deleteWarning(
+    String classId,
+    StudentModel student,
+    String date,
+    String option,
+  ) async {
+    try {
+      await _repository.deleteWarning(
+        classId,
+        student.id,
+        date,
+        option,
+        studentName: student.name,
+      );
+      await getStudents(classId);
+      return true;
+    } catch (e) {
+      emit(StudentError(message: 'فشل حذف التحذير: $e'));
+      await getStudents(classId);
+      return false;
+    }
+  }
+
   Future<void> updateAttendance(
     String classId,
     StudentModel student, {
@@ -99,17 +121,6 @@ class StudentCubit extends Cubit<StudentState> {
         date: date,
         checked: checked,
       );
-
-      // إرسال إشعار للمخدوم عند تسجيل كارت جديد
-      if (cardName != null && date != null && checked == true) {
-        await _notificationRepo.sendToUser(
-          userId: student.id,
-          title: 'تم تسجيل كارت جديد! 🎉',
-          body: 'تم تسجيل كارت "$cardName" لك يوم $date',
-          type: 'attendance',
-          data: {'classId': classId, 'cardName': cardName, 'date': date},
-        );
-      }
     } catch (e) {
       emit(StudentError(message: 'فشل تحديث الحضور: $e'));
     }
@@ -124,21 +135,6 @@ class StudentCubit extends Cubit<StudentState> {
       getStudents(classId);
     } catch (e) {
       emit(StudentError(message: 'فشل تحديث الحضور: $e'));
-    }
-  }
-
-  /// حذف تحذير واحد للمخدوم
-  Future<void> deleteWarning(
-    String classId,
-    String studentId,
-    String date,
-    String option,
-  ) async {
-    try {
-      await _repository.deleteWarning(classId, studentId, date, option);
-      getStudents(classId);
-    } catch (e) {
-      emit(StudentError(message: 'فشل حذف التحذير: $e'));
     }
   }
 

@@ -25,6 +25,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
   static const _amber = Color(0xFFB7791F);
 
   bool _loading = true;
+  bool _manualRefresh = false;
   String? _error;
   MeetingStats? _stats;
   Map<String, List<StudentModel>> _students = {};
@@ -46,17 +47,10 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
       _error = null;
     });
     try {
-      final repo = StudentRepository();
-      final map = <String, List<StudentModel>>{};
-
-      // تحميل البيانات بشكل متوازٍ لتحسين الأداء
-      final futures = widget.classes.map((c) => repo.getStudents(c.id)).toList();
-      final results = await Future.wait(futures);
-
-      for (int i = 0; i < widget.classes.length; i++) {
-        map[widget.classes[i].id] = results[i];
-      }
-
+      // تحميل كل الفصول بالتوازي (ومن الكاش لو لسه جديد). التحديث اليدوي بيتجاهل الكاش.
+      final map = await StudentRepository()
+          .getStudentsForClasses(widget.classes, forceRefresh: _manualRefresh);
+      _manualRefresh = false;
       final stats = MeetingStats.fromClasses(widget.classes, map);
       if (!mounted) return;
       setState(() {
@@ -98,7 +92,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
           ),
           IconButton(
             tooltip: 'تحديث',
-            onPressed: _loading ? null : _load,
+            onPressed: _loading ? null : () { _manualRefresh = true; _load(); },
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
@@ -110,7 +104,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
               : _stats == null
                   ? const Center(child: Text('لا توجد بيانات'))
                   : RefreshIndicator(
-                      onRefresh: _load,
+                      onRefresh: () { _manualRefresh = true; return _load(); },
                       child: ListView(
                         padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
                         children: [

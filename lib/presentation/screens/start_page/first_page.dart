@@ -1,3 +1,5 @@
+import 'package:absence_management/data/repo/user_repo.dart';
+import 'package:absence_management/presentation/screens/admin_pages/admin_home_page.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_login_page.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_page_after_login.dart';
 import 'package:absence_management/presentation/screens/page0/splash_page.dart';
@@ -16,6 +18,7 @@ class FirstPage extends StatefulWidget {
 class _FirstPageState extends State<FirstPage> {
   static const String isKhademLoggedInKey = 'isKhademLoggedIn';
   static const String isMakhdomLoggedInKey = 'isMakhdomLoggedIn';
+  static const String isAdminLoggedInKey = 'isAdminLoggedIn';
   SharedPreferences? _prefs;
 
   @override
@@ -36,12 +39,28 @@ class _FirstPageState extends State<FirstPage> {
 
     bool isKhademLoggedIn = _prefs!.getBool(isKhademLoggedInKey) ?? false;
     bool isMakhdomLoggedIn = _prefs!.getBool(isMakhdomLoggedInKey) ?? false;
+    bool isAdminLoggedIn = _prefs!.getBool(isAdminLoggedInKey) ?? false;
 
-    if (isKhademLoggedIn) {
+    if (isAdminLoggedIn) {
+      _restoreAdmin();
+    } else if (isKhademLoggedIn) {
       _navigateToPage(const SplashPage());
     } else if (isMakhdomLoggedIn) {
       _navigateToPage(const MakhdomPageAfterLogin());
     }
+  }
+
+  /// الأدمن يفضل مسجّل دخول بعد قفل التطبيق وفتحه تاني.
+  Future<void> _restoreAdmin() async {
+    final isAdmin = await UserRepo().restoreAdminSession();
+    if (!mounted) return;
+    if (isAdmin == false) {
+      // الجلسة انتهت أو الحساب اتعطّل: نرجع لشاشة الدخول العادية.
+      await _prefs?.remove(isAdminLoggedInKey);
+      return;
+    }
+    // true = أدمن متأكد منه، null = مفيش نت (نكمل بالجلسة الموجودة)
+    _navigateToPage(const AdminHomePage());
   }
 
   // دالة للتنقل بين الصفحات بدون العودة للخلف

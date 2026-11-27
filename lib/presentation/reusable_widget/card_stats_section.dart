@@ -10,8 +10,9 @@ class CardStatsSection extends StatelessWidget {
   /// كروت الفصل بالترتيب (اختياري). لو موجودة بتظهر حتى الكروت اللي عددها صفر.
   final List<String> options;
 
-  /// دالة اختيارية لحذف تحذير (عند توفرها تظهر زر حذف لكل تحذير)
-  final void Function(String date, String option)? onDeleteWarning;
+  /// لو اتحددت، بيظهر زرار حذف جنب كل تحذير (للخادم/الأدمن بس).
+  /// بيتم استدعاؤها بعد تأكيد الحذف بتاريخ التحذير واسم الكارت.
+  final Future<void> Function(String date, String option)? onDeleteWarning;
 
   const CardStatsSection({
     super.key,
@@ -96,12 +97,14 @@ class CardStatsSection extends StatelessWidget {
                       ),
                     ),
                     if (onDeleteWarning != null)
-                      IconButton(
-                        icon: Icon(Icons.delete_outline_rounded, color: _red, size: 18.sp),
-                        tooltip: 'حذف هذا التحذير',
-                        onPressed: () => onDeleteWarning!(w.date, w.option),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(20.r),
+                        onTap: () => _confirmDelete(context, w.date, w.option),
+                        child: Padding(
+                          padding: EdgeInsets.all(4.r),
+                          child: Icon(Icons.delete_outline_rounded,
+                              color: _red, size: 20.sp),
+                        ),
                       ),
                   ],
                 ),
@@ -109,6 +112,31 @@ class CardStatsSection extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  Future<void> _confirmDelete(
+      BuildContext context, String date, String option) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.delete_outline_rounded, color: _red),
+        title: const Text('حذف التحذير'),
+        content: Text(
+            'هيتم حذف تحذير «$option» بتاريخ ${_formatDate(date)} وسببه، وترجع النقاط اللي اتخصمت. باقي التحذيرات مش هتتأثر.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: _red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('حذف التحذير'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await onDeleteWarning?.call(date, option);
   }
 
   static String _formatDate(String date) {

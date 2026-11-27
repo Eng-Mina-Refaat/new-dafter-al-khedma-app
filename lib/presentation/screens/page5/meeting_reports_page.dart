@@ -59,6 +59,7 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
   static const _blue = Color(0xFF3D7BD9);
 
   bool _loading = true;
+  bool _manualRefresh = false;
   String? _error;
   MeetingStats? _stats;
 
@@ -115,13 +116,13 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
       final byClassDate = <String, Map<String, Map<String, int>>>{};
       final cutoff = _lastFriday(DateTime.now());
 
-      // تحميل البيانات بشكل متوازٍ لتحسين الأداء
-      final studentsFutures = _classes.map((c) => repo.getStudents(c.id)).toList();
-      final studentsResults = await Future.wait(studentsFutures);
+      // تحميل كل الفصول بالتوازي (ومن الكاش لو لسه جديد). التحديث اليدوي بيتجاهل الكاش.
+      final loaded = await repo.getStudentsForClasses(_classes,
+          forceRefresh: _manualRefresh);
+      _manualRefresh = false;
 
-      for (int i = 0; i < _classes.length; i++) {
-        final c = _classes[i];
-        final students = studentsResults[i];
+      for (final c in _classes) {
+        final students = loaded[c.id] ?? <StudentModel>[];
         map[c.id] = students;
         final months = <String, _MonthAgg>{};
         final meetingDatesByMonth = <String, Set<String>>{};
@@ -975,7 +976,7 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
           ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            onPressed: _loading ? null : _load,
+            onPressed: _loading ? null : () { _manualRefresh = true; _load(); },
           ),
         ],
       ),
@@ -986,7 +987,7 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
               : _stats == null
                   ? const Center(child: Text('لا توجد بيانات'))
                   : RefreshIndicator(
-                      onRefresh: _load,
+                      onRefresh: () { _manualRefresh = true; return _load(); },
                       child: ListView(
                         padding: EdgeInsets.all(12.r),
                         children: _buildReportContent(),

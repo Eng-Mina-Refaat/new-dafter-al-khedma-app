@@ -1,5 +1,6 @@
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/repo/meeting_repository.dart';
+import 'package:absence_management/data/repo/student_repo.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ClassRepository {
@@ -52,6 +53,7 @@ class ClassRepository {
   /// تعديل نقاط الكروت بس (حقل cardPoints) من غير ما يلمس أي بيانات تانية.
   Future<void> updateCardPoints(
       String classId, Map<String, int> cardPoints) async {
+    StudentRepository.invalidateStudentsCache();
     await firestore
         .collection('classes')
         .doc(classId)
@@ -62,6 +64,7 @@ class ClassRepository {
   /// من غير ما يلمس بيانات المخدومين أو الحضور المسجل.
   Future<void> updateCards(String classId, List<String> attendanceOptions,
       Map<String, int> cardPoints) async {
+    StudentRepository.invalidateStudentsCache();
     await firestore.collection('classes').doc(classId).update({
       'attendanceOptions': attendanceOptions,
       'cardPoints': cardPoints,

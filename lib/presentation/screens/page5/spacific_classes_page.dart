@@ -284,11 +284,9 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('جاري تجهيز ملف الاجتماع بالكامل...')),
       );
-      final repo = StudentRepository();
-      final data = <String, List<StudentModel>>{};
-      for (final c in classes) {
-        data[c.id] = await repo.getStudents(c.id);
-      }
+      // التصدير لازم يبقى بأحدث بيانات، فنتجاهل الكاش.
+      final data = await StudentRepository()
+          .getStudentsForClasses(classes, forceRefresh: true);
       await MeetingExportService().exportMeeting(
         classes: classes,
         studentsByClass: data,

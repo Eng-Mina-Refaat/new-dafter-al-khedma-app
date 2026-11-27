@@ -1,7 +1,10 @@
 import 'dart:convert';
 import 'package:absence_management/business_logic/Class_cubit/class_cubit.dart';
 import 'package:absence_management/business_logic/student_cubit/student_cubit.dart';
+import 'package:absence_management/core/absence_reminders.dart';
 import 'package:absence_management/core/saved_access.dart';
+import 'package:absence_management/data/repo/notification_repository.dart';
+import 'package:absence_management/presentation/reusable_widget/notification_bell.dart';
 import 'package:absence_management/presentation/screens/page0/splash_page.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -478,6 +481,16 @@ class _ClassPageState extends State<ClassPage> {
           backgroundColor: const Color(0xFF7552C8),
           centerTitle: true,
           actions: [
+            // جرس الإشعارات: مسابقات بدأها المخدومين + تذكيرات افتقاد الغايبين
+            BlocBuilder<StudentCubit, StudentState>(
+              builder: (context, state) => NotificationBell(
+                audiences: [NotificationAudience.classServants(widget.classId)],
+                extra: state is StudentLoaded
+                    ? AbsenceReminders.compute(state.students, widget.classId)
+                    : const [],
+                color: Colors.white,
+              ),
+            ),
             Padding(
               padding: EdgeInsetsDirectional.only(end: 6.w),
               child: TextButton.icon(

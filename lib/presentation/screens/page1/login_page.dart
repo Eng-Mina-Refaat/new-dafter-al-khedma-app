@@ -116,12 +116,7 @@ class _LoginPageState extends State<LoginPage> {
       setState(() => _isLoading = true);
 
       try {
-        if (_isAdminUser()) {
-          _loginAsAdmin();
-          return;
-        }
-
-        // انتظار اكتمال عملية تسجيل الدخول
+        // انتظار اكتمال عملية تسجيل الدخول (الأدمن بيدخل بنفس الطريقة بحساب Firebase حقيقي)
         await context.read<UserCubit>().login(
               _emailController.text,
               _passwordController.text,
@@ -150,12 +145,8 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  bool _isAdminUser() {
-    return _emailController.text == 'minarefaat.engineer10@gmail.com' &&
-        _passwordController.text == 'Minarefaat123456@';
-  }
-
   void _loginAsAdmin() {
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => const AdminHomePage()),
@@ -235,6 +226,12 @@ class _LoginPageState extends State<LoginPage> {
     setState(() => _isLoading = false);
 
     if (userState is UserLoggedIn) {
+      if (userState.user.isAdmin) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('تم تسجيل الدخول كأدمن')));
+        _loginAsAdmin();
+        return;
+      }
       if (userState.user.status == 'approved') {
         ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('تم تسجيل الدخول بنجاح!')));

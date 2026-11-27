@@ -293,12 +293,6 @@ class _MeetingServantsPageState extends State<MeetingServantsPage> {
               CardStatsSection(
                 student: servant.toStudentView(meeting.servantCardPoints),
                 options: meeting.servantCards,
-                onDeleteWarning: (date, option) {
-                  // TODO: Implement warning deletion for servants
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('حذف التحذيرات للخدام سيتم إضافته لاحقاً')),
-                  );
-                },
               ),
             ]),
           ),

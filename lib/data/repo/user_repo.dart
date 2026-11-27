@@ -1,5 +1,6 @@
 import 'package:absence_management/core/saved_access.dart';
 import 'package:absence_management/data/models/user_model.dart';
+import 'package:absence_management/data/repo/notification_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +27,52 @@ class UserRepo {
 
   Future<void> deleteUserAccount() async {
     await currentUser?.delete();
+  }
+
+  /// هل الـ UID ده أدمن؟ (مستند في مجموعة admins فيه isAdmin == true ومش متعطّل).
+  /// لو [throwOnError] اتفعّل بنرمي الخطأ (مثلًا مفيش نت) بدل ما نرجع false.
+  Future<bool> isAdminUid(String uid, {bool throwOnError = false}) async {
+    try {
+      final doc = await _firestore.collection('admins').doc(uid).get();
+      final data = doc.data();
+      return doc.exists &&
+          data != null &&
+          data['isAdmin'] == true &&
+          data['active'] != false;
+    } catch (e) {
+      if (throwOnError) rethrow;
+      return false;
+    }
+  }
+
+  /// بيرجّع الأدمن لو فيه جلسة Firebase شغالة (أو يحاول يسجّل دخول بصمت
+  /// بالبيانات المحفوظة) — بيستخدم علشان الأدمن يفضل مسجّل دخول بعد قفل التطبيق.
+  /// بيرجع null لو مفيش أدمن مسجّل، و false/true حسب نتيجة التحقق.
+  Future<bool?> restoreAdminSession() async {
+    try {
+      var user = _auth.currentUser;
+      if (user == null) {
+        final email = await storage.read(key: 'email');
+        final password = await storage.read(key: 'password');
+        if (email == null || password == null) return false;
+        final cred = await _auth.signInWithEmailAndPassword(
+            email: email, password: password);
+        user = cred.user;
+      }
+      if (user == null) return false;
+      return await isAdminUid(user.uid, throwOnError: true);
+    } on FirebaseAuthException catch (e) {
+      // خطأ شبكة: مانقدرش نتأكد، نسيب الجلسة (لو موجودة) زي ما هي.
+      if (e.code == 'network-request-failed' && _auth.currentUser != null) {
+        return null;
+      }
+      return false;
+    } on FirebaseException catch (e) {
+      if (e.code == 'unavailable' && _auth.currentUser != null) return null;
+      return false;
+    } catch (_) {
+      return false;
+    }
   }
 
   Stream<UserModel?> monitorUser(String uid) {
@@ -91,6 +138,16 @@ class UserRepo {
 
       // حفظ بيانات المستخدم في Firestore
       await _firestore.collection('users').doc(user.id).set(user.toMap());
+
+      // إشعار لكل الأدمنز: في خادم جديد مستني الموافقة
+      await NotificationRepository().send(
+        audience: NotificationAudience.admins,
+        type: 'new_servant',
+        title: 'خادم جديد في انتظار الموافقة',
+        body:
+            '${user.name} (${user.phone}) عمل حساب جديد ومستني موافقتك من صفحة الطلبات.',
+        id: 'new_servant_${user.id}',
+      );
 
       return user;
     } on FirebaseAuthException catch (e) {
@@ -205,6 +262,45 @@ class UserRepo {
         throw 'فشل تسجيل الدخول: لم يتم العثور على معرف المستخدم';
       }
 
+      // أدمن؟ (مجموعة admins) — بيدخل بحساب Firebase Auth حقيقي بدل الحساب الثابت.
+      // بيانات الدخول اتحفظت فوق في secure storage (بتستخدم في حذف حسابات المخدومين
+      // وفي إبقاء الأدمن مسجّل دخول بعد قفل التطبيق).
+      Map<String, dynamic>? adminData;
+      try {
+        final adminDoc = await _firestore.collection('admins').doc(userId).get();
+        if (adminDoc.exists && adminDoc.data()?['isAdmin'] == true) {
+          adminData = adminDoc.data();
+        }
+      } catch (e) {
+        print('تعذر فحص حساب الأدمن: $e');
+      }
+      if (adminData != null) {
+        if (adminData['active'] == false) {
+          await _auth.signOut();
+          await storage.deleteAll();
+          throw 'تم إيقاف حساب الأدمن ده.';
+        }
+        final now = DateTime.now();
+        try {
+          await _firestore
+              .collection('admins')
+              .doc(userId)
+              .update({'lastActiveAt': now.toIso8601String()});
+        } catch (_) {}
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('isAdminLoggedIn', true);
+        return UserModel(
+          id: userId,
+          name: adminData['name']?.toString() ?? 'الأدمن',
+          email: email.toLowerCase(),
+          phone: adminData['phone']?.toString() ?? '',
+          createdAt: now,
+          status: 'approved',
+          isAdmin: true,
+          lastActiveAt: now,
+        );
+      }
+
       // التحقق من وجود المستخدم في Firestore
       final userDoc = await _firestore.collection('users').doc(userId).get();
 
@@ -314,6 +410,7 @@ class UserRepo {
       // التحقق من نوع المستخدم المسجل حالياً
       bool isKhademLoggedIn = prefs.getBool('isKhademLoggedIn') ?? false;
       bool isMakhdomLoggedIn = prefs.getBool('isMakhdomLoggedIn') ?? false;
+      await prefs.remove('isAdminLoggedIn');
 
       if (isKhademLoggedIn) {
         await prefs.remove('isKhademLoggedIn');

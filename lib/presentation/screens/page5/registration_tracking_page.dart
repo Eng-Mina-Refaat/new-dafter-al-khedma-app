@@ -76,10 +76,9 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
     });
     try {
       final repo = StudentRepository();
-      final results = await Future.wait(
-          widget.classes.map((c) => repo.getStudents(c.id)));
-      for (var i = 0; i < widget.classes.length; i++) {
-        _students[widget.classes[i].id] = results[i];
+      final loaded = await repo.getStudentsForClasses(widget.classes);
+      for (final c in widget.classes) {
+        _students[c.id] = loaded[c.id] ?? <StudentModel>[];
       }
       if (mounted) setState(() => _loading = false);
     } catch (e) {

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:absence_management/data/models/competition_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
+import 'package:absence_management/data/repo/notification_repository.dart';
 
 class CompetitionQuestionsPage extends StatefulWidget {
   final CompetitionModel competition;
@@ -44,6 +45,22 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
     remainingTime = widget.competition.timer * 60;
     // لو المسابقة من غير وقت (0) منشغلش العداد خالص.
     if (_hasTimer) _startTimer();
+    _notifyServants();
+  }
+
+  /// إشعار لخدام الفصل: المخدوم ده بدأ يحل المسابقة.
+  /// نفس المعرّف لكل (مسابقة + مخدوم) علشان ماتتكررش لو دخل أكتر من مرة.
+  void _notifyServants() {
+    final student = widget.studentModel;
+    NotificationRepository().send(
+      audience: NotificationAudience.classServants(student.classId),
+      type: 'competition_started',
+      title: 'مخدوم بدأ حل مسابقة',
+      body: '${student.name} بدأ يحل مسابقة «${widget.competition.title}».',
+      id: 'comp_started_${widget.competition.id}_${student.id}',
+      classId: student.classId,
+      studentId: student.id,
+    );
   }
 
   void _startTimer() {

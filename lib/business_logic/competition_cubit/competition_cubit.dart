@@ -1,8 +1,6 @@
 import 'package:absence_management/data/models/competition_model.dart';
 import 'package:absence_management/data/models/competition_result_model.dart';
 import 'package:absence_management/data/repo/competition_repo.dart';
-import 'package:absence_management/data/repo/notification_repo.dart';
-import 'package:absence_management/data/repo/student_repo.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -12,9 +10,6 @@ part 'competition_state.dart';
 
 class CompetitionCubit extends Cubit<CompetitionState> {
   final QuizRepository _quizRepository;
-  final NotificationRepository _notificationRepo = NotificationRepository();
-  final StudentRepository _studentRepo = StudentRepository();
-
   CompetitionCubit(this._quizRepository) : super(CompetitionInitial());
 
   Future<void> loadQuizzes(String classId) async {
@@ -30,35 +25,9 @@ class CompetitionCubit extends Cubit<CompetitionState> {
   Future<void> addQuiz(String classId, CompetitionModel quiz) async {
     try {
       await _quizRepository.addCompetition(classId, quiz);
-
-      // إرسال إشعار للمخدومين في هذا الفصل
-      await _notifyMakhdomsAboutNewCompetition(classId, quiz);
-
       loadQuizzes(classId);
     } catch (e) {
       emit(CompetitionError('Failed to add quiz: $e'));
-    }
-  }
-
-  /// إرسال إشعار لجميع المخدومين في الفصل عند إضافة مسابقة جديدة
-  Future<void> _notifyMakhdomsAboutNewCompetition(String classId, CompetitionModel quiz) async {
-    try {
-      final students = await _studentRepo.getStudents(classId);
-      for (final student in students) {
-        await _notificationRepo.sendToUser(
-          userId: student.id,
-          title: 'مسابقة جديدة! 📝',
-          body: 'تم إضافة مسابقة "${quiz.title}" لفصلك. افتح التطبيق لحلها.',
-          type: 'competition',
-          data: {
-            'competitionId': quiz.id,
-            'classId': classId,
-            'title': quiz.title,
-          },
-        );
-      }
-    } catch (e) {
-      print('فشل إرسال إشعار المسابقة: $e');
     }
   }
 

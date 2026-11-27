@@ -180,13 +180,20 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
                 CardStatsSection(
                   student: student,
                   options: _classInfo?.attendanceOptions ?? const [],
-                  onDeleteWarning: (date, option) {
-                    context.read<StudentCubit>().deleteWarning(
-                          widget.classId,
-                          student.id,
-                          date,
-                          option,
-                        );
+                  onDeleteWarning: (date, option) async {
+                    final ok = await context
+                        .read<StudentCubit>()
+                        .deleteWarning(widget.classId, student, date, option);
+                    if (!mounted) return;
+                    if (Navigator.of(sheetContext).canPop()) {
+                      Navigator.pop(sheetContext);
+                    }
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(SnackBar(
+                          content: Text(ok
+                              ? 'تم حذف التحذير من ${student.name}'
+                              : 'تعذر حذف التحذير')));
                   },
                 ),
               ],

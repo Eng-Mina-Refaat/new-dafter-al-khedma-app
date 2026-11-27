@@ -7,6 +7,9 @@ class UserModel {
   final DateTime createdAt;
   final DateTime? lastActiveAt;
 
+  /// true = حساب أدمن (موجود في مجموعة admins في Firestore).
+  final bool isAdmin;
+
   final String status; // 'pending', 'approved', 'rejected'
 
   UserModel({
@@ -18,6 +21,7 @@ class UserModel {
     this.isDeleted = false,
     this.status = 'pending',
     this.lastActiveAt,
+    this.isAdmin = false,
   });
 
   // ✅ إنشاء نسخة معدلة من الكائن
@@ -40,6 +44,7 @@ class UserModel {
       status: status ?? this.status,
       lastActiveAt: clearLastActive ? null : (lastActiveAt ?? this.lastActiveAt),
       isDeleted: isDeleted,
+      isAdmin: isAdmin,
     );
   }
 

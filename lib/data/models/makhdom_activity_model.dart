@@ -37,6 +37,10 @@ class MakhdomActivity {
   bool get isRecentlyActive =>
       lastLoginAt != null && DateTime.now().difference(lastLoginAt!).inDays <= 7;
 
+  /// آخر دخول كان من أكتر من [age] (لو مفيش آخر دخول متسجل بنرجع false).
+  bool lastLoginOlderThan(Duration age) =>
+      lastLoginAt != null && DateTime.now().difference(lastLoginAt!) > age;
+
   /// "سنة تانية — اولاد"
   String get classDisplay {
     final year = classYear.trim();

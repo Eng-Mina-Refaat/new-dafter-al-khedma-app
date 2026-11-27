@@ -94,13 +94,6 @@ class MakhdomHome extends StatelessWidget {
                 return CardStatsSection(
                   student: userData,
                   options: snapshot.data?.attendanceOptions ?? const [],
-                  onDeleteWarning: (date, option) {
-                    // TODO: Implement warning deletion for makhdom
-                    // For now, show a message
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('حذف التحذيرات متاح للأدمن والخادم فقط')),
-                    );
-                  },
                 );
               },
             ),
