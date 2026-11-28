@@ -53,8 +53,29 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// لما الخادم يرجع للتطبيق (كان في الخلفية): نتأكد إن متابعة حسابه شغالة،
+  /// علشان لو الأدمن أوقفه أو حذفه وهو برّه، يطلع برسالة أول ما يرجع.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<UserCubit>().monitorUserStatus();
+    }
+  }
 
   /// لو الأدمن أوقف الحساب أو حذفه والخادم جوه التطبيق:
   /// نرجعه لصفحة الدخول ونعرضله رسالة.
@@ -111,13 +132,19 @@ class _MyAppState extends State<MyApp> {
           builder: (context, child) {
             return BlocListener<UserCubit, UserState>(
               listenWhen: (_, state) =>
-                  state is UserSuspended || state is UserDeleted,
+                  state is UserSuspended ||
+                  state is UserDeleted ||
+                  state is UserSessionEnded,
               listener: (context, state) {
                 if (state is UserSuspended) {
                   _kickOut('تم إيقاف حسابك',
-                      'تم إيقاف حسابك بواسطة المسؤول عن التطبيق، ومش هتقدر تستخدم التطبيق لحد ما يتم تفعيله تاني.');
+                      'تم إيقاف حسابك بواسطة المسؤول عن التطبيق، ومش هتقدر تستخدم التطبيق لحد ما يتم تفعيله تاني.\nتواصل مع المسؤول عن التطبيق.');
                 } else if (state is UserDeleted) {
-                  _kickOut('تم حذف حسابك', 'تم حذف حسابك بواسطة المسؤول عن التطبيق.');
+                  _kickOut('تم حذف حسابك',
+                      'تم حذف حسابك بواسطة المسؤول عن التطبيق.\nلو ده حصل بالغلط تواصل مع المسؤول عن التطبيق.');
+                } else if (state is UserSessionEnded) {
+                  _kickOut('تم تسجيل خروجك',
+                      'حسابك اتوقف أو اتحذف بواسطة المسؤول عن التطبيق.\nتواصل مع المسؤول عن التطبيق.');
                 }
               },
               child: Directionality(

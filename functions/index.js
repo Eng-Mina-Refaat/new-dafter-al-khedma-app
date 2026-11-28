@@ -14,6 +14,8 @@ const { setGlobalOptions } = require("firebase-functions/v2");
 const logger = require("firebase-functions/logger");
 const { initializeApp } = require("firebase-admin/app");
 const { getMessaging } = require("firebase-admin/messaging");
+const { getAuth } = require("firebase-admin/auth");
+const { getFirestore } = require("firebase-admin/firestore");
 
 initializeApp();
 setGlobalOptions({
@@ -90,6 +92,70 @@ exports.sendPushOnNotification = onDocumentWritten(
       logger.info("اتبعت إشعار", { topic, type: data.type });
     } catch (error) {
       logger.error("فشل إرسال الإشعار", { topic, error: error.message });
+    }
+  }
+);
+
+/**
+ * مزامنة حساب الخادم في Authentication مع قرار الأدمن في مجموعة `users`:
+ *   - الأدمن حذف الخادم (المستند اتمسح أو isDeleted = true) -> حذف حساب الدخول.
+ *   - الأدمن أوقفه (status = rejected)                       -> تعطيل الحساب وقفل جلساته.
+ *   - الأدمن قبله تاني (status = approved)                    -> إعادة تفعيل الحساب.
+ * ده بيشتغل من السيرفر، فبيتنفذ حتى لو موبايل الخادم مقفول أو من غير نت.
+ */
+exports.syncServantAuthAccount = onDocumentWritten(
+  "users/{uid}",
+  async (event) => {
+    const uid = event.params.uid;
+    const before = event.data?.before?.exists ? event.data.before.data() : null;
+    const after = event.data?.after?.exists ? event.data.after.data() : null;
+
+    // أمان: عمرنا ما نلمس حساب أدمن.
+    const adminDoc = await getFirestore().collection("admins").doc(uid).get();
+    if (adminDoc.exists) {
+      logger.warn("مستند users لحساب أدمن، اتجاهل", { uid });
+      return;
+    }
+
+    const auth = getAuth();
+    const wasDeleted = !before || before.isDeleted === true;
+    const isDeleted = !after || after.isDeleted === true;
+
+    try {
+      // 1) حذف
+      if (isDeleted && !wasDeleted) {
+        const record = await auth.getUser(uid).catch(() => null);
+        if (!record) return; // اتحذف قبل كده
+        if (String(record.email || "").toLowerCase().endsWith("@makhdom.com")) return;
+        await auth.deleteUser(uid);
+        logger.info("اتحذف حساب الخادم من Authentication", { uid });
+        return;
+      }
+      if (!after) return;
+
+      const oldStatus = before ? before.status : undefined;
+      const newStatus = after.status;
+      if (oldStatus === newStatus) return;
+
+      // 2) إيقاف
+      if (newStatus === "rejected") {
+        await auth.updateUser(uid, { disabled: true });
+        await auth.revokeRefreshTokens(uid);
+        logger.info("اتوقف حساب الخادم", { uid });
+        return;
+      }
+
+      // 3) إعادة تفعيل
+      if (newStatus === "approved") {
+        const record = await auth.getUser(uid).catch(() => null);
+        if (record && record.disabled) {
+          await auth.updateUser(uid, { disabled: false });
+          logger.info("اتفعّل حساب الخادم تاني", { uid });
+        }
+      }
+    } catch (error) {
+      if (error.code === "auth/user-not-found") return;
+      logger.error("فشل مزامنة حساب الخادم", { uid, error: error.message });
     }
   }
 );

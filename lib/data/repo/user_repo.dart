@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:absence_management/core/push_service.dart';
 import 'package:absence_management/core/saved_access.dart';
 import 'package:absence_management/data/models/user_model.dart';
@@ -82,8 +84,17 @@ class UserRepo {
     }
   }
 
+  /// متابعة لحظية لمستند الخادم. بيرجع null لو المستند اتحذف فعلًا من السيرفر.
+  ///
+  /// مهم: لو الموبايل مفيهوش نت والمستند مش متخزن على الجهاز، Firestore بيرجع
+  /// "مش موجود" من الكاش — ده مش حذف حقيقي، فبنتجاهله علشان مانطلّعش الخادم غلط.
   Stream<UserModel?> monitorUser(String uid) {
-    return _firestore.collection('users').doc(uid).snapshots().map((snapshot) {
+    return _firestore
+        .collection('users')
+        .doc(uid)
+        .snapshots(includeMetadataChanges: true)
+        .where((s) => s.exists || !s.metadata.isFromCache)
+        .map((snapshot) {
       if (snapshot.exists) {
         return UserModel.fromMap(uid, snapshot.data()!);
       }
@@ -323,7 +334,7 @@ class UserRepo {
         'invalid-email': 'البريد الإلكتروني غير صالح',
         'user-not-found': 'لم يتم العثور على مستخدم لهذا البريد الإلكتروني',
         'wrong-password': 'كلمة المرور غير صحيحة',
-        'user-disabled': 'تم تعطيل هذا الحساب',
+        'user-disabled': 'تم إيقاف حسابك. تواصل مع المسؤول عن التطبيق.',
         'too-many-requests': 'محاولات تسجيل دخول كثيرة جدًا. حاول لاحقًا',
         'account-exists-with-different-credential':
             'هذا البريد الإلكتروني مرتبط بحساب آخر',
@@ -389,9 +400,9 @@ class UserRepo {
     try {
       await SavedAccess.clear();
       // إلغاء اشتراكات إشعارات الموبايل (علشان الجهاز مايستلمش إشعارات الحساب ده بعد الخروج)
-      await PushService.instance
+      unawaited(PushService.instance
           .clearAll()
-          .timeout(const Duration(seconds: 6), onTimeout: () {});
+          .timeout(const Duration(seconds: 10), onTimeout: () {}));
       final SharedPreferences prefs = await SharedPreferences.getInstance();
 
       // التحقق من نوع المستخدم المسجل حالياً

@@ -5,6 +5,7 @@ import 'package:absence_management/data/models/user_model.dart';
 import 'package:absence_management/data/repo/user_repo.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class UserCubit extends Cubit<UserState> {
   final UserRepo _userRepo;
@@ -13,9 +14,32 @@ class UserCubit extends Cubit<UserState> {
   String? _monitoredUid;
   bool _handlingStatus = false;
 
+  StreamSubscription<User?>? _authSubscription;
+
   UserCubit(
     this._userRepo,
-  ) : super(UserInitial());
+  ) : super(UserInitial()) {
+    _watchForcedSignOut();
+  }
+
+  /// لو Firebase قفل جلسة الخادم لوحده (الأدمن أوقف الحساب أو حذفه من السيرفر)
+  /// والتطبيق لسه فاكره مسجّل دخول: نطلّعه برسالة.
+  /// تسجيل الخروج العادي بيمسح علامة الدخول قبل signOut، فمش بيدخل هنا.
+  void _watchForcedSignOut() {
+    _authSubscription = _auth.authStateChanges().listen((user) async {
+      if (user != null || _handlingStatus) return;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        if (prefs.getBool('isKhademLoggedIn') != true) return;
+      } catch (_) {
+        return;
+      }
+      _handlingStatus = true;
+      await _stopMonitoring();
+      await _userRepo.logout();
+      emit(UserSessionEnded());
+    });
+  }
 
   // ✅ جلب جميع المستخدمين
   Future<void> fetchUsers() async {
@@ -170,53 +194,76 @@ class UserCubit extends Cubit<UserState> {
 
   UserModel? get user => _userRepo.getCurrentUser();
 
-  void monitorUserStatus() {
+  Timer? _retryTimer;
+
+  /// متابعة حساب الخادم: لو الأدمن أوقفه أو حذفه، بيطلع من التطبيق برسالة.
+  /// آمنة لو اتنادت أكتر من مرة (متابعة واحدة بس لنفس المستخدم).
+  /// بتشتغل للخادم بس — مش للأدمن ولا للمخدوم (ملهمش مستند في users).
+  Future<void> monitorUserStatus() async {
     final user = _userRepo.currentUser;
     if (user == null) return;
-    // متابعة واحدة بس لنفس المستخدم (بدل ما تتكرر كل مرة الصفحة الرئيسية تفتح)
     if (_monitoredUid == user.uid && _statusSubscription != null) return;
-    _statusSubscription?.cancel();
+    final email = user.email ?? '';
+    if (email.toLowerCase().endsWith('@makhdom.com')) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool('isKhademLoggedIn') != true) return;
+    } catch (_) {
+      return;
+    }
+    // ممكن تكون اتنادت تاني وإحنا مستنيين
+    if (_monitoredUid == user.uid && _statusSubscription != null) return;
+
+    _retryTimer?.cancel();
+    await _statusSubscription?.cancel();
     _monitoredUid = user.uid;
     _handlingStatus = false;
 
-    _statusSubscription = _userRepo.monitorUser(user.uid).listen((userData) async {
+    _statusSubscription =
+        _userRepo.monitorUser(user.uid).listen((userData) async {
       if (_handlingStatus) return;
-      // لو الأدمن أوقف/رفض الحساب: نطلّع المستخدم لصفحة الدخول برسالة
-      if (userData != null && !userData.isDeleted && userData.status == 'rejected') {
+
+      // الأدمن أوقف/رفض الحساب: نطلّعه لصفحة الدخول برسالة
+      if (userData != null &&
+          !userData.isDeleted &&
+          userData.status == 'rejected') {
         _handlingStatus = true;
         await _stopMonitoring();
         await _userRepo.logout();
         emit(UserSuspended());
         return;
       }
-      // إذا تم حذف المستخدم (isDeleted == true)
+
+      // الأدمن حذف الحساب (المستند اتمسح من السيرفر أو isDeleted == true)
       if (userData == null || userData.isDeleted) {
         _handlingStatus = true;
         await _stopMonitoring();
+        // حذف حساب الدخول (Authentication). الـ Cloud Function بتحذفه من السيرفر
+        // كمان، فلو الحذف هنا فشل (مثلًا محتاج تسجيل دخول حديث) مفيش مشكلة —
+        // المهم إن الخادم يطلع من التطبيق في الحالتين.
         try {
-          // إعادة المصادقة إذا لزم الأمر
-          await reauthenticateIfNeeded();
-
-          // حذف الحساب من FirebaseAuth
-          await _userRepo.deleteUserAccount();
-
-          // تسجيل الخروج
-          await _userRepo.logout();
-
-          emit(UserDeleted());
+          await _userRepo
+              .deleteUserAccount()
+              .timeout(const Duration(seconds: 8));
         } catch (e) {
-          print("خطأ أثناء حذف الحساب أو تسجيل الخروج: $e");
+          print('تعذر حذف حساب الدخول من الجهاز (هيتحذف من السيرفر): $e');
         }
+        await _userRepo.logout();
+        emit(UserDeleted());
       }
     }, onError: (Object e) {
-      // ممكن يحصل خطأ صلاحيات مؤقت (مثلًا أثناء إضافة/حذف مخدومين)، فبنتجاهله
+      // خطأ مؤقت (نت/صلاحيات): بدل ما المتابعة تقف خالص، نحاول تاني بعد شوية.
       print('monitorUserStatus error: $e');
       _statusSubscription = null;
       _monitoredUid = null;
+      _retryTimer?.cancel();
+      _retryTimer = Timer(const Duration(seconds: 20), monitorUserStatus);
     });
   }
 
   Future<void> _stopMonitoring() async {
+    _retryTimer?.cancel();
+    _retryTimer = null;
     await _statusSubscription?.cancel();
     _statusSubscription = null;
     _monitoredUid = null;
@@ -224,37 +271,9 @@ class UserCubit extends Cubit<UserState> {
 
   @override
   Future<void> close() async {
+    _retryTimer?.cancel();
+    await _authSubscription?.cancel();
     await _statusSubscription?.cancel();
     return super.close();
-  }
-
-  Future<void> reauthenticateIfNeeded() async {
-    final user = _userRepo.currentUser;
-    if (user == null) return;
-
-    try {
-      // محاولة حذف الحساب مباشرةً
-      await user.delete();
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'requires-recent-login') {
-        print("إعادة المصادقة مطلوبة لحذف الحساب.");
-
-        // مثال: إعادة المصادقة بالبريد الإلكتروني وكلمة المرور
-        final email = user.email;
-        if (email != null) {
-          final password =
-              "كلمة_المرور_الحالية"; // استرجعها من المستخدم إذا لزم الأمر
-          final credential = EmailAuthProvider.credential(
-            email: email,
-            password: password,
-          );
-          await user.reauthenticateWithCredential(credential);
-          await user.delete(); // حذف بعد إعادة المصادقة
-        }
-      } else {
-        print("خطأ غير متوقع أثناء محاولة الحذف: ${e.message}");
-        rethrow;
-      }
-    }
   }
 }

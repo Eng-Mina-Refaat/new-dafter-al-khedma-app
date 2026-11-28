@@ -60,6 +60,10 @@ class UserSuspended extends UserState {}
 
 class UserLoggedOut extends UserState {}
 
+/// جلسة الخادم اتقفلت من السيرفر (الحساب اتوقف أو اتحذف من Authentication)
+/// من غير ما هو يعمل تسجيل خروج.
+class UserSessionEnded extends UserState {}
+
 class UserLoginFailed extends UserState {
   final String error;
 
