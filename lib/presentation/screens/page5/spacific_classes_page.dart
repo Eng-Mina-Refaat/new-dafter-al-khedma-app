@@ -8,6 +8,7 @@ import 'package:absence_management/data/repo/student_repo.dart';
 import 'package:absence_management/presentation/reusable_widget/manage_cards_dialog.dart';
 import 'package:absence_management/presentation/screens/page0/splash_page.dart';
 import 'package:absence_management/presentation/screens/page5/registration_tracking_page.dart';
+import 'package:absence_management/presentation/screens/page5/meeting_dashboard_page.dart';
 import 'package:absence_management/presentation/screens/page5/meeting_stats_page.dart';
 import 'package:absence_management/presentation/screens/page5/meeting_reports_page.dart';
 import 'package:absence_management/presentation/screens/page5/global_student_search_page.dart';
@@ -254,6 +255,12 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
   }
 
 
+  void _openDashboard(List<ClassModel> classes) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => MeetingDashboardPage(classes: classes),
+    ));
+  }
+
   void _openTracking(List<ClassModel> classes) {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => RegistrationTrackingPage(classes: classes),
@@ -443,6 +450,13 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
   Widget _buildToolsPanel(List<ClassModel> classes) {
     final disabled = classes.isEmpty;
     final tools = <({String label, String hint, IconData icon, Color color, VoidCallback? onTap})>[
+      (
+        label: 'لوحة المتابعة',
+        hint: 'الحضور والافتقاد في نظرة',
+        icon: Icons.dashboard_rounded,
+        color: const Color(0xFF6A47BD),
+        onTap: disabled ? null : () => _openDashboard(classes),
+      ),
       (
         label: 'متابعة التسجيل',
         hint: 'مين سجّل آخر اجتماع',

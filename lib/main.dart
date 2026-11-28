@@ -1,5 +1,6 @@
 import 'package:absence_management/business_logic/Class_cubit/class_cubit.dart';
 import 'package:absence_management/core/app_theme.dart';
+import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/core/push_service.dart';
 import 'package:absence_management/business_logic/competition_cubit/competition_cubit.dart';
 import 'package:absence_management/business_logic/student_cubit/student_cubit.dart';
@@ -26,6 +27,8 @@ void main() async {
   FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true);
   // إشعارات الموبايل (بتظهر حتى والتطبيق مقفول)
   await PushService.instance.init();
+  // الوضع الليلي وحجم الخط المحفوظين
+  await AppearanceSettings.instance.load();
 
   runApp(MultiBlocProvider(
     providers: [
@@ -150,7 +153,11 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
               child: Directionality(
                 textDirection:
                     isArabic(context) ? TextDirection.rtl : TextDirection.ltr,
-                child: child!,
+                // الوضع الليلي + حجم الخط (من زرار "المظهر")
+                child: ListenableBuilder(
+                  listenable: AppearanceSettings.instance,
+                  builder: (context, _) => applyAppearance(context, child!),
+                ),
               ),
             );
           },

@@ -37,8 +37,10 @@ class QuizRepository {
     await NotificationRepository().send(
       audience: NotificationAudience.classStudents(classId),
       type: 'competition_added',
-      title: 'مسابقة جديدة',
-      body: 'خادم فصلك أضاف مسابقة «${competition.title}». ادخل على المسابقات وابدأ حلها!',
+      title: '🏆 مسابقة جديدة: ${competition.title}',
+      body: 'خادم فصلك نزّل مسابقة جديدة فيها ${competition.questions.length} سؤال'
+          '${competition.timer > 0 ? ' (الوقت ${competition.timer} دقيقة)' : ''}.\n'
+          'ادخل على «المسابقات» وابدأ حلها — ممكن تكسب شارة أول واحد يحلها!',
       classId: classId,
     );
   }

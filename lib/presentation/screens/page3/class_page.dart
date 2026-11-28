@@ -1,3 +1,9 @@
+import 'dart:async';
+import 'package:absence_management/core/birthdays.dart';
+import 'package:absence_management/core/honor_board.dart';
+import 'package:absence_management/presentation/screens/page3/birthdays_page.dart';
+import 'package:absence_management/core/sync_status.dart';
+import 'package:absence_management/core/appearance.dart';
 import 'dart:convert';
 import 'package:absence_management/business_logic/Class_cubit/class_cubit.dart';
 import 'package:absence_management/business_logic/student_cubit/student_cubit.dart';
@@ -61,10 +67,24 @@ class _ClassPageState extends State<ClassPage> {
   String _attendanceSearch = '';
   String _attendanceFilter = 'الكل';
 
+  StreamSubscription<StudentState>? _studentSub;
+  List<StudentModel>? _latestStudents;
+  Timer? _honorTimer;
+  bool _birthdaysChecked = false;
+
   @override
   void initState() {
     super.initState();
-    context.read<StudentCubit>().getStudents(widget.classId);
+    final cubit = context.read<StudentCubit>();
+    _studentSub = cubit.stream.listen((state) {
+      if (state is StudentLoaded) {
+        _latestStudents = state.students;
+        _runClassTasks();
+      }
+    });
+    // بعد أي تسجيل حضور: نحدّث لوحة الشرف بعد شوية (مش مع كل ضغطة)
+    SyncStatus.instance.addListener(_scheduleHonorUpdate);
+    cubit.getStudents(widget.classId);
     _init();
   }
 
@@ -76,6 +96,36 @@ class _ClassPageState extends State<ClassPage> {
       // لو حصل خطأ في التحميل نعرض الصفحة بالبيانات المتاحة
     }
     if (mounted) setState(() => _ready = true);
+    _runClassTasks();
+  }
+
+  /// مهام في الخلفية أول ما بيانات الفصل والمخدومين يجهزوا:
+  /// إشعار أعياد ميلاد الشهر (آخر يوم اجتماع في الشهر) + تحديث لوحة الشرف.
+  void _runClassTasks() {
+    final students = _latestStudents;
+    final info = _classInfo;
+    if (students == null || !_ready) return;
+    if (!_birthdaysChecked && info != null) {
+      _birthdaysChecked = true;
+      unawaited(Birthdays.maybeNotifyServants(
+        classId: widget.classId,
+        meetingDay: info.meetingDay,
+        students: students,
+        className: info.shortName,
+      ));
+    }
+    unawaited(HonorService.publish(widget.classId, students, _cardPoints));
+  }
+
+  void _scheduleHonorUpdate() {
+    if (!SyncStatus.instance.hasPending) return;
+    _honorTimer?.cancel();
+    _honorTimer = Timer(const Duration(seconds: 20), () {
+      final students = _latestStudents;
+      if (students != null) {
+        unawaited(HonorService.publish(widget.classId, students, _cardPoints));
+      }
+    });
   }
 
   /// اسم الفصل اللي بيظهر فوق (مثال: "تانية اولاد").
@@ -454,6 +504,13 @@ class _ClassPageState extends State<ClassPage> {
 
   @override
   void dispose() {
+    _studentSub?.cancel();
+    SyncStatus.instance.removeListener(_scheduleHonorUpdate);
+    _honorTimer?.cancel();
+    final students = _latestStudents;
+    if (students != null) {
+      unawaited(HonorService.publish(widget.classId, students, _cardPoints));
+    }
     _attendanceSearchController.dispose();
     super.dispose();
   }
@@ -480,6 +537,7 @@ class _ClassPageState extends State<ClassPage> {
           automaticallyImplyLeading: false,
           backgroundColor: const Color(0xFF7552C8),
           centerTitle: true,
+          leading: const AppearanceButton(),
           actions: [
             // جرس الإشعارات: مسابقات بدأها المخدومين + تذكيرات افتقاد الغايبين
             BlocBuilder<StudentCubit, StudentState>(
@@ -540,18 +598,10 @@ class _ClassPageState extends State<ClassPage> {
                   : 0,
               child: Column(
                 children: [
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
-                    color: const Color(0xFFEAF6E5),
-                    child: Row(children: [
-                      Icon(Icons.cloud_sync_rounded, size: 16.sp, color: const Color(0xFF548B2A)),
-                      SizedBox(width: 7.w),
-                      Expanded(child: Text(
-                        'تسجيل الحضور يعمل بدون إنترنت؛ التغييرات المحفوظة على الجهاز تتزامن تلقائيًا عند عودة الاتصال.',
-                        style: TextStyle(fontSize: 10.5.sp, color: const Color(0xFF426B24)),
-                      )),
-                    ]),
+                  // حالة الرفع: كله اترفع / فيه تعديلات لسه على الجهاز (من غير نت)
+                  ListenableBuilder(
+                    listenable: SyncStatus.instance,
+                    builder: (context, _) => _syncBanner(),
                   ),
                   if (dates.isNotEmpty)
                     Container(
@@ -714,6 +764,18 @@ class _ClassPageState extends State<ClassPage> {
                                                   hasRecordedAttendance
                                                       ? const Color(0xFFEAF6E5)
                                                       : const Color(0xFFFFF0F0),
+                                                ),
+                                                // علامة "لسه مارفعش" للمخدوم ده
+                                                ListenableBuilder(
+                                                  listenable: SyncStatus.instance,
+                                                  builder: (context, _) => SyncStatus.instance
+                                                          .isPending(student.id)
+                                                      ? _buildStudentBadge(
+                                                          Icons.cloud_upload_outlined,
+                                                          'لسه مارفعش',
+                                                          const Color(0xFF9A5B00),
+                                                          const Color(0xFFFFF4E0))
+                                                      : const SizedBox.shrink(),
                                                 ),
                                                 if (checkedCount > 0)
                                                   _buildStudentBadge(Icons.style_rounded, '$checkedCount كروت',
@@ -917,6 +979,8 @@ class _ClassPageState extends State<ClassPage> {
                   () => _openPage(StudentDetailsPage(classId: widget.classId))),
               _quickAction('قائمة الافتقاد', Icons.phone_in_talk_rounded, const Color(0xFFD9558B),
                   () => _openPage(FollowUpPage(classId: widget.classId))),
+              _quickAction('أعياد الميلاد', Icons.cake_rounded, const Color(0xFFE0663B),
+                  () => _openPage(BirthdaysPage(classId: widget.classId))),
               _quickAction('الإحصائيات', Icons.insights_rounded, const Color(0xFF3D7BD9),
                   () => _openPage(ClassStatisticsPage(classId: widget.classId))),
               _quickAction('المسابقات', Icons.emoji_events_rounded, const Color(0xFFDE8B32),
@@ -1090,6 +1154,50 @@ class _ClassPageState extends State<ClassPage> {
           Text(label, style: TextStyle(color: Colors.white, fontSize: 10.5.sp, fontWeight: FontWeight.w700)),
         ]),
       );
+
+  /// شريط حالة الرفع فوق قائمة المخدومين.
+  Widget _syncBanner() {
+    final sync = SyncStatus.instance;
+    final pending = sync.hasPending;
+    final Color bg;
+    final Color fg;
+    final IconData icon;
+    final String text;
+    if (pending) {
+      bg = const Color(0xFFFFF4E0);
+      fg = const Color(0xFF9A5B00);
+      icon = Icons.cloud_upload_outlined;
+      text = 'لسه مارفعش: تعديلات ${sync.pendingCount} مخدوم محفوظة على الموبايل، '
+          'وهتترفع لوحدها أول ما النت يرجع. ماتمسحش التطبيق ولا بياناته.';
+    } else if (sync.justSynced) {
+      bg = const Color(0xFFEAF6E5);
+      fg = const Color(0xFF2F6B1E);
+      icon = Icons.cloud_done_rounded;
+      text = 'تم رفع كل التعديلات ✓';
+    } else {
+      bg = const Color(0xFFEAF6E5);
+      fg = const Color(0xFF426B24);
+      icon = Icons.cloud_sync_rounded;
+      text = 'تسجيل الحضور شغال من غير إنترنت؛ أي تعديل بيتحفظ على الموبايل ويترفع لوحده لما النت يرجع.';
+    }
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
+      color: bg,
+      child: Row(children: [
+        Icon(icon, size: 17.sp, color: fg),
+        SizedBox(width: 7.w),
+        Expanded(
+          child: Text(text,
+              style: TextStyle(
+                  fontSize: 10.5.sp,
+                  color: fg,
+                  fontWeight: pending ? FontWeight.w700 : FontWeight.w500)),
+        ),
+      ]),
+    );
+  }
 
   Widget _buildStudentBadge(IconData icon, String label, Color foreground, Color background) {
     return Container(

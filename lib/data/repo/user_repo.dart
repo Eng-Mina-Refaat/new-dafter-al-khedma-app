@@ -148,9 +148,10 @@ class UserRepo {
       await NotificationRepository().send(
         audience: NotificationAudience.admins,
         type: 'new_servant',
-        title: 'خادم جديد في انتظار الموافقة',
-        body:
-            '${user.name} (${user.phone}) عمل حساب جديد ومستني موافقتك من صفحة الطلبات.',
+        title: '👤 طلب انضمام: ${user.name}',
+        body: 'خادم جديد عمل حساب ومستني موافقتك.\n'
+            '📞 ${user.phone}\n'
+            'افتح صفحة «الطلبات» علشان تقبله أو ترفضه.',
         id: 'new_servant_${user.id}',
       );
 

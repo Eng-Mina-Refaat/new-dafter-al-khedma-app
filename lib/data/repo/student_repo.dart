@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:async';
 import 'package:absence_management/core/secondary_auth.dart';
+import 'package:absence_management/core/sync_status.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/data/models/audit_log_model.dart';
@@ -268,6 +269,7 @@ class StudentRepository {
     String? reason,
   ) async {
     invalidateStudentsCache();
+    SyncStatus.instance.track(studentId);
     await _firestore
         .collection('classes')
         .doc(classId)
@@ -703,6 +705,8 @@ class StudentRepository {
     bool? checked,
   }) async {
     invalidateStudentsCache();
+    // علامة "لسه مارفعش" لحد ما الكتابة توصل للسيرفر
+    SyncStatus.instance.track(studentId);
     final attendanceWrite = _firestore
         .collection('classes')
         .doc(classId)
@@ -717,9 +721,8 @@ class StudentRepository {
       unawaited(NotificationRepository().send(
         audience: NotificationAudience.student(studentId),
         type: 'cards_recorded',
-        title: 'تم تسجيل كروتك',
-        body:
-            'الخادم سجّل لك كروت يوم ${_prettyDate(date)} — نقاطك دلوقتي $points.',
+        title: 'اتسجّلت كروتك يوم ${_prettyDayDate(date)} ✨',
+        body: _cardsSummary(attendance[date], points),
         id: 'cards_${studentId}_$date',
         classId: classId,
         studentId: studentId,
@@ -739,6 +742,43 @@ class StudentRepository {
       studentName: studentName,
     ));
     await attendanceWrite;
+  }
+
+  static const List<String> _dayNames = [
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
+  ];
+
+  /// "الجمعة 27/11"
+  static String _prettyDayDate(String date) {
+    final parsed = DateTime.tryParse(date);
+    if (parsed == null) return date;
+    return '${_dayNames[parsed.weekday - 1]} ${parsed.day}/${parsed.month}';
+  }
+
+  /// نص إشعار الكروت: الكروت اللي اتسجلت + التحذيرات + مجموع النقاط.
+  static String _cardsSummary(Map<String, bool>? options, int points) {
+    final cards = <String>[];
+    final warnings = <String>[];
+    options?.forEach((option, checked) {
+      if (!checked) return;
+      if (StudentModel.isWarningOption(option)) {
+        warnings.add(option);
+      } else {
+        cards.add(option);
+      }
+    });
+    final lines = <String>[
+      if (cards.isNotEmpty) '✅ الكروت: ${cards.join('، ')}',
+      if (warnings.isNotEmpty) '⚠️ ${warnings.join('، ')}',
+      '⭐ مجموع نقاطك دلوقتي: $points نقطة',
+    ];
+    return lines.join('\n');
   }
 
   static String _prettyDate(String date) {

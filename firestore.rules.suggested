@@ -107,6 +107,13 @@ service cloud.firestore {
         allow read: if isMakhdomAccount() && request.auth.uid == studentId;
       }
 
+      // لوحة الشرف (أسماء ونقاط أعلى 5 + الشارات) — مخدومين الفصل يقروها
+      match /public/{docId} {
+        allow read: if isStudentOf(classId);
+      }
+
+      // تسجيلات الافتقاد: للخدام والأدمن بس (متغطية بالقاعدة اللي فوق)
+
       match /competitions/{competitionId} {
         allow read: if isStudentOf(classId);
 
@@ -159,7 +166,9 @@ service cloud.firestore {
                 && request.resource.data.audience == 'admins'
                 && id == 'new_servant_' + request.auth.uid)
           );
-      allow delete: if isAdmin();
+      // الحذف: الخدام والأدمن، والمخدوم يمسح الإشعارات الخاصة بيه هو بس
+      allow delete: if isStaff()
+                    || (signedIn() && resource.data.audience == 'student:' + request.auth.uid);
     }
 
     // ───────────── سجل العمليات ─────────────

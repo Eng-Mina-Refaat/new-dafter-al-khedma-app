@@ -1,3 +1,4 @@
+import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/core/saved_access.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
 import 'package:absence_management/presentation/screens/page3/class_page.dart';
@@ -105,6 +106,7 @@ class _SplashPageState extends State<SplashPage> {
                         padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                         child: Row(
                           children: [
+                            const AppearanceButton(),
                             const Spacer(),
                             TextButton.icon(
                               style: TextButton.styleFrom(
@@ -138,12 +140,12 @@ class _SplashPageState extends State<SplashPage> {
                             SizedBox(height: 26.h),
                             ClipRRect(
                               borderRadius: BorderRadius.circular(24.r),
-                              child: Image.asset(
+                              child: KeepImageColors(child: Image.asset(
                                 'assets/images/back.jpg',
                                 width: min(constraints.maxWidth, 310.w).toDouble(),
                                 height: 205.h,
                                 fit: BoxFit.cover,
-                              ),
+                              )),
                             ),
                             SizedBox(height: 30.h),
                             _mainAction(

@@ -1,3 +1,4 @@
+import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_login_page.dart';
 import 'package:absence_management/presentation/screens/page1/login_page.dart';
 import 'package:flutter/material.dart';
@@ -31,7 +32,8 @@ class _FirstPageState extends State<FirstPage> {
           ),
         ),
         child: SafeArea(
-          child: Center(
+          child: Stack(children: [
+          Center(
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 20.h),
               child: Column(
@@ -40,11 +42,11 @@ class _FirstPageState extends State<FirstPage> {
                   // الصورة
                   ClipRRect(
                     borderRadius: BorderRadius.circular(24.r),
-                    child: Image.asset(
+                    child: KeepImageColors(child: Image.asset(
                       'assets/images/back.jpg',
                       width: double.infinity,
                       fit: BoxFit.cover,
-                    ),
+                    )),
                   ),
                   SizedBox(height: 28.h),
                   // عنوان التطبيق
@@ -84,6 +86,13 @@ class _FirstPageState extends State<FirstPage> {
               ),
             ),
           ),
+          // زرار المظهر (الوضع الليلي وحجم الخط)
+          const PositionedDirectional(
+            top: 4,
+            start: 4,
+            child: AppearanceButton(),
+          ),
+          ]),
         ),
       ),
     );

@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/business_logic/Class_cubit/class_cubit.dart';
 import 'package:absence_management/core/saved_access.dart';
 import 'package:absence_management/presentation/reusable_widget/auth_widgets.dart';
@@ -153,8 +154,8 @@ class _PreregisteredPageState extends State<PreregisteredPage> {
                               ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(18.r),
-                                child: Image.asset('assets/images/back.jpg',
-                                    fit: BoxFit.cover),
+                                child: KeepImageColors(child: Image.asset('assets/images/back.jpg',
+                                    fit: BoxFit.cover)),
                               ),
                             ),
                             SizedBox(height: 18.h),

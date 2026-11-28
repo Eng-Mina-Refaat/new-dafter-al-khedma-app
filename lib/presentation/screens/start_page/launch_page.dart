@@ -1,3 +1,4 @@
+import 'package:absence_management/core/appearance.dart';
 import 'dart:async';
 
 import 'package:absence_management/data/repo/user_repo.dart';
@@ -157,10 +158,10 @@ class _LaunchPageState extends State<LaunchPage>
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(36.r),
-                      child: Image.asset(
+                      child: KeepImageColors(child: Image.asset(
                         'assets/images/logo.jpg',
                         fit: BoxFit.cover,
-                      ),
+                      )),
                     ),
                   ),
                 ),

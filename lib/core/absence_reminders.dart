@@ -56,9 +56,9 @@ class AbsenceReminders {
         id: 'absent_${r.student.id}_${latest}_${r.count}',
         audience: NotificationAudience.classServants(classId),
         type: 'absence_reminder',
-        title: 'تذكير بالافتقاد',
-        body:
-            '${r.student.name} غايب آخر ${r.count} اجتماعات متتالية — ممكن تتصل بيه وتطمّن عليه.',
+        title: 'افتقاد: ${r.student.name}',
+        body: 'غايب آخر ${r.count} اجتماعات ورا بعض.\n'
+            'كلّمه واطمّن عليه، وسجّل الافتقاد من «قائمة الافتقاد».',
         createdAt: latestTime,
         classId: classId,
         studentId: r.student.id,

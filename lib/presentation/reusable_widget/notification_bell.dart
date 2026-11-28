@@ -27,13 +27,14 @@ class NotificationBell extends StatefulWidget {
 class _NotificationBellState extends State<NotificationBell> {
   final NotificationRepository _repo = NotificationRepository();
   Set<String> _read = {};
+  Set<String> _hidden = {};
   late Stream<List<AppNotification>> _stream;
 
   @override
   void initState() {
     super.initState();
     _stream = _repo.watch(widget.audiences);
-    _loadRead();
+    _loadLocal();
     _syncPush();
   }
 
@@ -61,13 +62,21 @@ class _NotificationBellState extends State<NotificationBell> {
     }
   }
 
-  Future<void> _loadRead() async {
-    final ids = await _repo.readIds();
-    if (mounted) setState(() => _read = ids);
+  Future<void> _loadLocal() async {
+    final read = await _repo.readIds();
+    final hidden = await _repo.hiddenIds();
+    if (mounted) {
+      setState(() {
+        _read = read;
+        _hidden = hidden;
+      });
+    }
   }
 
   List<AppNotification> _merge(List<AppNotification> stored) {
     final all = <AppNotification>[...widget.extra, ...stored]
+        .where((n) => !_hidden.contains(NotificationRepository.keyOf(n)))
+        .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return all;
   }
@@ -76,7 +85,7 @@ class _NotificationBellState extends State<NotificationBell> {
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => NotificationsPage(items: items),
     ));
-    await _loadRead();
+    await _loadLocal();
   }
 
   @override
@@ -133,8 +142,8 @@ class _NotificationBellState extends State<NotificationBell> {
   }
 }
 
-/// صفحة الإشعارات. بمجرد فتحها كل الإشعارات بتتعلّم كمقروءة
-/// (الجديدة بتفضل مميّزة وإنت جوه الصفحة).
+/// صفحة الإشعارات: متقسمة حسب اليوم، وكل إشعار ليه زرار حذف (أو اسحبه للجنب).
+/// بمجرد فتحها كل الإشعارات بتتعلّم كمقروءة (الجديدة بتفضل مميّزة وإنت جوه الصفحة).
 class NotificationsPage extends StatefulWidget {
   final List<AppNotification> items;
 
@@ -145,7 +154,11 @@ class NotificationsPage extends StatefulWidget {
 }
 
 class _NotificationsPageState extends State<NotificationsPage> {
+  static const Color _purple = Color(0xFF7552C8);
+  static const Color _ink = Color(0xFF302942);
+
   final NotificationRepository _repo = NotificationRepository();
+  late final List<AppNotification> _items = [...widget.items];
   Set<String> _readAtOpen = {};
   bool _loaded = false;
 
@@ -166,121 +179,351 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 
   static (IconData, Color) _style(String type) => switch (type) {
-        'competition_added' => (Icons.emoji_events_rounded, const Color(0xFFDE8B32)),
-        'competition_started' => (Icons.play_circle_rounded, const Color(0xFF3D7BD9)),
-        'cards_recorded' => (Icons.style_rounded, const Color(0xFF7552C8)),
-        'absence_reminder' => (Icons.person_off_rounded, const Color(0xFFD32F2F)),
-        'new_servant' => (Icons.person_add_alt_1_rounded, const Color(0xFF548B2A)),
+        NotificationTypes.competitionAdded =>
+          (Icons.emoji_events_rounded, const Color(0xFFDE8B32)),
+        NotificationTypes.competitionStarted =>
+          (Icons.play_circle_fill_rounded, const Color(0xFF3D7BD9)),
+        NotificationTypes.cardsRecorded =>
+          (Icons.style_rounded, const Color(0xFF7552C8)),
+        NotificationTypes.absenceReminder =>
+          (Icons.person_search_rounded, const Color(0xFFD9558B)),
+        NotificationTypes.newServant =>
+          (Icons.person_add_alt_1_rounded, const Color(0xFF548B2A)),
+        NotificationTypes.birthdays =>
+          (Icons.cake_rounded, const Color(0xFFE0663B)),
         _ => (Icons.notifications_rounded, const Color(0xFF7552C8)),
       };
 
+  static const List<String> _weekDays = [
+    'الاثنين',
+    'الثلاثاء',
+    'الأربعاء',
+    'الخميس',
+    'الجمعة',
+    'السبت',
+    'الأحد',
+  ];
+
+  static String _time(DateTime t) {
+    final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+    final m = t.minute.toString().padLeft(2, '0');
+    return '$h:$m ${t.hour < 12 ? 'ص' : 'م'}';
+  }
+
   static String _ago(DateTime t) {
     final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return 'الآن';
+    if (d.inMinutes < 1) return 'دلوقتي';
     if (d.inMinutes < 60) return 'من ${d.inMinutes} دقيقة';
     if (d.inHours < 24) return 'من ${d.inHours} ساعة';
-    if (d.inDays < 30) return 'من ${d.inDays} يوم';
+    return _time(t);
+  }
+
+  /// عنوان المجموعة: النهارده / امبارح / اسم اليوم / التاريخ.
+  static String _groupOf(DateTime t) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(t.year, t.month, t.day);
+    final diff = today.difference(day).inDays;
+    if (diff <= 0) return 'النهارده';
+    if (diff == 1) return 'امبارح';
+    if (diff < 7) return _weekDays[t.weekday - 1];
     return '${t.day}/${t.month}/${t.year}';
+  }
+
+  static String? _expiryHint(AppNotification n) {
+    final e = n.expiresAt;
+    if (e == null) return null;
+    final left = e.difference(DateTime.now());
+    if (left.inHours < 1) return 'هيتمسح خلال ساعة';
+    if (left.inHours < 48) return 'هيتمسح بعد ${left.inHours} ساعة';
+    return 'هيتمسح بعد ${left.inDays} يوم';
+  }
+
+  Future<void> _delete(AppNotification n) async {
+    setState(() => _items.removeWhere((x) => x.id == n.id && x.createdAt == n.createdAt));
+    await _repo.delete(n);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(n.isVirtual
+            ? 'اتخفى التذكير ده (هيظهر تاني لو الغياب استمر)'
+            : 'اتمسح الإشعار'),
+        duration: const Duration(seconds: 2),
+      ));
+  }
+
+  Future<void> _deleteAll() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.delete_sweep_rounded,
+            color: Color(0xFFC94B55), size: 34),
+        title: const Text('مسح كل الإشعارات؟', textAlign: TextAlign.center),
+        content: const Text(
+          'كل الإشعارات اللي قدامك هتتمسح. مش هتقدر ترجّعها.',
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء')),
+          FilledButton(
+            style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFC94B55)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('مسح الكل'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final all = [..._items];
+    setState(_items.clear);
+    await _repo.deleteMany(all);
   }
 
   @override
   Widget build(BuildContext context) {
+    // تجميع حسب اليوم مع الحفاظ على الترتيب (الأحدث أولًا)
+    final groups = <String, List<AppNotification>>{};
+    for (final n in _items) {
+      groups.putIfAbsent(_groupOf(n.createdAt), () => []).add(n);
+    }
+
     return Scaffold(
       backgroundColor: const Color(0xFFF6F5FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF7552C8),
+        backgroundColor: _purple,
         foregroundColor: Colors.white,
         centerTitle: true,
-        title: const Text('الإشعارات'),
+        title: Text(_items.isEmpty ? 'الإشعارات' : 'الإشعارات (${_items.length})'),
+        actions: [
+          if (_items.isNotEmpty)
+            IconButton(
+              tooltip: 'مسح الكل',
+              onPressed: _deleteAll,
+              icon: const Icon(Icons.delete_sweep_rounded),
+            ),
+        ],
       ),
       body: !_loaded
-          ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF7552C8)))
-          : widget.items.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.notifications_off_outlined,
-                          size: 46.sp, color: Colors.black26),
-                      SizedBox(height: 10.h),
-                      Text('مفيش إشعارات دلوقتي',
-                          style:
-                              TextStyle(fontSize: 14.sp, color: Colors.black45)),
-                    ],
-                  ),
-                )
-              : ListView.separated(
-                  padding: EdgeInsets.all(14.r),
-                  itemCount: widget.items.length,
-                  separatorBuilder: (_, __) => SizedBox(height: 8.h),
-                  itemBuilder: (_, i) {
-                    final n = widget.items[i];
-                    final isNew =
-                        !_readAtOpen.contains(NotificationRepository.keyOf(n));
-                    final (icon, color) = _style(n.type);
-                    return Container(
-                      padding: EdgeInsets.all(12.r),
-                      decoration: BoxDecoration(
-                        color: isNew ? const Color(0xFFF1EBFF) : Colors.white,
-                        borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(
-                          color: isNew
-                              ? const Color(0xFFCDBBF3)
-                              : const Color(0xFFECE8F4),
-                        ),
+          ? const Center(child: CircularProgressIndicator(color: _purple))
+          : _items.isEmpty
+              ? _empty()
+              : ListView(
+                  padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 24.h),
+                  children: [
+                    _hint(),
+                    for (final entry in groups.entries) ...[
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(4.w, 14.h, 4.w, 8.h),
+                        child: Text(entry.key,
+                            style: TextStyle(
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.black54)),
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 38.r,
-                            height: 38.r,
-                            decoration: BoxDecoration(
-                              color: color.withOpacity(.12),
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            child: Icon(icon, color: color, size: 21.sp),
+                      for (final n in entry.value) _tile(n),
+                    ],
+                  ],
+                ),
+    );
+  }
+
+  Widget _hint() => Container(
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 9.h),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF1ECFA),
+          borderRadius: BorderRadius.circular(14.r),
+        ),
+        child: Row(children: [
+          Icon(Icons.info_outline_rounded, size: 17.sp, color: _purple),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Text(
+              'اسحب الإشعار للجنب أو دوس 🗑 علشان تمسحه. إشعارات الكروت والمسابقات بتتمسح لوحدها بعد 48 ساعة.',
+              style: TextStyle(fontSize: 11.sp, color: _ink, height: 1.45),
+            ),
+          ),
+        ]),
+      );
+
+  Widget _empty() => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: EdgeInsets.all(18.r),
+              decoration: const BoxDecoration(
+                color: Color(0xFFF1ECFA),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.notifications_off_outlined,
+                  size: 40.sp, color: _purple),
+            ),
+            SizedBox(height: 12.h),
+            Text('مفيش إشعارات دلوقتي',
+                style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w800,
+                    color: _ink)),
+            SizedBox(height: 4.h),
+            Text('أول ما يجيلك جديد هيظهر هنا',
+                style: TextStyle(fontSize: 12.sp, color: Colors.black45)),
+          ],
+        ),
+      );
+
+  Widget _tile(AppNotification n) {
+    final isNew = !_readAtOpen.contains(NotificationRepository.keyOf(n));
+    final (icon, color) = _style(n.type);
+    final expiry = _expiryHint(n);
+    return Padding(
+      padding: EdgeInsets.only(bottom: 8.h),
+      child: Dismissible(
+        key: ValueKey(NotificationRepository.keyOf(n)),
+        direction: DismissDirection.horizontal,
+        onDismissed: (_) => _delete(n),
+        background: _swipeBackground(Alignment.centerRight),
+        secondaryBackground: _swipeBackground(Alignment.centerLeft),
+        child: Container(
+          decoration: BoxDecoration(
+            color: isNew ? const Color(0xFFF7F3FF) : Colors.white,
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(
+              color: isNew ? const Color(0xFFD9CBF6) : const Color(0xFFECE8F4),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(.03),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 4, color: color), // شريط لون النوع
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(12.w, 11.h, 4.w, 11.h),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 42.r,
+                          height: 42.r,
+                          decoration: BoxDecoration(
+                            color: color.withOpacity(.12),
+                            borderRadius: BorderRadius.circular(13.r),
                           ),
-                          SizedBox(width: 10.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(n.title,
-                                    style: TextStyle(
-                                        fontSize: 13.sp,
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF302942))),
-                                SizedBox(height: 3.h),
-                                Text(n.body,
-                                    style: TextStyle(
-                                        fontSize: 12.sp,
-                                        height: 1.4,
-                                        color: Colors.black87)),
-                                SizedBox(height: 5.h),
+                          child: Icon(icon, color: color, size: 22.sp),
+                        ),
+                        SizedBox(width: 11.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(children: [
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 7.w, vertical: 2.h),
+                                  decoration: BoxDecoration(
+                                    color: color.withOpacity(.12),
+                                    borderRadius: BorderRadius.circular(8.r),
+                                  ),
+                                  child: Text(NotificationTypes.label(n.type),
+                                      style: TextStyle(
+                                          fontSize: 10.sp,
+                                          fontWeight: FontWeight.w800,
+                                          color: color)),
+                                ),
+                                const Spacer(),
+                                if (isNew) ...[
+                                  Container(
+                                    width: 8.r,
+                                    height: 8.r,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFFD32F2F),
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  SizedBox(width: 5.w),
+                                ],
                                 Text(_ago(n.createdAt),
                                     style: TextStyle(
                                         fontSize: 10.5.sp,
                                         color: Colors.black45)),
+                              ]),
+                              SizedBox(height: 6.h),
+                              Text(n.title,
+                                  style: TextStyle(
+                                      fontSize: 14.sp,
+                                      fontWeight: FontWeight.w800,
+                                      color: _ink)),
+                              SizedBox(height: 4.h),
+                              Text(n.body,
+                                  style: TextStyle(
+                                      fontSize: 12.5.sp,
+                                      height: 1.55,
+                                      color: Colors.black87)),
+                              if (expiry != null) ...[
+                                SizedBox(height: 6.h),
+                                Row(children: [
+                                  Icon(Icons.timer_outlined,
+                                      size: 12.sp, color: Colors.black38),
+                                  SizedBox(width: 3.w),
+                                  Text(expiry,
+                                      style: TextStyle(
+                                          fontSize: 10.sp,
+                                          color: Colors.black38)),
+                                ]),
                               ],
-                            ),
+                            ],
                           ),
-                          if (isNew)
-                            Container(
-                              width: 9.r,
-                              height: 9.r,
-                              margin: EdgeInsets.only(top: 4.h),
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFD32F2F),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
+                        ),
+                        IconButton(
+                          tooltip: n.isVirtual ? 'إخفاء' : 'حذف',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => _delete(n),
+                          icon: Icon(Icons.delete_outline_rounded,
+                              size: 20.sp, color: Colors.black38),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
+
+  Widget _swipeBackground(Alignment alignment) => Container(
+        alignment: alignment,
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFDECEC),
+          borderRadius: BorderRadius.circular(18.r),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.delete_rounded,
+                color: const Color(0xFFC94B55), size: 22.sp),
+            SizedBox(width: 6.w),
+            Text('حذف',
+                style: TextStyle(
+                    color: const Color(0xFFC94B55),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.sp)),
+          ],
+        ),
+      );
 }

@@ -3,6 +3,7 @@ import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
 import 'package:absence_management/data/repo/student_repo.dart';
 import 'package:absence_management/presentation/screens/page5/global_student_search_page.dart';
+import 'package:absence_management/presentation/screens/page5/meeting_dashboard_page.dart';
 import 'package:absence_management/presentation/reusable_widget/manage_cards_dialog.dart';
 import 'package:absence_management/presentation/screens/admin_pages/admin_ui.dart';
 import 'package:absence_management/presentation/screens/admin_pages/class_details_page.dart';
@@ -169,6 +170,18 @@ class _AllClassesPageState extends State<AllClassesPage> {
     return Scaffold(
       backgroundColor: AdminUi.background,
       appBar: AdminUi.appBar(context, 'كل الفصول', actions: [
+        // لوحة المتابعة لكل الفصول: الحضور والفصول اللي ماسجلتش والافتقاد
+        IconButton(
+          tooltip: 'لوحة المتابعة',
+          icon: const Icon(Icons.dashboard_rounded),
+          onPressed: () {
+            final state = context.read<ClassCubit>().state;
+            if (state is! ClassLoaded || state.classes.isEmpty) return;
+            Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => MeetingDashboardPage(classes: state.classes),
+            ));
+          },
+        ),
         IconButton(tooltip: 'تحديث', onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
       ]),
       body: BlocBuilder<ClassCubit, ClassState>(

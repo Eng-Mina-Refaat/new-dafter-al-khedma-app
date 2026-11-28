@@ -55,8 +55,9 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
     NotificationRepository().send(
       audience: NotificationAudience.classServants(student.classId),
       type: 'competition_started',
-      title: 'مخدوم بدأ حل مسابقة',
-      body: '${student.name} بدأ يحل مسابقة «${widget.competition.title}».',
+      title: '${student.name} بدأ يحل مسابقة',
+      body: 'بدأ دلوقتي في مسابقة «${widget.competition.title}».\n'
+          'النتيجة هتظهرلك في صفحة المسابقات أول ما يخلص.',
       id: 'comp_started_${widget.competition.id}_${student.id}',
       classId: student.classId,
       studentId: student.id,

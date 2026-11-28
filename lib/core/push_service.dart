@@ -102,16 +102,21 @@ class PushService {
         message.messageId.hashCode,
         n.title,
         n.body,
-        const NotificationDetails(
+        NotificationDetails(
           android: AndroidNotificationDetails(
             channelId,
             _channelName,
             importance: Importance.high,
             priority: Priority.high,
             icon: '@drawable/ic_notification',
-            color: Color(0xFF7552C8),
+            color: const Color(0xFF7552C8),
+            // يعرض الرسالة كاملة (أكتر من سطر) لما الإشعار يتفتح
+            styleInformation: BigTextStyleInformation(
+              n.body ?? '',
+              contentTitle: n.title,
+            ),
           ),
-          iOS: DarwinNotificationDetails(),
+          iOS: const DarwinNotificationDetails(),
         ),
       );
     } catch (e) {

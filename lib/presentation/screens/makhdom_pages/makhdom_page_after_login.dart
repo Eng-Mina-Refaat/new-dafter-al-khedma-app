@@ -1,3 +1,4 @@
+import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/data/repo/student_repo.dart';
@@ -6,6 +7,8 @@ import 'package:absence_management/presentation/reusable_widget/auth_widgets.dar
 import 'package:absence_management/presentation/reusable_widget/notification_bell.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/competitions_for_makhdom_page.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_home.dart';
+import 'package:absence_management/presentation/screens/makhdom_pages/honor_board_page.dart';
+import 'package:absence_management/presentation/screens/makhdom_pages/points_history_page.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_login_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -97,6 +100,17 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
         const SnackBar(content: Text('لا يوجد صف مرتبط بهذا المستخدم')),
       );
     }
+  }
+
+  void _openWithStudent(Widget Function(StudentModel student) builder) {
+    final data = _userData;
+    if (data == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('بيانات المستخدم غير متوفرة')),
+      );
+      return;
+    }
+    Navigator.push(context, MaterialPageRoute(builder: (_) => builder(data)));
   }
 
   void _logoutUser() {
@@ -191,6 +205,30 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                           onTap: _navigateToMakhdomCompetitionsPage,
                         ),
                       ),
+                      SizedBox(height: 12.h),
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 300),
+                        child: _actionCard(
+                          title: 'لوحة الشرف',
+                          subtitle: 'أعلى 5 في الفصل الشهر ده وشاراتك',
+                          icon: Icons.military_tech_rounded,
+                          color: const Color(0xFFD4A017),
+                          onTap: () => _openWithStudent(
+                              (s) => HonorBoardPage(student: s)),
+                        ),
+                      ),
+                      SizedBox(height: 12.h),
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 340),
+                        child: _actionCard(
+                          title: 'نقاطي',
+                          subtitle: 'نقاطك شهر بشهر وكل الكروت اللي أخدتها',
+                          icon: Icons.insights_rounded,
+                          color: const Color(0xFF3D7BD9),
+                          onTap: () => _openWithStudent(
+                              (s) => PointsHistoryPage(student: s)),
+                        ),
+                      ),
                       SizedBox(height: 22.h),
                       FadeSlideIn(
                         delay: const Duration(milliseconds: 340),
@@ -244,7 +282,7 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
           padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 26.h),
           child: Column(children: [
             Row(children: [
-              SizedBox(width: 48.r),
+              const AppearanceButton(),
               Expanded(
                 child: Text('حساب المخدوم',
                     textAlign: TextAlign.center,

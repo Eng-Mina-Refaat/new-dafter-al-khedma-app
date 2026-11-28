@@ -1,3 +1,4 @@
+import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/data/repo/notification_repository.dart';
 import 'package:absence_management/presentation/reusable_widget/notification_bell.dart';
@@ -73,6 +74,7 @@ class AdminUi {
           style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.bold, color: Colors.white)),
       actions: [
         ...actions,
+        const AppearanceButton(),
         // جرس إشعارات الأدمن (خادم جديد مستني الموافقة وغيره)
         const NotificationBell(
           audiences: [NotificationAudience.admins],
