@@ -19,7 +19,7 @@ const { getFirestore } = require("firebase-admin/firestore");
 
 initializeApp();
 setGlobalOptions({
-  region: process.env.FUNCTION_REGION || "us-central1",
+  region: process.env.DEPLOY_REGION || "us-central1",
   maxInstances: 5,
 });
 
