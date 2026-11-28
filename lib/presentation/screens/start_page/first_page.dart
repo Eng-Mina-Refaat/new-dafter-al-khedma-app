@@ -1,12 +1,7 @@
-import 'package:absence_management/data/repo/user_repo.dart';
-import 'package:absence_management/presentation/screens/admin_pages/admin_home_page.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_login_page.dart';
-import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_page_after_login.dart';
-import 'package:absence_management/presentation/screens/page0/splash_page.dart';
 import 'package:absence_management/presentation/screens/page1/login_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class FirstPage extends StatefulWidget {
   const FirstPage({super.key});
@@ -16,61 +11,8 @@ class FirstPage extends StatefulWidget {
 }
 
 class _FirstPageState extends State<FirstPage> {
-  static const String isKhademLoggedInKey = 'isKhademLoggedIn';
-  static const String isMakhdomLoggedInKey = 'isMakhdomLoggedIn';
-  static const String isAdminLoggedInKey = 'isAdminLoggedIn';
-  SharedPreferences? _prefs;
-
-  @override
-  void initState() {
-    super.initState();
-    _initializePreferences();
-  }
-
-  // تحميل SharedPreferences والتحقق من تسجيل الدخول
-  Future<void> _initializePreferences() async {
-    _prefs = await SharedPreferences.getInstance();
-    checkLoginStatus();
-  }
-
-  // التحقق من حالة تسجيل الدخول
-  void checkLoginStatus() {
-    if (_prefs == null) return;
-
-    bool isKhademLoggedIn = _prefs!.getBool(isKhademLoggedInKey) ?? false;
-    bool isMakhdomLoggedIn = _prefs!.getBool(isMakhdomLoggedInKey) ?? false;
-    bool isAdminLoggedIn = _prefs!.getBool(isAdminLoggedInKey) ?? false;
-
-    if (isAdminLoggedIn) {
-      _restoreAdmin();
-    } else if (isKhademLoggedIn) {
-      _navigateToPage(const SplashPage());
-    } else if (isMakhdomLoggedIn) {
-      _navigateToPage(const MakhdomPageAfterLogin());
-    }
-  }
-
-  /// الأدمن يفضل مسجّل دخول بعد قفل التطبيق وفتحه تاني.
-  Future<void> _restoreAdmin() async {
-    final isAdmin = await UserRepo().restoreAdminSession();
-    if (!mounted) return;
-    if (isAdmin == false) {
-      // الجلسة انتهت أو الحساب اتعطّل: نرجع لشاشة الدخول العادية.
-      await _prefs?.remove(isAdminLoggedInKey);
-      return;
-    }
-    // true = أدمن متأكد منه، null = مفيش نت (نكمل بالجلسة الموجودة)
-    _navigateToPage(const AdminHomePage());
-  }
-
-  // دالة للتنقل بين الصفحات بدون العودة للخلف
-  void _navigateToPage(Widget page) {
-    if (mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => page),
-      );
-    }
-  }
+  // فحص "مسجّل دخول قبل كده؟" بقى في LaunchPage (شاشة البداية)،
+  // فالصفحة دي بتظهر بس للي مش مسجّل دخول.
 
   // فتح شاشة الدخول مع إمكانية الرجوع للخلف
   void _openLogin(Widget page) {

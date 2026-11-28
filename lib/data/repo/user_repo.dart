@@ -1,3 +1,4 @@
+import 'package:absence_management/core/push_service.dart';
 import 'package:absence_management/core/saved_access.dart';
 import 'package:absence_management/data/models/user_model.dart';
 import 'package:absence_management/data/repo/notification_repository.dart';
@@ -25,6 +26,14 @@ class UserRepo {
     }
   }
 
+  /// بيمسح أي إيميل/كلمة مرور محفوظين من نسخ قديمة من التطبيق.
+  Future<void> clearSavedCredentials() async {
+    try {
+      await storage.delete(key: 'email');
+      await storage.delete(key: 'password');
+    } catch (_) {}
+  }
+
   Future<void> deleteUserAccount() async {
     await currentUser?.delete();
   }
@@ -45,20 +54,18 @@ class UserRepo {
     }
   }
 
-  /// بيرجّع الأدمن لو فيه جلسة Firebase شغالة (أو يحاول يسجّل دخول بصمت
-  /// بالبيانات المحفوظة) — بيستخدم علشان الأدمن يفضل مسجّل دخول بعد قفل التطبيق.
+  /// بيرجّع الأدمن لو فيه جلسة Firebase شغالة — بيستخدم علشان الأدمن
+  /// يفضل مسجّل دخول بعد قفل التطبيق.
   /// بيرجع null لو مفيش أدمن مسجّل، و false/true حسب نتيجة التحقق.
   Future<bool?> restoreAdminSession() async {
     try {
-      var user = _auth.currentUser;
-      if (user == null) {
-        final email = await storage.read(key: 'email');
-        final password = await storage.read(key: 'password');
-        if (email == null || password == null) return false;
-        final cred = await _auth.signInWithEmailAndPassword(
-            email: email, password: password);
-        user = cred.user;
-      }
+      // Firebase بيحفظ الجلسة لوحده بعد قفل التطبيق، فمش محتاجين
+      // كلمة المرور محفوظة على الجهاز. لو الجلسة مش موجودة يسجّل دخول تاني.
+      final user = _auth.currentUser ??
+          await _auth
+              .authStateChanges()
+              .first
+              .timeout(const Duration(seconds: 3), onTimeout: () => null);
       if (user == null) return false;
       return await isAdminUid(user.uid, throwOnError: true);
     } on FirebaseAuthException catch (e) {
@@ -109,21 +116,8 @@ class UserRepo {
       User? newUser = userCredential.user;
 
       if (newUser != null) {
-        // ✅ حفظ بيانات تسجيل الدخول في flutter_secure_storage
-        await storage.write(key: 'email', value: email);
-        await storage.write(key: 'password', value: password);
-        print("✅ تم حفظ بيانات تسجيل الدخول بنجاح.");
-
-        // ✅ التحقق من نجاح الحفظ
-        String? savedEmail = await storage.read(key: 'email');
-        String? savedPassword = await storage.read(key: 'password');
-
-        if (savedEmail != null && savedPassword != null) {
-          print("✅ تأكيد: تم تخزين البريد الإلكتروني: $savedEmail");
-          print("✅ تأكيد: تم تخزين كلمة المرور: $savedPassword");
-        } else {
-          print("❌ فشل في استرجاع بيانات التسجيل!");
-        }
+        // كلمة المرور مابقتش بتتحفظ على الجهاز (أمان). نمسح أي نسخة قديمة.
+        await clearSavedCredentials();
       }
 
       // إنشاء كائن المستخدم
@@ -239,19 +233,8 @@ class UserRepo {
       User? newUser = userCredential.user;
 
       if (newUser != null) {
-        await storage.write(key: 'email', value: email);
-        await storage.write(key: 'password', value: password);
-
-        // ✅ تحقق من نجاح الحفظ فورًا بعد التسجيل
-        String? testEmail = await storage.read(key: 'email');
-        String? testPassword = await storage.read(key: 'password');
-
-        if (testEmail == null || testPassword == null) {
-          print("❌ فشل في حفظ بيانات تسجيل الدخول في Secure Storage");
-        } else {
-          print("✅ تم حفظ البريد: $testEmail");
-          print("✅ تم حفظ كلمة المرور: $testPassword");
-        }
+        // كلمة المرور مابقتش بتتحفظ على الجهاز (أمان). نمسح أي نسخة قديمة.
+        await clearSavedCredentials();
       }
 
       // الانتقال إلى الصفحة المناسبة بعد تسجيل الدخول
@@ -263,8 +246,8 @@ class UserRepo {
       }
 
       // أدمن؟ (مجموعة admins) — بيدخل بحساب Firebase Auth حقيقي بدل الحساب الثابت.
-      // بيانات الدخول اتحفظت فوق في secure storage (بتستخدم في حذف حسابات المخدومين
-      // وفي إبقاء الأدمن مسجّل دخول بعد قفل التطبيق).
+      // جلسة Firebase بتفضل محفوظة بعد قفل التطبيق، وحذف حسابات المخدومين
+      // بيتم في جلسة منفصلة (SecondaryAuth) من غير كلمة مرور الأدمن.
       Map<String, dynamic>? adminData;
       try {
         final adminDoc = await _firestore.collection('admins').doc(userId).get();
@@ -405,6 +388,10 @@ class UserRepo {
   Future<void> logout() async {
     try {
       await SavedAccess.clear();
+      // إلغاء اشتراكات إشعارات الموبايل (علشان الجهاز مايستلمش إشعارات الحساب ده بعد الخروج)
+      await PushService.instance
+          .clearAll()
+          .timeout(const Duration(seconds: 6), onTimeout: () {});
       final SharedPreferences prefs = await SharedPreferences.getInstance();
 
       // التحقق من نوع المستخدم المسجل حالياً

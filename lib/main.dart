@@ -1,5 +1,6 @@
 import 'package:absence_management/business_logic/Class_cubit/class_cubit.dart';
 import 'package:absence_management/core/app_theme.dart';
+import 'package:absence_management/core/push_service.dart';
 import 'package:absence_management/business_logic/competition_cubit/competition_cubit.dart';
 import 'package:absence_management/business_logic/student_cubit/student_cubit.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
@@ -9,7 +10,7 @@ import 'package:absence_management/data/repo/class_repository.dart';
 import 'package:absence_management/data/repo/competition_repo.dart';
 import 'package:absence_management/data/repo/student_repo.dart';
 import 'package:absence_management/data/repo/user_repo.dart';
-import 'package:absence_management/presentation/screens/start_page/first_page.dart';
+import 'package:absence_management/presentation/screens/start_page/launch_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -23,6 +24,8 @@ void main() async {
   // Firestore mobile persistence keeps cached documents and queues writes
   // while offline; queued attendance changes sync when connectivity returns.
   FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true);
+  // إشعارات الموبايل (بتظهر حتى والتطبيق مقفول)
+  await PushService.instance.init();
 
   runApp(MultiBlocProvider(
     providers: [
@@ -124,7 +127,7 @@ class _MyAppState extends State<MyApp> {
               ),
             );
           },
-          home: FirstPage(),
+          home: const LaunchPage(),
         );
       },
     );

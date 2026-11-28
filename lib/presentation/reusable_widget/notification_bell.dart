@@ -1,3 +1,4 @@
+import 'package:absence_management/core/push_service.dart';
 import 'package:absence_management/data/models/app_notification_model.dart';
 import 'package:absence_management/data/repo/notification_repository.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +34,22 @@ class _NotificationBellState extends State<NotificationBell> {
     super.initState();
     _stream = _repo.watch(widget.audiences);
     _loadRead();
+    _syncPush();
+  }
+
+  /// نفس جماهير الجرس بتتسجّل كـ Topics علشان الإشعارات توصل
+  /// على الموبايل حتى والتطبيق مقفول.
+  void _syncPush() {
+    final audiences = widget.audiences;
+    final String group;
+    if (audiences.contains(NotificationAudience.admins)) {
+      group = 'admin';
+    } else if (audiences.any((a) => a.startsWith('class:'))) {
+      group = 'class';
+    } else {
+      group = 'makhdom';
+    }
+    PushService.instance.setAudiences(group, audiences);
   }
 
   @override
@@ -40,6 +57,7 @@ class _NotificationBellState extends State<NotificationBell> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.audiences.join('|') != widget.audiences.join('|')) {
       _stream = _repo.watch(widget.audiences);
+      _syncPush();
     }
   }
 

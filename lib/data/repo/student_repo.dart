@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'dart:async';
+import 'package:absence_management/core/secondary_auth.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/data/models/audit_log_model.dart';
@@ -8,16 +9,10 @@ import 'package:absence_management/data/repo/audit_repository.dart';
 import 'package:absence_management/data/repo/notification_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class StudentRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   final AuditRepository _audit = AuditRepository();
-  final storage = FlutterSecureStorage(
-      aOptions: AndroidOptions(
-    encryptedSharedPreferences: true,
-  ));
 
   /// اسم الفصل المختصر (مثال: "أولى اولاد") للاستخدام في نصوص سجل العمليات.
   Future<String> _classLabel(String classId) async {
@@ -371,14 +366,6 @@ class StudentRepository {
       String classId, List<StudentModel> students) async {
     invalidateStudentsCache();
     try {
-      // استرجاع بيانات تسجيل الدخول المحفوظة
-      String? savedEmail = await storage.read(key: 'email');
-      String? savedPassword = await storage.read(key: 'password');
-
-      if (savedEmail == null || savedPassword == null) {
-        throw Exception('❌ لا يمكن استرجاع بيانات الخادم');
-      }
-
       // إنشاء Batch لإضافة جميع المخدومين دفعة واحدة
       WriteBatch batch = _firestore.batch();
       int addedCount = 0;
@@ -388,13 +375,11 @@ class StudentRepository {
           // توليد كود فريد لكل مخدوم
           String code = await _generateUniqueCode();
 
-          // إنشاء حساب لكل مخدوم
-          final userCredential = await _auth.createUserWithEmailAndPassword(
-            email: "$code@makhdom.com",
-            password: '123456',
+          // إنشاء حساب لكل مخدوم (في جلسة منفصلة، فالخادم بيفضل مسجّل دخول)
+          String userId = await SecondaryAuth.createAccount(
+            "$code@makhdom.com",
+            '123456',
           );
-
-          String userId = userCredential.user!.uid;
 
           // تحديث بيانات الطالب
           StudentModel newStudent = student.copyWith(code: code, id: userId, classId: classId);
@@ -421,10 +406,6 @@ class StudentRepository {
       await _firestore.collection('classes').doc(classId).update({
         'studentsCount': FieldValue.increment(addedCount),
       });
-
-      // إعادة تسجيل الخادم الأصلي بعد الإضافة
-      await _auth.signInWithEmailAndPassword(
-          email: savedEmail, password: savedPassword);
 
       print("✅ تم إضافة $addedCount مخدوم بنجاح!");
     } catch (e) {
@@ -565,7 +546,7 @@ class StudentRepository {
         'studentsCount': FieldValue.increment(-1),
       });
     } catch (_) {}
-    // نسجل العملية قبل تسجيل الدخول المؤقت بحساب المخدوم (علشان يظهر اسم الفاعل صح).
+    // تسجيل العملية في سجل العمليات
     await _audit.log(
       action: AuditLogModel.actionDeleteStudent,
       details: 'حذف المخدوم ${student.name} نهائيًا',
@@ -575,58 +556,22 @@ class StudentRepository {
     );
 
     if (student.code.isEmpty) return false;
-    final savedEmail = await storage.read(key: 'email');
-    final savedPassword = await storage.read(key: 'password');
-    if (savedEmail == null || savedPassword == null) return false;
-
-    var authDeleted = false;
-    try {
-      final credential = await _auth.signInWithEmailAndPassword(
-        email: '${student.code}@makhdom.com',
-        password: '123456',
-      );
-      await credential.user?.delete();
-      authDeleted = true;
-    } catch (e) {
-      print('تعذر حذف حساب المخدوم من Authentication: $e');
-    } finally {
-      try {
-        await _auth.signInWithEmailAndPassword(
-            email: savedEmail, password: savedPassword);
-      } catch (e) {
-        print('تعذر إعادة تسجيل دخول الخادم: $e');
-      }
-    }
-    return authDeleted;
+    return deleteMakhdomAuthAccount(student.code);
   }
 
   /// حذف حساب Auth لمخدوم فقط (المستند يفترض اتحذف قبل كده).
   /// بترجع true لو الحساب اتحذف.
   Future<bool> deleteMakhdomAuthAccount(String code) async {
     if (code.isEmpty) return false;
-    final savedEmail = await storage.read(key: 'email');
-    final savedPassword = await storage.read(key: 'password');
-    if (savedEmail == null || savedPassword == null) return false;
-
-    var authDeleted = false;
+    // في جلسة منفصلة، فجلسة الخادم/الأدمن مابتتغيرش
+    // (ومابقيناش محتاجين كلمة مرور الخادم محفوظة على الجهاز).
     try {
-      final credential = await _auth.signInWithEmailAndPassword(
-        email: '$code@makhdom.com',
-        password: '123456',
-      );
-      await credential.user?.delete();
-      authDeleted = true;
+      await SecondaryAuth.deleteAccount('$code@makhdom.com', '123456');
+      return true;
     } catch (e) {
       print('تعذر حذف حساب المخدوم من Authentication ($code): $e');
-    } finally {
-      try {
-        await _auth.signInWithEmailAndPassword(
-            email: savedEmail, password: savedPassword);
-      } catch (e) {
-        print('تعذر إعادة تسجيل دخول الخادم: $e');
-      }
+      return false;
     }
-    return authDeleted;
   }
 
   /// حذف فصل بالكامل: كل المخدومين (Firestore + Auth) ثم مستند الفصل.

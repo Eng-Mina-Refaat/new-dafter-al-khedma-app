@@ -1,0 +1,17 @@
+{
+  "name": "dafter-al-khedma-functions",
+  "description": "إرسال إشعارات الموبايل (FCM) لتطبيق دفتر الخدمة",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "firebase-functions": "^6.3.0"
+  }
+}

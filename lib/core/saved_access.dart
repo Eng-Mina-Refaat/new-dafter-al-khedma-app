@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:absence_management/core/push_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum SavedAccessType { classCode, adminCode }
@@ -38,5 +41,7 @@ class SavedAccess {
       await prefs.remove(_typeKey);
       await prefs.remove(_codeKey);
     } catch (_) {}
+    // الخادم خرج من الفصل: مايستلمش إشعارات الفصل ده على الموبايل تاني.
+    unawaited(PushService.instance.clearGroup('class'));
   }
 }

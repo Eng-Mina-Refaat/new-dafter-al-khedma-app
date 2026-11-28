@@ -1,5 +1,6 @@
 import 'package:absence_management/data/models/app_notification_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// عناوين الجمهور (مين يستلم الإشعار).
@@ -56,6 +57,9 @@ class NotificationRepository {
         classId: classId,
         studentId: studentId,
       ).toMap();
+      // مين بعت الإشعار (بيتستخدم في قواعد الأمان ولمعرفة المصدر)
+      final senderUid = FirebaseAuth.instance.currentUser?.uid;
+      if (senderUid != null) data['senderUid'] = senderUid;
       if (id != null && id.isNotEmpty) {
         await _col.doc(id).set(data);
       } else {

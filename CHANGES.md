@@ -188,3 +188,45 @@ match /notifications/{id} {
   allow delete: if isAdmin();
 }
 ```
+
+## تحديث 2026-11-28 — شاشة البداية، إشعارات الموبايل، الأمان
+
+### 1) شاشة البداية (LaunchPage)
+- `lib/presentation/screens/start_page/launch_page.dart`: لوجو + "دفتر الخدمة" + تحية (صباح/مساء الخير) + رسالة ترحيب بأنيميشن.
+- لو مسجّل دخول (خادم / مخدوم / أدمن): بتظهر ~1.2 ثانية وبعدين يدخل على صفحته علطول — صفحة "دخول كخادم/كمخدوم" مابقتش بتبان.
+- لو مش مسجّل: بتظهر ~2.6 ثانية وبعدين تفتح صفحة الدخول.
+- المدد في `LaunchPage.loggedInDuration` و `LaunchPage.guestDuration`.
+- فحص "مسجّل قبل كده؟" اتنقل من `FirstPage` لـ `LaunchPage`.
+
+### 2) إشعارات الموبايل (حتى والتطبيق مقفول)
+- مكتبات جديدة: `firebase_messaging` و `flutter_local_notifications` (شغّل `flutter pub get`).
+- `lib/core/push_service.dart`: الجهاز بيشترك تلقائيًا في Topics بنفس جماهير جرس الإشعارات
+  (`admins` / `class_{id}` / `class_students_{id}` / `student_{uid}`)، وبيلغيها عند تسجيل الخروج أو الخروج من الفصل.
+- `functions/index.js` (Cloud Function): أول ما إشعار يتكتب في `notifications` بتبعته للموبايلات.
+- أيقونة إشعار بيضا `res/drawable/ic_notification.xml` + إذن `POST_NOTIFICATIONS` (أندرويد 13+).
+- تذكيرات الافتقاد (المحسوبة على الجهاز) لسه جوه التطبيق بس.
+
+#### خطوات التشغيل (مرة واحدة)
+1. Firebase Console → ترقية المشروع لخطة **Blaze** (الدفع حسب الاستخدام — استخدام التطبيق ده أقل بكتير من الحد المجاني، بس لازم كارت).
+2. افتح `functions/.env` وغيّر `FUNCTION_REGION` لو قاعدة Firestore مش في أمريكا (شوف Location في صفحة Firestore).
+3. من فولدر المشروع:
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   cd functions && npm install && cd ..
+   firebase deploy --only functions
+   ```
+   ⚠️ استخدم `--only functions` بس، علشان مايتغيرش أي حاجة تانية في المشروع.
+4. `flutter pub get` ثم `flutter build apk --release` وجرّب: سجّل خادم جديد → الأدمن يوصله إشعار والتطبيق مقفول.
+
+### 3) الأمان
+- **كلمة مرور الخادم/الأدمن مابقتش بتتحفظ على الجهاز**، واتشالت سطور كانت بتطبع كلمة المرور في الـ Log.
+  أي كلمة مرور محفوظة من نسخ قديمة بتتمسح أول ما التطبيق يفتح.
+- إضافة/حذف حسابات المخدومين بقت بتتم في جلسة Firebase منفصلة (`lib/core/secondary_auth.dart`)
+  بدل ما التطبيق يسجّل دخول بحساب المخدوم ويرجع للخادم. ده كمان بيصلّح إن حفظ المخدومين الجداد
+  كان بيتكتب باسم آخر مخدوم اتعمل (وده سبب أخطاء الصلاحيات اللي كانت بتظهر ساعات).
+- الأدمن بيفضل مسجّل دخول بجلسة Firebase نفسها (من غير كلمة مرور محفوظة).
+- `android:allowBackup="false"`: بيانات الدخول مابتتنسخش في نسخ Google الاحتياطية.
+- الإشعارات بقت بتتسجل بـ `senderUid` (مين بعتها).
+- `firestore.rules.suggested`: قواعد Firestore مقترحة مبنية على الدور (أدمن / خادم موافق عليه / مخدوم).
+  **مش منشورة** — راجعها وجرّبها في Rules Playground قبل ما تنشرها، واحتفظ بنسخة من قواعدك الحالية.
