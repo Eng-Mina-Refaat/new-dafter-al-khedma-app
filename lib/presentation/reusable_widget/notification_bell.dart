@@ -1,3 +1,4 @@
+import 'package:absence_management/core/current_servant.dart';
 import 'package:absence_management/core/push_service.dart';
 import 'package:absence_management/data/models/app_notification_model.dart';
 import 'package:absence_management/data/repo/notification_repository.dart';
@@ -94,8 +95,11 @@ class _NotificationBellState extends State<NotificationBell> {
       stream: _stream,
       builder: (context, snapshot) {
         final items = _merge(snapshot.data ?? const <AppNotification>[]);
+        // غير مقروء = ماتفتحش من الموبايل ده، ولا حد تاني من خدام الفصل/الأدمنز فتحه
         final unread = items
-            .where((n) => !_read.contains(NotificationRepository.keyOf(n)))
+            .where((n) =>
+                !_read.contains(NotificationRepository.keyOf(n)) &&
+                n.seenAt == null)
             .length;
         return IconButton(
           tooltip: 'الإشعارات',
@@ -176,6 +180,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
       _loaded = true;
     });
     await _repo.markRead(widget.items.map(NotificationRepository.keyOf));
+    // الإشعارات المشتركة بتتعلّم "اتشافت" عند كل خدام الفصل/الأدمنز
+    if (widget.items.any((n) => n.isShared && n.seenAt == null && !n.isVirtual)) {
+      final name = await CurrentServant.name();
+      await _repo.markSeenShared(widget.items, name);
+    }
   }
 
   static (IconData, Color) _style(String type) => switch (type) {
@@ -191,6 +200,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
           (Icons.person_add_alt_1_rounded, const Color(0xFF548B2A)),
         NotificationTypes.birthdays =>
           (Icons.cake_rounded, const Color(0xFFE0663B)),
+        NotificationTypes.competitionFinished =>
+          (Icons.task_alt_rounded, const Color(0xFF548B2A)),
+        NotificationTypes.accountApproved =>
+          (Icons.verified_user_rounded, const Color(0xFF548B2A)),
+        NotificationTypes.meetingReminder =>
+          (Icons.church_rounded, const Color(0xFF7552C8)),
+        NotificationTypes.birthdayGreeting =>
+          (Icons.celebration_rounded, const Color(0xFFE0663B)),
         _ => (Icons.notifications_rounded, const Color(0xFF7552C8)),
       };
 
@@ -376,7 +393,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
       );
 
   Widget _tile(AppNotification n) {
-    final isNew = !_readAtOpen.contains(NotificationRepository.keyOf(n));
+    final isNew =
+        !_readAtOpen.contains(NotificationRepository.keyOf(n)) && n.seenAt == null;
     final (icon, color) = _style(n.type);
     final expiry = _expiryHint(n);
     return Padding(
@@ -471,6 +489,18 @@ class _NotificationsPageState extends State<NotificationsPage> {
                                       fontSize: 12.5.sp,
                                       height: 1.55,
                                       color: Colors.black87)),
+                              if (n.isShared && n.seenAt != null && n.seenBy.isNotEmpty) ...[
+                                SizedBox(height: 6.h),
+                                Row(children: [
+                                  Icon(Icons.done_all_rounded,
+                                      size: 13.sp, color: const Color(0xFF3D7BD9)),
+                                  SizedBox(width: 3.w),
+                                  Text('شافه ${n.seenBy}',
+                                      style: TextStyle(
+                                          fontSize: 10.sp,
+                                          color: const Color(0xFF3D7BD9))),
+                                ]),
+                              ],
                               if (expiry != null) ...[
                                 SizedBox(height: 6.h),
                                 Row(children: [

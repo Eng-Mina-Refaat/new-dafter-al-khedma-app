@@ -261,14 +261,15 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
     return Scaffold(
       backgroundColor: AdminUi.background,
       appBar: AdminUi.appBar(context, 'المخدومين', actions: [
-        IconButton(
-          tooltip: 'تحديث',
-          onPressed: _loading ? null : _load,
-          icon: const Icon(Icons.refresh_rounded),
-        ),
+        AdminUi.tool(Icons.refresh_rounded, 'تحديث', _loading ? null : _load),
         PopupMenuButton<String>(
           tooltip: 'مسح التسجيلات',
-          icon: const Icon(Icons.cleaning_services_rounded),
+          child: Material(
+            color: Colors.white.withOpacity(.16),
+            borderRadius: BorderRadius.circular(20),
+            child: AdminUi.toolLabel(Icons.cleaning_services_rounded,
+                _autoClean ? 'مسح التسجيلات (تلقائي ✓)' : 'مسح التسجيلات'),
+          ),
           onSelected: (value) {
             if (value == 'auto') _setAutoClean(!_autoClean);
             if (value == 'now') _cleanStaleNow();

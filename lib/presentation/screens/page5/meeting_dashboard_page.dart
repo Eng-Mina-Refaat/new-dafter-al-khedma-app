@@ -1,3 +1,4 @@
+import 'package:absence_management/core/contact_actions.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/followup_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -168,59 +169,145 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
     }
   }
 
+  bool _onlyPending = true;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
-      appBar: AppBar(
-        backgroundColor: _purple,
-        foregroundColor: Colors.white,
-        centerTitle: true,
-        title: const Text('لوحة المتابعة'),
-        actions: [
-          IconButton(
-            tooltip: 'تحديث',
-            onPressed: () => _load(force: true),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator(color: _purple))
-          : RefreshIndicator(
-              color: _purple,
-              onRefresh: () => _load(force: true),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 28.h),
-                children: _error != null
-                    ? [
-                        SizedBox(height: 120.h),
-                        Text(_error!, textAlign: TextAlign.center),
-                      ]
-                    : [
-                        _overview(),
-                        SizedBox(height: 18.h),
-                        _sectionTitle(Icons.trending_up_rounded,
-                            'الحضور: آخر اجتماع مقارنة باللي قبله'),
-                        ..._summaries.map(_attendanceRow),
-                        SizedBox(height: 18.h),
-                        _sectionTitle(Icons.pending_actions_rounded,
-                            'فصول لسه ماسجلتش آخر اجتماع'),
-                        _notRegistered(),
-                        SizedBox(height: 18.h),
-                        _sectionTitle(Icons.person_search_rounded,
-                            'الافتقاد (غايبين آخر اجتماعين)'),
-                        ..._summaries
-                            .where((s) => s.followUps.isNotEmpty)
-                            .map(_followUpCard),
-                        if (_summaries.every((s) => s.followUps.isEmpty))
-                          _okBox('مفيش حد غايب آخر اجتماعين 🎉'),
-                      ],
-              ),
+    final notReg = _summaries.where((s) => s.notRegistered).length;
+    final need = _summaries.fold<int>(0, (a, s) => a + s.needCount);
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF6F5FA),
+        appBar: AppBar(
+          backgroundColor: _purple,
+          foregroundColor: Colors.white,
+          centerTitle: true,
+          title: const Text('لوحة المتابعة'),
+          actions: [
+            IconButton(
+              tooltip: 'تحديث',
+              onPressed: () => _load(force: true),
+              icon: const Icon(Icons.refresh_rounded),
             ),
+          ],
+          bottom: TabBar(
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
+            indicatorColor: Colors.white,
+            labelStyle: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w800),
+            tabs: [
+              const Tab(text: 'الحضور'),
+              Tab(text: notReg == 0 ? 'التسجيل' : 'ماسجلوش ($notReg)'),
+              Tab(text: need == 0 ? 'الافتقاد' : 'الافتقاد ($need)'),
+            ],
+          ),
+        ),
+        body: _loading
+            ? const Center(child: CircularProgressIndicator(color: _purple))
+            : _error != null
+                ? Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24.r),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Text(_error!, textAlign: TextAlign.center),
+                        SizedBox(height: 12.h),
+                        FilledButton.icon(
+                          onPressed: () => _load(force: true),
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: const Text('حاول تاني'),
+                        ),
+                      ]),
+                    ),
+                  )
+                : TabBarView(children: [
+                    _tab([
+                      _overview(),
+                      SizedBox(height: 16.h),
+                      _sectionTitle(Icons.trending_up_rounded,
+                          'كل فصل: آخر اجتماع مقارنة باللي قبله'),
+                      ..._summaries.map(_attendanceRow),
+                    ]),
+                    _tab([
+                      _sectionTitle(Icons.pending_actions_rounded,
+                          'فصول لسه ماسجلتش حضور آخر اجتماع'),
+                      _notRegistered(),
+                      SizedBox(height: 14.h),
+                      _sectionTitle(Icons.task_alt_rounded, 'فصول سجّلت'),
+                      _registeredList(),
+                    ]),
+                    _tab([
+                      Row(children: [
+                        Expanded(
+                          child: Text('الغايبين آخر اجتماعين في كل فصل',
+                              style: TextStyle(
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w800,
+                                  color: _ink)),
+                        ),
+                        FilterChip(
+                          label: const Text('اللي لسه بس'),
+                          selected: _onlyPending,
+                          onSelected: (v) => setState(() => _onlyPending = v),
+                          selectedColor: const Color(0xFFFFE9CC),
+                          showCheckmark: true,
+                        ),
+                      ]),
+                      SizedBox(height: 10.h),
+                      ..._summaries
+                          .where((s) => _onlyPending ? s.needCount > 0 : s.followUps.isNotEmpty)
+                          .map(_followUpCard),
+                      if (_summaries.every((s) => _onlyPending ? s.needCount == 0 : s.followUps.isEmpty))
+                        _okBox(_onlyPending
+                            ? 'كل الغايبين اتفقدوا 👏'
+                            : 'مفيش حد غايب آخر اجتماعين 🎉'),
+                    ]),
+                  ]),
+      ),
     );
   }
+
+  Widget _tab(List<Widget> children) => RefreshIndicator(
+        color: _purple,
+        onRefresh: () => _load(force: true),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 28.h),
+          children: children,
+        ),
+      );
+
+  Widget _registeredList() {
+    final list = _summaries.where((s) => !s.notRegistered).toList();
+    if (list.isEmpty) return _note('لسه مفيش فصل سجّل آخر اجتماع.');
+    return _card(
+      child: Column(children: [
+        for (final s in list)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 6.h),
+            child: Row(children: [
+              const Icon(Icons.check_circle_rounded, color: _green, size: 20),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: Text(_className(s.classModel),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5.sp, color: _ink)),
+              ),
+              Text('${s.registeredLast} من ${s.total} • ${_fmt(s.lastMeeting)}',
+                  style: TextStyle(fontSize: 11.sp, color: Colors.black54)),
+            ]),
+          ),
+      ]),
+    );
+  }
+
+  Widget _note(String text) => Container(
+        padding: EdgeInsets.all(14.r),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        child: Text(text, style: TextStyle(color: Colors.black54, fontSize: 12.5.sp)),
+      );
 
   Widget _overview() {
     final total = _summaries.fold<int>(0, (a, s) => a + s.total);
@@ -457,8 +544,11 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
               _pill('${s.followedCount} اتفقدوا', _green),
             ]),
           ),
+          initiallyExpanded: s.needCount > 0,
           children: [
-            for (final f in s.followUps) _followUpRow(f.student, f.record),
+            for (final f in s.followUps)
+              if (!_onlyPending || f.record?.isReached != true)
+                _followUpRow(f.student, f.record),
           ],
         ),
       ),
@@ -473,12 +563,15 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            r == null
-                ? Icons.hourglass_top_rounded
-                : FollowUpRecord.iconOf(r.status),
-            size: 18.sp,
-            color: color,
+          Padding(
+            padding: EdgeInsets.only(top: 2.h),
+            child: Icon(
+              r == null
+                  ? Icons.hourglass_top_rounded
+                  : FollowUpRecord.iconOf(r.status),
+              size: 18.sp,
+              color: color,
+            ),
           ),
           SizedBox(width: 8.w),
           Expanded(
@@ -504,6 +597,21 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
               ],
             ),
           ),
+          if (!reached && ContactActions.canCall(student.phone)) ...[
+            IconButton(
+              tooltip: 'اتصال',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => ContactActions.call(student.phone),
+              icon: Icon(Icons.call_rounded, color: Colors.green.shade700, size: 20.sp),
+            ),
+            IconButton(
+              tooltip: 'واتساب',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => ContactActions.whatsApp(student.phone,
+                  'أهلاً يا ${student.name.trim().split(' ').first} 💜\nوحشتنا في الاجتماع! إن شاء الله نشوفك المرة الجاية 🙏'),
+              icon: Icon(Icons.chat_rounded, color: const Color(0xFF1FA855), size: 20.sp),
+            ),
+          ],
         ],
       ),
     );

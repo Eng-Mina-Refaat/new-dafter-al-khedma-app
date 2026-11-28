@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'dart:async';
+import 'package:absence_management/core/current_servant.dart';
 import 'package:absence_management/core/secondary_auth.dart';
 import 'package:absence_management/core/sync_status.dart';
 import 'package:absence_management/data/models/class_model.dart';
@@ -716,17 +717,11 @@ class StudentRepository {
       'attendance': attendance,
       'points': points,
     });
-    // إشعار للمخدوم: الخادم سجّل له كروت يوم الاجتماع (إشعار واحد لكل يوم بيتحدّث).
-    if (checked == true && date != null && date.isNotEmpty) {
-      unawaited(NotificationRepository().send(
-        audience: NotificationAudience.student(studentId),
-        type: 'cards_recorded',
-        title: 'اتسجّلت كروتك يوم ${_prettyDayDate(date)} ✨',
-        body: _cardsSummary(attendance[date], points),
-        id: 'cards_${studentId}_$date',
-        classId: classId,
-        studentId: studentId,
-      ));
+    // إشعار للمخدوم: "الخادم فلان سجّلك كروت ... يوم كذا" (إشعار واحد لكل يوم).
+    // بيتبعت بعد ثواني من آخر تعديل، علشان لو الخادم علّم كذا كارت ورا بعض
+    // يوصل إشعار واحد فيه كل الكروت بدل إشعار مع كل ضغطة.
+    if (date != null && date.isNotEmpty) {
+      _scheduleCardsNotification(classId, studentId, date, attendance, points);
     }
     // Start audit write immediately too: both writes are locally queued by
     // Firestore while offline, instead of waiting for attendance ACK first.
@@ -781,11 +776,30 @@ class StudentRepository {
     return lines.join('\n');
   }
 
-  static String _prettyDate(String date) {
-    final parsed = DateTime.tryParse(date);
-    if (parsed == null) return date;
-    return '${parsed.day}/${parsed.month}/${parsed.year}';
+  static final Map<String, Timer> _cardTimers = {};
+
+  void _scheduleCardsNotification(String classId, String studentId,
+      String date, Map<String, Map<String, bool>> attendance, int points) {
+    final key = '${studentId}_$date';
+    _cardTimers[key]?.cancel();
+    _cardTimers[key] = Timer(const Duration(seconds: 12), () async {
+      _cardTimers.remove(key);
+      final options = attendance[date];
+      final hasCards = options?.values.any((v) => v) ?? false;
+      if (!hasCards) return; // اتلغى كل حاجة: مفيش إشعار
+      final servant = await CurrentServant.name();
+      await NotificationRepository().send(
+        audience: NotificationAudience.student(studentId),
+        type: 'cards_recorded',
+        title: '$servant سجّلك كروت يوم ${_prettyDayDate(date)} ✨',
+        body: _cardsSummary(options, points),
+        id: 'cards_${studentId}_$date',
+        classId: classId,
+        studentId: studentId,
+      );
+    });
   }
+
 
   Future<void> updateStudent(String classId, StudentModel student, {
     String? actorName,

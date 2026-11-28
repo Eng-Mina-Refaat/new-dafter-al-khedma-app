@@ -144,6 +144,11 @@ class UserRepo {
       // حفظ بيانات المستخدم في Firestore
       await _firestore.collection('users').doc(user.id).set(user.toMap());
 
+      // الموبايل ده يستقبل إشعار "تم قبول حسابك" أول ما الأدمن يوافق
+      // (حتى لو التطبيق مقفول).
+      unawaited(PushService.instance
+          .setAudiences('account', [NotificationAudience.servant(user.id)]));
+
       // إشعار لكل الأدمنز: في خادم جديد مستني الموافقة
       await NotificationRepository().send(
         audience: NotificationAudience.admins,

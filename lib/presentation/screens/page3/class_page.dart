@@ -1,7 +1,9 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
 import 'package:absence_management/core/birthdays.dart';
 import 'package:absence_management/core/honor_board.dart';
 import 'package:absence_management/presentation/screens/page3/birthdays_page.dart';
+import 'package:absence_management/presentation/screens/page3/lessons_page.dart';
 import 'package:absence_management/core/sync_status.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'dart:convert';
@@ -542,7 +544,12 @@ class _ClassPageState extends State<ClassPage> {
             // جرس الإشعارات: مسابقات بدأها المخدومين + تذكيرات افتقاد الغايبين
             BlocBuilder<StudentCubit, StudentState>(
               builder: (context, state) => NotificationBell(
-                audiences: [NotificationAudience.classServants(widget.classId)],
+                audiences: [
+                  NotificationAudience.classServants(widget.classId),
+                  // إشعارات خاصة بالخادم ده (مثلًا مخدوم خلّص مسابقة هو اللي عاملها)
+                  if (FirebaseAuth.instance.currentUser != null)
+                    NotificationAudience.servant(FirebaseAuth.instance.currentUser!.uid),
+                ],
                 extra: state is StudentLoaded
                     ? AbsenceReminders.compute(state.students, widget.classId)
                     : const [],
@@ -846,201 +853,219 @@ class _ClassPageState extends State<ClassPage> {
 
   Widget _buildClassOverview(List<StudentModel> students, String date) {
     final warningCount = students.fold<int>(0, (sum, student) => sum + _calculateWarnings(student));
-    final totalPoints = students.fold<int>(0, (sum, student) => sum + student.points);
     final dateTime = DateTime.parse(date);
     final formattedDate = DateFormat('EEEE d MMMM yyyy', 'ar').format(dateTime);
+    final registered = students.where((student) => _isPresent(student, date)).length;
+    final absent = students.length - registered;
+    final ratio = students.isEmpty ? 0.0 : registered / students.length;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(12.w, 14.h, 12.w, 8.h),
+      padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 8.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ملخص اليوم في كارت واحد: التاريخ + حاضر/غايب/النسبة + التحذيرات
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(17.r),
+            padding: EdgeInsets.fromLTRB(15.w, 13.h, 15.w, 13.h),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [Color(0xFF7552C8), Color(0xFF5740A0)],
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
               ),
-              borderRadius: BorderRadius.circular(22.r),
-              boxShadow: [BoxShadow(color: const Color(0xFF7552C8).withOpacity(.17), blurRadius: 16, offset: const Offset(0, 7))],
+              borderRadius: BorderRadius.circular(20.r),
+              boxShadow: [BoxShadow(color: const Color(0xFF7552C8).withOpacity(.17), blurRadius: 14, offset: const Offset(0, 6))],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  Container(
-                    padding: EdgeInsets.all(10.r),
-                    decoration: BoxDecoration(color: Colors.white.withOpacity(.15), borderRadius: BorderRadius.circular(14.r)),
-                    child: Icon(Icons.groups_rounded, color: Colors.white, size: 25.sp),
+                  Icon(Icons.event_rounded, color: Colors.white, size: 18.sp),
+                  SizedBox(width: 6.w),
+                  Expanded(
+                    child: Text(formattedDate,
+                        style: TextStyle(color: Colors.white, fontSize: 14.sp, fontWeight: FontWeight.w800)),
                   ),
-                  SizedBox(width: 11.w),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('أهلاً بيك في فصل $_classTitle', style: TextStyle(color: Colors.white, fontSize: 17.sp, fontWeight: FontWeight.w800)),
-                    SizedBox(height: 3.h),
-                    Text(formattedDate, style: TextStyle(color: Colors.white70, fontSize: 11.sp)),
-                  ])),
+                  if (_classInfo != null && _classInfo!.churchName.isNotEmpty)
+                    Flexible(
+                      child: Text(_classInfo!.churchName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Colors.white70, fontSize: 10.5.sp)),
+                    ),
                 ]),
-                if (_classInfo != null) ...[
-                  SizedBox(height: 12.h),
-                  Wrap(
-                    spacing: 6.w,
-                    runSpacing: 6.h,
-                    children: [
-                      if (_classInfo!.churchName.isNotEmpty)
-                        _headerChip(Icons.church_rounded, 'الكنيسة: ${_classInfo!.churchName}'),
-                      if (_classInfo!.className.isNotEmpty)
-                        _headerChip(Icons.groups_2_rounded, 'الاجتماع: ${_classInfo!.className}'),
-                      if (_classInfo!.shortName.isNotEmpty)
-                        _headerChip(Icons.class_rounded, 'الفصل: ${_classInfo!.shortName}'),
-                      _headerChip(Icons.event_rounded, 'يوم الاجتماع: ${_classInfo!.meetingDay}'),
-                    ],
-                  ),
-                ],
-                SizedBox(height: 17.h),
+                SizedBox(height: 12.h),
                 Row(children: [
-                  Expanded(child: _overviewMetric('المخدومين', '${students.length}', Icons.person_rounded)),
-                  Container(width: 1, height: 35.h, color: Colors.white24),
-                  Expanded(child: _overviewMetric('مجموع النقاط', '$totalPoints', Icons.stars_rounded)),
-                  Container(width: 1, height: 35.h, color: Colors.white24),
-                  Expanded(child: _overviewMetric('التحذيرات', '$warningCount', Icons.warning_amber_rounded)),
-                ]),
-              ],
-            ),
-          ),
-          SizedBox(height: 10.h),
-          Builder(builder: (context) {
-            final registered = students.where((student) => _isPresent(student, date)).length;
-            final notRegistered = students.length - registered;
-            final ratio = students.isEmpty ? 0.0 : registered / students.length;
-            final absentPercent = students.isEmpty ? 0 : 100 - (ratio * 100).round();
-            return Column(
-              children: [
-                Row(children: [
-                  Expanded(child: _attendanceCountCard('الحاضرين', '$registered', const Color(0xFF548B2A), const Color(0xFFEAF6E5))),
-                  SizedBox(width: 8.w),
-                  Expanded(child: _attendanceCountCard('الغائبين', '$notRegistered', const Color(0xFFB4474F), const Color(0xFFFFF0F0))),
+                  Expanded(child: _overviewMetric('حاضر', '$registered', Icons.check_circle_rounded)),
+                  Container(width: 1, height: 32.h, color: Colors.white24),
+                  Expanded(child: _overviewMetric('غايب', '$absent', Icons.cancel_rounded)),
+                  Container(width: 1, height: 32.h, color: Colors.white24),
+                  Expanded(child: _overviewMetric('الحضور', '${(ratio * 100).round()}%', Icons.pie_chart_rounded)),
+                  Container(width: 1, height: 32.h, color: Colors.white24),
+                  Expanded(child: _overviewMetric('تحذيرات', '$warningCount', Icons.warning_amber_rounded)),
                 ]),
                 SizedBox(height: 10.h),
-                Container(
-                  padding: EdgeInsets.all(12.r),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13.r), border: Border.all(color: const Color(0xFFECE8F4))),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('نسبة الحضور والغياب ${day ?? ''} ${dateTime.day}/${dateTime.month}',
-                          style: TextStyle(fontSize: 12.sp, color: const Color(0xFF302942), fontWeight: FontWeight.w700)),
-                      SizedBox(height: 8.h),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(20.r),
-                        child: LinearProgressIndicator(
-                          value: students.isEmpty ? 0.0 : ratio,
-                          minHeight: 10.h,
-                          backgroundColor: students.isEmpty ? const Color(0xFFF0EDF5) : const Color(0xFFF2C4C8),
-                          color: const Color(0xFF82AD2E),
-                        ),
-                      ),
-                      SizedBox(height: 7.h),
-                      Row(children: [
-                        Container(width: 8.w, height: 8.w, decoration: const BoxDecoration(color: Color(0xFF82AD2E), shape: BoxShape.circle)),
-                        SizedBox(width: 5.w),
-                        Text('حضور ${(ratio * 100).round()}%', style: TextStyle(fontSize: 12.sp, color: const Color(0xFF548B2A), fontWeight: FontWeight.w800)),
-                        const Spacer(),
-                        Container(width: 8.w, height: 8.w, decoration: const BoxDecoration(color: Color(0xFFE0939A), shape: BoxShape.circle)),
-                        SizedBox(width: 5.w),
-                        Text('غياب $absentPercent%', style: TextStyle(fontSize: 12.sp, color: const Color(0xFFB4474F), fontWeight: FontWeight.w800)),
-                      ]),
-                    ],
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20.r),
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: 7.h,
+                    backgroundColor: Colors.white.withOpacity(.22),
+                    color: const Color(0xFFB8E986),
                   ),
                 ),
               ],
-            );
-          }),
-          SizedBox(height: 14.h),
-          Row(children: [
-            Text('إدارة الفصل', style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: const Color(0xFF302942))),
-            const Spacer(),
-            Text('${students.length} مخدوم', style: TextStyle(fontSize: 12.sp, color: Colors.black45)),
-          ]),
-          SizedBox(height: 9.h),
-          GridView.count(
-            crossAxisCount: 4,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 8.w,
-            mainAxisSpacing: 8.h,
-            childAspectRatio: .88,
-            children: [
-              _quickAction('إضافة مخدوم', Icons.person_add_alt_1_rounded, const Color(0xFF548B2A),
-                  () => _openPage(AddEditStudentsScreen(classId: widget.classId))),
-              _quickAction('بيانات المخدومين', Icons.badge_rounded, const Color(0xFF7552C8),
-                  () => _openPage(StudentDetailsPage(classId: widget.classId))),
-              _quickAction('قائمة الافتقاد', Icons.phone_in_talk_rounded, const Color(0xFFD9558B),
-                  () => _openPage(FollowUpPage(classId: widget.classId))),
-              _quickAction('أعياد الميلاد', Icons.cake_rounded, const Color(0xFFE0663B),
-                  () => _openPage(BirthdaysPage(classId: widget.classId))),
-              _quickAction('الإحصائيات', Icons.insights_rounded, const Color(0xFF3D7BD9),
-                  () => _openPage(ClassStatisticsPage(classId: widget.classId))),
-              _quickAction('المسابقات', Icons.emoji_events_rounded, const Color(0xFFDE8B32),
-                  () => _openPage(CompetitionPage(classId: widget.classId))),
-              _quickAction('تصدير Excel', Icons.download_rounded, const Color(0xFF1E7B4F), _exportClassData),
-              _quickAction(_importing ? 'جارٍ الاستيراد' : 'استيراد Excel', Icons.upload_file_rounded,
-                  const Color(0xFF1E7B4F), _importing ? null : _importClassData),
-            ],
+            ),
           ),
-          SizedBox(height: 13.h),
+          SizedBox(height: 12.h),
+          // أهم 4 أدوات + زرار "كل الأدوات" (الباقي في قائمة لوحده)
+          Row(children: [
+            Expanded(child: _toolButton('الافتقاد', Icons.phone_in_talk_rounded, const Color(0xFFD9558B),
+                () => _openPage(FollowUpPage(classId: widget.classId)))),
+            SizedBox(width: 7.w),
+            Expanded(child: _toolButton('المخدومين', Icons.badge_rounded, const Color(0xFF7552C8),
+                () => _openPage(StudentDetailsPage(classId: widget.classId)))),
+            SizedBox(width: 7.w),
+            Expanded(child: _toolButton('المسابقات', Icons.emoji_events_rounded, const Color(0xFFDE8B32),
+                () => _openPage(CompetitionPage(classId: widget.classId)))),
+            SizedBox(width: 7.w),
+            Expanded(child: _toolButton('كل الأدوات', Icons.apps_rounded, const Color(0xFF302942),
+                () => _showAllTools())),
+          ]),
+          SizedBox(height: 12.h),
           _buildAttendanceSearchBar(),
-          SizedBox(height: 9.h),
-          Wrap(
-            spacing: 7.w,
-            children: ['الكل', 'الحاضرين', 'الغائبين'].map((filter) {
-              final selected = _attendanceFilter == filter;
-              return ChoiceChip(
+          SizedBox(height: 8.h),
+          // فلتر + عدد المخدومين في سطر واحد
+          Row(children: [
+            for (final filter in const ['الكل', 'الحاضرين', 'الغائبين']) ...[
+              ChoiceChip(
                 label: Text(filter),
-                selected: selected,
+                selected: _attendanceFilter == filter,
                 onSelected: (_) => setState(() => _attendanceFilter = filter),
                 selectedColor: const Color(0xFFEDE7FA),
                 backgroundColor: Colors.white,
                 labelStyle: TextStyle(
-                  color: selected ? const Color(0xFF6040AD) : Colors.black54,
+                  color: _attendanceFilter == filter ? const Color(0xFF6040AD) : Colors.black54,
                   fontSize: 11.sp,
-                  fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                  fontWeight: _attendanceFilter == filter ? FontWeight.bold : FontWeight.w500,
                 ),
-                side: BorderSide(color: selected ? const Color(0xFFB8A8E0) : const Color(0xFFE8E4EF)),
+                side: BorderSide(
+                    color: _attendanceFilter == filter ? const Color(0xFFB8A8E0) : const Color(0xFFE8E4EF)),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                 visualDensity: VisualDensity.compact,
-              );
-            }).toList(),
-          ),
-          SizedBox(height: 13.h),
-          Row(children: [
-            Text('قائمة المخدومين', style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w800, color: const Color(0xFF302942))),
+                showCheckmark: false,
+              ),
+              SizedBox(width: 6.w),
+            ],
             const Spacer(),
-            Icon(Icons.touch_app_rounded, size: 15.sp, color: Colors.black38),
-            SizedBox(width: 4.w),
-            Text('اضغط على الاسم لتسجيل الحضور', style: TextStyle(fontSize: 10.sp, color: Colors.black45)),
+            Text('${students.length} مخدوم', style: TextStyle(fontSize: 11.sp, color: Colors.black45)),
           ]),
+          SizedBox(height: 4.h),
+          Text('اضغط على اسم المخدوم علشان تسجّل كروته',
+              style: TextStyle(fontSize: 10.sp, color: Colors.black45)),
         ],
       ),
     );
   }
 
-  Widget _attendanceCountCard(String title, String value, Color color, Color background) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(13.r),
-        border: Border.all(color: color.withOpacity(.13)),
+  /// زرار أداة صغير (أيقونة + اسم).
+  Widget _toolButton(String label, IconData icon, Color color, VoidCallback onTap) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14.r),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14.r),
+        child: Ink(
+          padding: EdgeInsets.symmetric(vertical: 9.h),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14.r),
+            border: Border.all(color: const Color(0xFFECE8F4)),
+          ),
+          child: Column(children: [
+            Icon(icon, color: color, size: 22.sp),
+            SizedBox(height: 4.h),
+            Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w800, color: const Color(0xFF302942))),
+          ]),
+        ),
       ),
-      child: Row(children: [
-        Container(width: 8.w, height: 8.w, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-        SizedBox(width: 7.w),
-        Expanded(child: Text(title, style: TextStyle(color: color, fontSize: 11.sp, fontWeight: FontWeight.w700))),
-        Text(value, style: TextStyle(color: color, fontSize: 16.sp, fontWeight: FontWeight.w900)),
-      ]),
+    );
+  }
+
+  /// كل أدوات الفصل في قائمة واضحة (اسم + وصف).
+  void _showAllTools() {
+    final tools = <({String label, String hint, IconData icon, Color color, VoidCallback? onTap})>[
+      (label: 'قائمة الافتقاد', hint: 'الغايبين، اتصال وواتساب، وتسجيل الافتقاد', icon: Icons.phone_in_talk_rounded,
+          color: const Color(0xFFD9558B), onTap: () => _openPage(FollowUpPage(classId: widget.classId))),
+      (label: 'أعياد الميلاد', hint: 'أعياد ميلاد الشهر وتهنئة واتساب', icon: Icons.cake_rounded,
+          color: const Color(0xFFE0663B), onTap: () => _openPage(BirthdaysPage(classId: widget.classId))),
+      (label: 'مواضيع الدروس', hint: 'أرشيف المواضيع اللي اتشرحت', icon: Icons.menu_book_rounded,
+          color: const Color(0xFF1E8C8C), onTap: () => _openPage(LessonsPage(classId: widget.classId))),
+      (label: 'المسابقات', hint: 'إضافة مسابقة ونتايج المخدومين', icon: Icons.emoji_events_rounded,
+          color: const Color(0xFFDE8B32), onTap: () => _openPage(CompetitionPage(classId: widget.classId))),
+      (label: 'إحصائيات الفصل', hint: 'الحضور والكروت والترتيب', icon: Icons.insights_rounded,
+          color: const Color(0xFF3D7BD9), onTap: () => _openPage(ClassStatisticsPage(classId: widget.classId))),
+      (label: 'بيانات المخدومين', hint: 'تعديل، نقل، تصفير أو حذف مخدوم', icon: Icons.badge_rounded,
+          color: const Color(0xFF7552C8), onTap: () => _openPage(StudentDetailsPage(classId: widget.classId))),
+      (label: 'إضافة مخدوم', hint: 'مخدوم جديد بحساب وكود', icon: Icons.person_add_alt_1_rounded,
+          color: const Color(0xFF548B2A), onTap: () => _openPage(AddEditStudentsScreen(classId: widget.classId))),
+      (label: 'تصدير Excel', hint: 'ملف بكل بيانات وحضور الفصل', icon: Icons.download_rounded,
+          color: const Color(0xFF1E7B4F), onTap: _exportClassData),
+      (label: _importing ? 'جارٍ الاستيراد…' : 'استيراد Excel', hint: 'إضافة مخدومين من ملف', icon: Icons.upload_file_rounded,
+          color: const Color(0xFF1E7B4F), onTap: _importing ? null : _importClassData),
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(sheetContext).size.height * .8),
+          child: ListView(
+            shrinkWrap: true,
+            padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
+            children: [
+              Padding(
+                padding: EdgeInsets.only(bottom: 8.h),
+                child: Text('أدوات الفصل',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w800, color: const Color(0xFF302942))),
+              ),
+              for (final t in tools)
+                ListTile(
+                  enabled: t.onTap != null,
+                  onTap: t.onTap == null
+                      ? null
+                      : () {
+                          Navigator.pop(sheetContext);
+                          t.onTap!();
+                        },
+                  leading: Container(
+                    width: 42.r,
+                    height: 42.r,
+                    decoration: BoxDecoration(
+                      color: t.color.withOpacity(.12),
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Icon(t.icon, color: t.color),
+                  ),
+                  title: Text(t.label, style: const TextStyle(fontWeight: FontWeight.w800)),
+                  subtitle: Text(t.hint, style: TextStyle(fontSize: 11.5.sp)),
+                  trailing: const Icon(Icons.chevron_left_rounded),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -1090,70 +1115,6 @@ class _ClassPageState extends State<ClassPage> {
       Text(label, style: TextStyle(color: Colors.white70, fontSize: 10.sp)),
     ]);
   }
-
-  Widget _quickAction(String label, IconData icon, Color color, VoidCallback? onTap) {
-    final enabled = onTap != null;
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16.r),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16.r),
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: const Color(0xFFECE8F4)),
-          ),
-          child: Opacity(
-            opacity: enabled ? 1 : .5,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 38.r,
-                  height: 38.r,
-                  decoration: BoxDecoration(
-                    color: color.withOpacity(.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, color: color, size: 20.sp),
-                ),
-                SizedBox(height: 6.h),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 3.w),
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: const Color(0xFF302942),
-                      fontSize: 10.5.sp,
-                      height: 1.25,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _headerChip(IconData icon, String label) => Container(
-        padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 5.h),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(.15),
-          borderRadius: BorderRadius.circular(10.r),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: Colors.white, size: 13.sp),
-          SizedBox(width: 4.w),
-          Text(label, style: TextStyle(color: Colors.white, fontSize: 10.5.sp, fontWeight: FontWeight.w700)),
-        ]),
-      );
 
   /// شريط حالة الرفع فوق قائمة المخدومين.
   Widget _syncBanner() {

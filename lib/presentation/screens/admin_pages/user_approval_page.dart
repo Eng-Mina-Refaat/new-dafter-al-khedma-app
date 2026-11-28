@@ -78,11 +78,7 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
     return Scaffold(
       backgroundColor: AdminUi.background,
       appBar: AdminUi.appBar(context, 'طلبات التسجيل', actions: [
-        IconButton(
-          tooltip: 'تحديث',
-          onPressed: _loading ? null : _load,
-          icon: const Icon(Icons.refresh_rounded),
-        ),
+        AdminUi.tool(Icons.refresh_rounded, 'تحديث الطلبات', _loading ? null : _load),
       ]),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: AdminUi.purple))

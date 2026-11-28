@@ -63,6 +63,10 @@ class AdminUi {
     );
   }
 
+  /// شريط أعلى صفحات الأدمن:
+  /// - فوق: العنوان + جرس الإشعارات + قائمة (المظهر / تسجيل الخروج) بأسماء واضحة.
+  /// - تحت العنوان: أدوات الصفحة كزراير مكتوب عليها بتعمل إيه ([actions]).
+  ///   استخدم [tool] أو [toolLabel] علشان تعمل الزراير دي.
   static PreferredSizeWidget appBar(BuildContext context, String title,
       {List<Widget> actions = const []}) {
     return AppBar(
@@ -72,22 +76,87 @@ class AdminUi {
       automaticallyImplyLeading: false,
       title: Text(title,
           style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.bold, color: Colors.white)),
-      actions: [
-        ...actions,
-        const AppearanceButton(),
+      leading: PopupMenuButton<String>(
+        tooltip: 'القائمة',
+        icon: const Icon(Icons.menu_rounded, color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+        onSelected: (value) {
+          if (value == 'appearance') showAppearanceSheet(context);
+          if (value == 'logout') logout(context);
+        },
+        itemBuilder: (_) => [
+          PopupMenuItem(
+            value: 'appearance',
+            child: Row(children: [
+              const Icon(Icons.text_fields_rounded, color: purple),
+              SizedBox(width: 10.w),
+              const Text('المظهر وحجم الخط'),
+            ]),
+          ),
+          PopupMenuItem(
+            value: 'logout',
+            child: Row(children: [
+              const Icon(Icons.logout_rounded, color: red),
+              SizedBox(width: 10.w),
+              const Text('تسجيل الخروج', style: TextStyle(color: red)),
+            ]),
+          ),
+        ],
+      ),
+      actions: const [
         // جرس إشعارات الأدمن (خادم جديد مستني الموافقة وغيره)
-        const NotificationBell(
+        NotificationBell(
           audiences: [NotificationAudience.admins],
           color: Colors.white,
         ),
-        IconButton(
-          tooltip: 'تسجيل الخروج',
-          onPressed: () => logout(context),
-          icon: const Icon(Icons.logout_rounded),
-        ),
       ],
+      bottom: actions.isEmpty
+          ? null
+          : PreferredSize(
+              preferredSize: Size.fromHeight(48.h),
+              child: Container(
+                height: 48.h,
+                alignment: AlignmentDirectional.centerStart,
+                padding: EdgeInsets.symmetric(horizontal: 10.w),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: [
+                    for (final a in actions) ...[a, SizedBox(width: 7.w)],
+                  ]),
+                ),
+              ),
+            ),
     );
   }
+
+  /// زرار أداة مكتوب عليه بيعمل إيه (للشريط اللي تحت عنوان صفحات الأدمن).
+  static Widget tool(IconData icon, String label, VoidCallback? onTap) =>
+      Opacity(
+        opacity: onTap == null ? .5 : 1,
+        child: Material(
+          color: Colors.white.withOpacity(.16),
+          borderRadius: BorderRadius.circular(20.r),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(20.r),
+            child: toolLabel(icon, label),
+          ),
+        ),
+      );
+
+  /// شكل زرار الأداة (للاستخدام جوه PopupMenuButton مثلًا).
+  static Widget toolLabel(IconData icon, String label) => Padding(
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, color: Colors.white, size: 17.sp),
+          SizedBox(width: 5.w),
+          Text(label,
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w700)),
+        ]),
+      );
 
   static Future<bool> confirm(
     BuildContext context, {

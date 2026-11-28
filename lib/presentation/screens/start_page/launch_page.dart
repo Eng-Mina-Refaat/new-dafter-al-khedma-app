@@ -143,11 +143,12 @@ class _LaunchPageState extends State<LaunchPage>
                 opacity: _logoFade,
                 child: ScaleTransition(
                   scale: _logoScale,
+                  // اللوجو كامل بنسبته الأصلية (896×578) من غير قص
                   child: Container(
-                    width: 150.r,
-                    height: 150.r,
+                    width: 250.w,
+                    height: 250.w * 578 / 896,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(36.r),
+                      borderRadius: BorderRadius.circular(28.r),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withOpacity(.18),
@@ -157,10 +158,10 @@ class _LaunchPageState extends State<LaunchPage>
                       ],
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(36.r),
+                      borderRadius: BorderRadius.circular(28.r),
                       child: KeepImageColors(child: Image.asset(
                         'assets/images/logo.jpg',
-                        fit: BoxFit.cover,
+                        fit: BoxFit.contain,
                       )),
                     ),
                   ),

@@ -117,6 +117,50 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
                     _note('لسه مفيش ترتيب للشهر ده — الترتيب بيظهر بعد أول اجتماع يتسجّل فيه الحضور. احضر واجمع نقاط! 💪')
                   else
                     ...top.map(_entryTile),
+                  if ((current?.competitionWinners ?? const []).isNotEmpty) ...[
+                    SizedBox(height: 20.h),
+                    Text('أبطال المسابقات ⚡',
+                        style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w900,
+                            color: _ink)),
+                    SizedBox(height: 4.h),
+                    Text('أول واحد خلّص كل مسابقة الشهر ده بياخد شارة «أول واحد حل المسابقة».',
+                        style: TextStyle(fontSize: 11.5.sp, color: Colors.black54)),
+                    SizedBox(height: 8.h),
+                    for (final w in current!.competitionWinners)
+                      Container(
+                        margin: EdgeInsets.only(bottom: 7.h),
+                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+                        decoration: BoxDecoration(
+                          color: w.studentId == widget.student.id
+                              ? const Color(0xFFE8F0FC)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(14.r),
+                          border: Border.all(color: const Color(0xFFECE8F4)),
+                        ),
+                        child: Row(children: [
+                          Icon(Icons.bolt_rounded,
+                              color: const Color(0xFF3D7BD9), size: 22.sp),
+                          SizedBox(width: 8.w),
+                          Expanded(
+                            child: Text('«${w.title}»',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12.5.sp,
+                                    color: _ink)),
+                          ),
+                          Text(
+                              w.studentId == widget.student.id
+                                  ? 'إنت 🎉'
+                                  : w.name,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 12.5.sp,
+                                  color: const Color(0xFF3D7BD9))),
+                        ]),
+                      ),
+                  ],
                   SizedBox(height: 20.h),
                   Text('شاراتك',
                       style: TextStyle(

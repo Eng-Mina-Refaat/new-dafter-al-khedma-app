@@ -124,6 +124,8 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
         correctAnswers: correctCount,
         answers: answers,
       );
+      // إشعار للخادم اللي عمل المسابقة (أو لخدام الفصل لو مسابقة قديمة)
+      _notifyFinished(correctCount);
       if (!mounted) return;
 
       // منكشفش الصح والغلط غير بعد ما الإجابات تتحفظ فعلًا.
@@ -146,6 +148,27 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
       _sending = false;
       if (mounted) setState(() {});
     }
+  }
+
+  /// "فلان خلّص مسابقة كذا — النتيجة 8 من 10" — بيوصل حتى لو موبايل الخادم مقفول.
+  void _notifyFinished(int correct) {
+    final student = widget.studentModel;
+    final comp = widget.competition;
+    final total = comp.questions.length;
+    final percent = total == 0 ? 0 : (correct * 100 / total).round();
+    final creatorUid = comp.createdByUid;
+    NotificationRepository().send(
+      audience: creatorUid.isNotEmpty
+          ? NotificationAudience.servant(creatorUid)
+          : NotificationAudience.classServants(student.classId),
+      type: NotificationTypes.competitionFinished,
+      title: '✅ ${student.name} خلّص مسابقة «${comp.title}»',
+      body: 'النتيجة: $correct من $total ($percent%)\n'
+          'تقدر تشوف إجاباته من صفحة المسابقة.',
+      id: 'comp_done_${comp.id}_${student.id}',
+      classId: student.classId,
+      studentId: student.id,
+    );
   }
 
   void _showAlreadySubmittedDialog() {

@@ -22,6 +22,11 @@ class AppNotification {
   /// إشعار محسوب محليًا (مش مخزّن في Firestore) زي تذكير الغياب.
   final bool isVirtual;
 
+  /// أول مرة حد فتح الإشعار (للإشعارات المشتركة زي خدام الفصل أو الأدمنز):
+  /// لو واحد شافه، بيتعلّم "اتشاف" عند الكل.
+  final DateTime? seenAt;
+  final String seenBy;
+
   const AppNotification({
     required this.id,
     required this.audience,
@@ -33,7 +38,12 @@ class AppNotification {
     this.studentId,
     this.expiresAt,
     this.isVirtual = false,
+    this.seenAt,
+    this.seenBy = '',
   });
+
+  /// إشعار بيتشاف من أكتر من شخص (خدام الفصل / الأدمنز).
+  bool get isShared => audience.startsWith('class:') || audience == 'admins';
 
   bool get isExpired =>
       expiresAt != null && expiresAt!.isBefore(DateTime.now());
@@ -56,6 +66,8 @@ class AppNotification {
       classId: map['classId']?.toString(),
       studentId: map['studentId']?.toString(),
       expiresAt: _parseDate(map['expiresAt']),
+      seenAt: _parseDate(map['seenAt']),
+      seenBy: map['seenBy']?.toString() ?? '',
     );
   }
 

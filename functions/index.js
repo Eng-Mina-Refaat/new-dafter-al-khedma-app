@@ -26,7 +26,10 @@ setGlobalOptions({
 
 // الجماهير المسموح بيها بس (أي حاجة تانية بتتجاهل).
 const AUDIENCE_RE =
-  /^(admins|student:[A-Za-z0-9]{1,128}|class_students:[A-Za-z0-9_-]{1,128}|class:[A-Za-z0-9_-]{1,128})$/;
+  /^(admins|student:[A-Za-z0-9]{1,128}|servant:[A-Za-z0-9]{1,128}|class_students:[A-Za-z0-9_-]{1,128}|class:[A-Za-z0-9_-]{1,128})$/;
+
+// أنواع بتفضل جوه التطبيق بس (من غير إشعار على الموبايل) علشان ماتبقاش إزعاج.
+const IN_APP_ONLY = new Set(["competition_started"]);
 
 // ماتبعتش إشعارات لمستندات قديمة (مثلًا بيانات اتنقلت أو اتعدلت بعدين).
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -53,6 +56,8 @@ exports.sendPushOnNotification = onDocumentWritten(
     ) {
       return;
     }
+
+    if (IN_APP_ONLY.has(String(data.type || ""))) return;
 
     const audience = String(data.audience || "");
     if (!AUDIENCE_RE.test(audience)) {
@@ -153,6 +158,24 @@ exports.syncServantAuthAccount = onDocumentWritten(
           await auth.updateUser(uid, { disabled: false });
           logger.info("اتفعّل حساب الخادم تاني", { uid });
         }
+        // رسالة للخادم: الأدمن قبله (أو رجّع فعّل حسابه)
+        const name = String(after.name || "").trim();
+        const wasRejected = oldStatus === "rejected";
+        const now = new Date();
+        await getFirestore().collection("notifications")
+          .doc(`account_${uid}_${now.getTime()}`)
+          .set({
+            audience: `servant:${uid}`,
+            type: "account_approved",
+            title: wasRejected ? "✅ حسابك اتفعّل تاني" : "🎉 تم قبول حسابك",
+            body: `أهلاً${name ? ` ${name}` : ""}! ${wasRejected
+              ? "الأدمن رجّع فعّل حسابك في دفتر الخدمة."
+              : "الأدمن وافق على حسابك في دفتر الخدمة."}\n` +
+              "تقدر تسجّل دخول وتبدأ تستخدم التطبيق دلوقتي.",
+            createdAt: now.toISOString(),
+            expiresAt: Timestamp.fromDate(new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)),
+            senderUid: "system",
+          });
       }
     } catch (error) {
       if (error.code === "auth/user-not-found") return;
@@ -200,54 +223,91 @@ function validBirthDate(raw, now) {
 exports.monthlyBirthdays = onSchedule(
   { schedule: "0 9 * * *", timeZone: "Africa/Cairo" },
   async () => {
+    // (الاسم القديم اتساب زي ما هو، بس الدالة دلوقتي بتعمل 3 حاجات كل يوم 9 الصبح)
     const db = getFirestore();
     const today = cairoToday();
     const monthKey = `${today.year}-${String(today.month).padStart(2, "0")}`;
-    const isLastWeekday = today.day + 7 > today.daysInMonth;
-    if (!isLastWeekday) return;
+    const dayKey = `${monthKey}-${String(today.day).padStart(2, "0")}`;
+    const isLastWeekdayOfMonth = today.day + 7 > today.daysInMonth;
+    const now = new Date();
+    const inMs = (h) => Timestamp.fromDate(new Date(now.getTime() + h * 60 * 60 * 1000));
+
+    // بيكتب الإشعار مرة واحدة بس (لو موجود بنفس المعرّف بيتجاهله)
+    const createOnce = async (id, data) => {
+      const ref = db.collection("notifications").doc(id);
+      if ((await ref.get()).exists) return false;
+      await ref.set({ ...data, createdAt: now.toISOString(), senderUid: "system" });
+      return true;
+    };
 
     const classes = await db.collection("classes").get();
     for (const classDoc of classes.docs) {
       try {
         const c = classDoc.data() || {};
-        const target = WEEKDAYS[String(c.meetingDay || "الجمعة").trim()] ?? 5;
-        if (target !== today.weekday) continue;
-
-        const id = `birthdays_${classDoc.id}_${monthKey}`;
-        const ref = db.collection("notifications").doc(id);
-        if ((await ref.get()).exists) continue;
-
-        const students = await classDoc.ref.collection("students").get();
-        const people = [];
-        students.forEach((s) => {
-          const data = s.data() || {};
-          const b = validBirthDate(data.birthDate, today);
-          if (b && b.getUTCMonth() + 1 === today.month) {
-            people.push({ name: String(data.name || ""), day: b.getUTCDate() });
-          }
-        });
-        if (people.length === 0) continue;
-        people.sort((a, b) => a.day - b.day);
-
+        const meetingWeekday = WEEKDAYS[String(c.meetingDay || "الجمعة").trim()] ?? 5;
+        const isMeetingDay = meetingWeekday === today.weekday;
         const year = String(c.classYear || "").replace("سنة", "").trim();
         const className = [year || String(c.className || "").trim(), String(c.classGender || "").trim()]
           .filter(Boolean).join(" ");
-        const lines = people.map((p) => `• ${p.name} (${p.day}/${today.month})`);
-        const now = new Date();
-        await ref.set({
-          audience: `class:${classDoc.id}`,
-          type: "birthdays",
-          title: `🎂 أعياد ميلاد شهر ${MONTHS[today.month - 1]} (${people.length})`,
-          body: `${className ? `فصل ${className}:\n` : ""}${lines.join("\n")}\n` +
-            "احتفلوا بيهم في الاجتماع 🎉 — وتقدر تبعتلهم تهنئة واتساب من صفحة «أعياد الميلاد».",
-          createdAt: now.toISOString(),
-          expiresAt: Timestamp.fromDate(new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000)),
-          classId: classDoc.id,
-          senderUid: "system",
-        });
-        logger.info("اتبعت إشعار أعياد الميلاد", { classId: classDoc.id, count: people.length });
+        const meetingName = String(c.className || "").trim();
+        const church = String(c.churchName || "").trim();
+
+        // 1) تذكير المخدومين يوم الاجتماع
+        if (isMeetingDay) {
+          await createOnce(`meeting_${classDoc.id}_${dayKey}`, {
+            audience: `class_students:${classDoc.id}`,
+            type: "meeting_reminder",
+            title: "مستنيينك النهارده 💜",
+            body: `النهارده ميعاد ${meetingName ? `اجتماع ${meetingName}` : "الاجتماع"}` +
+              `${church ? ` في ${church}` : ""}.\n` +
+              "خدامك وأصحابك مستنيينك — متتأخرش علينا! 🙏",
+            expiresAt: inMs(24),
+            classId: classDoc.id,
+          });
+        }
+
+        const students = await classDoc.ref.collection("students").get();
+        const monthPeople = [];
+        for (const s of students.docs) {
+          const data = s.data() || {};
+          const b = validBirthDate(data.birthDate, today);
+          if (!b || b.getUTCMonth() + 1 !== today.month) continue;
+          const name = String(data.name || "");
+          monthPeople.push({ name, day: b.getUTCDate() });
+
+          // 2) تهنئة المخدوم يوم عيد ميلاده بالظبط
+          if (b.getUTCDate() === today.day) {
+            const first = name.trim().split(/\s+/)[0] || "";
+            await createOnce(`bday_${s.id}_${today.year}`, {
+              audience: `student:${s.id}`,
+              type: "birthday_greeting",
+              title: `كل سنة وانت طيب يا ${first} 🎂🎉`,
+              body: `${church ? `كنيسة ${church} و` : ""}خدام ${className ? `فصل ${className}` : "فصلك"} ` +
+                "بيقولولك كل سنة وانت طيب!\nربنا يفرّح قلبك ويبارك في عمرك ويحفظك دايمًا 💜",
+              expiresAt: inMs(72),
+              classId: classDoc.id,
+              studentId: s.id,
+            });
+          }
+        }
+
+        // 3) أعياد ميلاد الشهر لخدام الفصل — آخر يوم اجتماع في الشهر
+        if (isMeetingDay && isLastWeekdayOfMonth && monthPeople.length > 0) {
+          monthPeople.sort((a, b) => a.day - b.day);
+          const lines = monthPeople.map((p) => `• ${p.name} (${p.day}/${today.month})`);
+          const sent = await createOnce(`birthdays_${classDoc.id}_${monthKey}`, {
+            audience: `class:${classDoc.id}`,
+            type: "birthdays",
+            title: `🎂 أعياد ميلاد شهر ${MONTHS[today.month - 1]} (${monthPeople.length})`,
+            body: `${className ? `فصل ${className}:\n` : ""}${lines.join("\n")}\n` +
+              "احتفلوا بيهم في الاجتماع 🎉 — وتقدر تبعتلهم تهنئة واتساب من صفحة «أعياد الميلاد».",
+            expiresAt: inMs(240),
+            classId: classDoc.id,
+          });
+          if (sent) logger.info("اتبعت إشعار أعياد الميلاد", { classId: classDoc.id, count: monthPeople.length });
+        }
       } catch (error) {
-        logger.error("فشل إشعار أعياد الميلاد", { classId: classDoc.id, error: error.message });
+        logger.error("فشل المهام اليومية للفصل", { classId: classDoc.id, error: error.message });
       }
     }
   }

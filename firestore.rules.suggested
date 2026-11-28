@@ -154,6 +154,10 @@ service cloud.firestore {
 
     match /notifications/{id} {
       allow read: if signedIn();
+      // "اتشاف": أي حد مسجّل يقدر يعلّم الإشعار إنه اتشاف (الحقلين دول بس)
+      allow update: if signedIn()
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys().hasOnly(['seenAt', 'seenBy']);
       allow create, update: if signedIn() && validNotification() && (
             isStaff()
             // المخدوم بدأ مسابقة -> إشعار لخدام فصله بس
@@ -161,6 +165,12 @@ service cloud.firestore {
                 && request.resource.data.type == 'competition_started'
                 && request.resource.data.audience == 'class:' + request.resource.data.classId
                 && id.matches('^comp_started_.*_' + request.auth.uid + '$'))
+            // المخدوم خلّص مسابقة -> إشعار للخادم صاحبها أو لخدام فصله
+            || (isStudentOf(request.resource.data.get('classId', ''))
+                && request.resource.data.type == 'competition_finished'
+                && (request.resource.data.audience.matches('^servant:.*')
+                    || request.resource.data.audience == 'class:' + request.resource.data.classId)
+                && id.matches('^comp_done_.*_' + request.auth.uid + '$'))
             // خادم جديد سجّل -> إشعار واحد بس للأدمنز
             || (request.resource.data.type == 'new_servant'
                 && request.resource.data.audience == 'admins'

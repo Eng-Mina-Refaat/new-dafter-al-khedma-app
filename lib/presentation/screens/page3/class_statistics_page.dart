@@ -294,24 +294,7 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
     );
   }
 
-  Widget _filterChip(String label, bool selected, VoidCallback onTap) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onTap(),
-      selectedColor: const Color(0xFFEDE7FA),
-      backgroundColor: Colors.white,
-      labelStyle: TextStyle(
-        color: selected ? const Color(0xFF6040AD) : Colors.black87,
-        fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-        fontSize: 12.sp,
-      ),
-      side: BorderSide(
-          color: selected ? const Color(0xFFB8A8E0) : const Color(0xFFE8E4EF)),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-    );
-  }
-
+  /// الفلاتر في قائمتين منسدلتين (الفترة + الترتيب) بدل زراير كتير.
   Widget _buildFilters() {
     final sortOptions = <(String, String)>[
       ('alpha', 'ترتيب أبجدي'),
@@ -320,35 +303,75 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
           .where((o) => !_isBirthday(o))
           .map((o) => (o, 'الأكثر في: $o')),
     ];
+    final sortValue =
+        sortOptions.any((o) => o.$1 == _sort) ? _sort : sortOptions.first.$1;
     return _whiteCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text('الفترة (بعدد الاجتماعات)',
-              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold)),
-          SizedBox(height: 6.h),
-          Wrap(
-            spacing: 8.w,
-            runSpacing: 6.h,
-            children: _periodOptions.map((count) {
-              final label = count == 0 ? 'كل الاجتماعات' : 'آخر $count $_meetingDayPlural';
-              return _filterChip(label, _periodMeetings == count,
-                  () => setState(() => _periodMeetings = count));
-            }).toList(),
+          Expanded(
+            child: _dropdown<int>(
+              label: 'الفترة',
+              icon: Icons.date_range_rounded,
+              value: _periodMeetings,
+              items: [
+                for (final count in _periodOptions)
+                  DropdownMenuItem(
+                    value: count,
+                    child: Text(count == 0
+                        ? 'كل الاجتماعات'
+                        : 'آخر $count $_meetingDayPlural'),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _periodMeetings = v),
+            ),
           ),
-          SizedBox(height: 10.h),
-          Text('الترتيب حسب',
-              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold)),
-          SizedBox(height: 6.h),
-          Wrap(
-            spacing: 8.w,
-            runSpacing: 6.h,
-            children: sortOptions
-                .map((option) => _filterChip(option.$2, _sort == option.$1,
-                    () => setState(() => _sort = option.$1)))
-                .toList(),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: _dropdown<String>(
+              label: 'الترتيب',
+              icon: Icons.sort_rounded,
+              value: sortValue,
+              items: [
+                for (final option in sortOptions)
+                  DropdownMenuItem(
+                    value: option.$1,
+                    child: Text(option.$2, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _sort = v),
+            ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _dropdown<T>({
+    required String label,
+    required IconData icon,
+    required T value,
+    required List<DropdownMenuItem<T>> items,
+    required ValueChanged<T> onChanged,
+  }) {
+    return DropdownButtonFormField<T>(
+      value: value,
+      isExpanded: true,
+      items: items,
+      onChanged: (v) {
+        if (v != null) onChanged(v);
+      },
+      style: TextStyle(fontSize: 12.5.sp, color: const Color(0xFF302942)),
+      decoration: InputDecoration(
+        labelText: label,
+        prefixIcon: Icon(icon, color: _purple, size: 19.sp),
+        isDense: true,
+        filled: true,
+        fillColor: const Color(0xFFF6F5FA),
+        contentPadding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 10.h),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12.r),
+          borderSide: BorderSide.none,
+        ),
       ),
     );
   }

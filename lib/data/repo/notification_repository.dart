@@ -18,6 +18,9 @@ class NotificationAudience {
   /// خادم الفصل (اللي داخل بكود الفصل).
   static String classServants(String classId) => 'class:$classId';
 
+  /// خادم واحد بعينه (Firebase Auth UID) — مثلًا صاحب المسابقة أو قبول حسابه.
+  static String servant(String uid) => 'servant:$uid';
+
   /// أدمن التطبيق.
   static const String admins = 'admins';
 }
@@ -32,14 +35,22 @@ class NotificationTypes {
   static const String absenceReminder = 'absence_reminder';
   static const String newServant = 'new_servant';
   static const String birthdays = 'birthdays';
+  static const String competitionFinished = 'competition_finished';
+  static const String accountApproved = 'account_approved';
+  static const String meetingReminder = 'meeting_reminder';
+  static const String birthdayGreeting = 'birthday_greeting';
 
   /// بعد قد إيه الإشعار يتمسح لوحده. null = مايتمسحش تلقائيًا
   /// (زي طلبات الخدام الجداد اللي لازم الأدمن ياخد فيها قرار).
   static Duration? retention(String type) => switch (type) {
         cardsRecorded => const Duration(hours: 48),
         competitionStarted => const Duration(hours: 48),
+        competitionFinished => const Duration(days: 7),
         competitionAdded => const Duration(days: 7),
         birthdays => const Duration(days: 10),
+        accountApproved => const Duration(days: 7),
+        meetingReminder => const Duration(hours: 24),
+        birthdayGreeting => const Duration(days: 3),
         _ => null,
       };
 
@@ -51,6 +62,10 @@ class NotificationTypes {
         absenceReminder => 'افتقاد',
         newServant => 'طلب انضمام',
         birthdays => 'أعياد ميلاد',
+        competitionFinished => 'نتيجة مسابقة',
+        accountApproved => 'حسابك',
+        meetingReminder => 'الاجتماع',
+        birthdayGreeting => 'عيد ميلادك',
         _ => 'إشعار',
       };
 }
@@ -228,6 +243,26 @@ class NotificationRepository {
   }
 
   Future<Set<String>> hiddenIds() => _loadSet(_hiddenKey);
+
+  /// الإشعارات المشتركة (خدام الفصل / الأدمنز): أول ما حد يفتحها بتتعلّم
+  /// "اتشافت" عند الكل (بتسجيل seenAt و seenBy على الإشعار نفسه).
+  Future<void> markSeenShared(Iterable<AppNotification> items, String byName) async {
+    final unseen = items
+        .where((n) => !n.isVirtual && n.isShared && n.seenAt == null)
+        .take(400)
+        .toList();
+    if (unseen.isEmpty) return;
+    try {
+      final batch = _firestore.batch();
+      final now = DateTime.now().toIso8601String();
+      for (final n in unseen) {
+        batch.update(_col.doc(n.id), {'seenAt': now, 'seenBy': byName});
+      }
+      await batch.commit().timeout(const Duration(seconds: 10));
+    } catch (_) {
+      // لو القواعد مش سامحة أو مفيش نت: بتفضل مقروءة عندك إنت بس
+    }
+  }
 
   Future<void> hide(Iterable<String> keys) => _addToSet(_hiddenKey, keys);
 

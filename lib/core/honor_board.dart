@@ -21,7 +21,7 @@ class HonorBadge {
   static const fullMonth = HonorBadge('full_month', 'حضور كامل الشهر ده',
       'حضر كل اجتماعات الشهر', Icons.event_available_rounded, Color(0xFF548B2A));
   static const firstSolver = HonorBadge('first_solver', 'أول واحد حل المسابقة',
-      'أول مخدوم يخلّص مسابقة الشهر ده', Icons.bolt_rounded, Color(0xFF3D7BD9));
+      'أول مخدوم يخلّص أي مسابقة من مسابقات الشهر ده', Icons.bolt_rounded, Color(0xFF3D7BD9));
 
   static const List<HonorBadge> all = [top1, streak4, fullMonth, firstSolver];
 
@@ -62,7 +62,11 @@ class HonorBoard {
   final int heldMeetings;
   final DateTime updatedAt;
 
+  /// كل مسابقة اتعملت الشهر ده وأول واحد خلّصها.
+  final List<({String title, String studentId, String name})> competitionWinners;
+
   const HonorBoard({
+    this.competitionWinners = const [],
     required this.month,
     required this.top,
     required this.badges,
@@ -83,6 +87,10 @@ class HonorBoard {
         'badges': badges,
         'heldMeetings': heldMeetings,
         'updatedAt': updatedAt.toIso8601String(),
+        'competitionWinners': [
+          for (final w in competitionWinners)
+            {'title': w.title, 'studentId': w.studentId, 'name': w.name},
+        ],
       };
 
   factory HonorBoard.fromMap(Map<String, dynamic> m) {
@@ -94,7 +102,18 @@ class HonorBoard {
       });
     }
     final rawTop = m['top'];
+    final rawWinners = m['competitionWinners'];
     return HonorBoard(
+      competitionWinners: rawWinners is List
+          ? [
+              for (final w in rawWinners.whereType<Map>())
+                (
+                  title: w['title']?.toString() ?? '',
+                  studentId: w['studentId']?.toString() ?? '',
+                  name: w['name']?.toString() ?? '',
+                ),
+            ]
+          : const [],
       month: m['month']?.toString() ?? '',
       top: rawTop is List
           ? rawTop
@@ -174,9 +193,10 @@ class HonorService {
     return count;
   }
 
-  /// أول مخدوم حل كل مسابقة اتعملت الشهر ده.
-  static Future<Set<String>> _firstSolvers(String classId, DateTime now) async {
-    final result = <String>{};
+  /// أول مخدوم حل كل مسابقة اتعملت الشهر ده (لكل مسابقة الفايز بتاعها).
+  static Future<List<({String title, String studentId, String name})>>
+      _firstSolvers(String classId, DateTime now) async {
+    final result = <({String title, String studentId, String name})>[];
     final monthStart = DateTime(now.year, now.month).toIso8601String();
     try {
       final comps = await FirebaseFirestore.instance
@@ -194,8 +214,15 @@ class HonorService {
             .get()
             .timeout(const Duration(seconds: 8));
         if (first.docs.isNotEmpty) {
-          final uid = first.docs.first.data()['userId']?.toString();
-          if (uid != null && uid.isNotEmpty) result.add(uid);
+          final data = first.docs.first.data();
+          final uid = data['userId']?.toString();
+          if (uid != null && uid.isNotEmpty) {
+            result.add((
+              title: c.data()['title']?.toString() ?? 'مسابقة',
+              studentId: uid,
+              name: data['userName']?.toString() ?? '',
+            ));
+          }
         }
       }
     } catch (_) {}
@@ -230,7 +257,8 @@ class HonorService {
       top.add(HonorEntry(scored[i].s.id, scored[i].s.name, scored[i].pts, rank));
     }
 
-    final solvers = await _firstSolvers(classId, now);
+    final winners = await _firstSolvers(classId, now);
+    final solvers = winners.map((w) => w.studentId).toSet();
     final badges = <String, List<String>>{};
     void give(String id, String key) => (badges[id] ??= []).add(key);
 
@@ -247,6 +275,7 @@ class HonorService {
     }
 
     return HonorBoard(
+      competitionWinners: winners,
       month: month,
       top: top,
       badges: badges,

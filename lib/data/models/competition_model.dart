@@ -7,6 +7,10 @@ class CompetitionModel {
   final int timer;
   final DateTime createdAt;
 
+  /// UID الخادم اللي عمل المسابقة (علشان يوصله إشعار لما مخدوم يخلّصها).
+  /// المسابقات القديمة مفيهاش الحقل ده.
+  final String createdByUid;
+
   CompetitionModel({
     required this.id,
     required this.title,
@@ -15,6 +19,7 @@ class CompetitionModel {
     required this.questions,
     required this.createdBy,
     required this.createdAt,
+    this.createdByUid = '',
   });
 
   Map<String, dynamic> toMap() {
@@ -25,6 +30,7 @@ class CompetitionModel {
       'questions': questions.map((q) => q.toMap()).toList(),
       'createdBy': createdBy,
       'createdAt': createdAt.toIso8601String(),
+      if (createdByUid.isNotEmpty) 'createdByUid': createdByUid,
     };
   }
 
@@ -45,6 +51,7 @@ class CompetitionModel {
           [],
       createdBy: map['createdBy'],
       createdAt: DateTime.parse(map['createdAt']), // Changed this line
+      createdByUid: map['createdByUid']?.toString() ?? '',
     );
   }
 
@@ -66,6 +73,7 @@ class CompetitionModel {
       questions: questions ?? this.questions,
       createdBy: createdBy ?? this.createdBy,
       createdAt: createdAt ?? this.createdAt,
+      createdByUid: createdByUid,
     );
   }
 }

@@ -680,13 +680,16 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
       int quizTimer = 0;
       if (_quizTimerController.text.trim().isNotEmpty) {
         quizTimer = int.tryParse(_quizTimerController.text.trim()) ?? 0;
-
+      }
+      // (قبل كده المسابقة كانت بتتحفظ بس لو الوقت مكتوب)
+      {
         final quiz = CompetitionModel(
           id: '',
           timer: quizTimer,
           classId: widget.classId,
           createdAt: DateTime.now(),
           createdBy: userName,
+          createdByUid: user!.uid,
           title: _quizTitleController.text,
           questions: _questions,
         );

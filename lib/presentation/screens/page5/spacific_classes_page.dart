@@ -439,7 +439,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
           Text('عدد الفصول: ${classes.length}',
               style: TextStyle(color: Colors.white, fontSize: 13.sp, fontWeight: FontWeight.w700)),
           SizedBox(height: 4.h),
-          Text('اضغط على الفصل لعرض مخدوميه، وتحت كل فصل أزرار تعديل الكروت والأكواد.',
+          Text('اضغط على الفصل علشان تفتحه، و ⋮ جنبه فيها الكروت والأكواد والتصفير والحذف.',
               style: TextStyle(color: Colors.white70, fontSize: 11.sp, height: 1.5)),
         ],
       ),
@@ -451,49 +451,49 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
     final disabled = classes.isEmpty;
     final tools = <({String label, String hint, IconData icon, Color color, VoidCallback? onTap})>[
       (
-        label: 'لوحة المتابعة',
+        label: 'المتابعة',
         hint: 'الحضور والافتقاد في نظرة',
         icon: Icons.dashboard_rounded,
         color: const Color(0xFF6A47BD),
         onTap: disabled ? null : () => _openDashboard(classes),
       ),
       (
-        label: 'متابعة التسجيل',
+        label: 'مين سجّل',
         hint: 'مين سجّل آخر اجتماع',
         icon: Icons.fact_check_rounded,
         color: _purple,
         onTap: disabled ? null : () => _openTracking(classes),
       ),
       (
-        label: 'إحصائيات الاجتماع',
+        label: 'الإحصائيات',
         hint: 'ترتيب الفصول والنقاط',
         icon: Icons.bar_chart_rounded,
         color: const Color(0xFF3D7BD9),
         onTap: disabled ? null : () => _openMeetingStats(classes),
       ),
       (
-        label: 'تقارير ومقارنات',
+        label: 'التقارير',
         hint: 'مقارنة شهرين والحضور',
         icon: Icons.analytics_rounded,
         color: _green,
         onTap: disabled ? null : () => _openReports(classes),
       ),
       (
-        label: 'سجل العمليات',
+        label: 'السجل',
         hint: 'مين عدّل إيه ومتى',
         icon: Icons.history_rounded,
         color: const Color(0xFFB7791F),
         onTap: _openAuditLog,
       ),
       (
-        label: 'بحث عن مخدوم',
+        label: 'بحث',
         hint: 'في كل فصول الاجتماع',
         icon: Icons.person_search_rounded,
         color: const Color(0xFFD9558B),
         onTap: disabled ? null : () => _openGlobalSearch(classes),
       ),
       (
-        label: 'تصدير Excel',
+        label: 'Excel',
         hint: 'ملف الاجتماع كامل',
         icon: Icons.download_rounded,
         color: const Color(0xFF1E7B4F),
@@ -536,10 +536,10 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 8.w,
-              mainAxisSpacing: 8.h,
-              mainAxisExtent: 84.h,
+              crossAxisCount: 4,
+              crossAxisSpacing: 7.w,
+              mainAxisSpacing: 7.h,
+              mainAxisExtent: 74.h,
             ),
             children: [for (final t in tools) _toolTile(t.label, t.hint, t.icon, t.color, t.onTap)],
           ),
@@ -548,49 +548,33 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
     );
   }
 
+  /// أداة صغيرة: أيقونة + اسم قصير (الوصف بيظهر لما تضغط ضغطة طويلة).
   Widget _toolTile(String label, String hint, IconData icon, Color color, VoidCallback? onTap) {
-    return Opacity(
-      opacity: onTap == null ? .45 : 1,
-      child: Material(
-        color: color.withOpacity(.07),
-        borderRadius: BorderRadius.circular(14.r),
-        child: InkWell(
-          onTap: onTap,
+    return Tooltip(
+      message: hint,
+      child: Opacity(
+        opacity: onTap == null ? .45 : 1,
+        child: Material(
+          color: color.withOpacity(.08),
           borderRadius: BorderRadius.circular(14.r),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 6.h),
-            child: Row(children: [
-              Container(
-                width: 34.r,
-                height: 34.r,
-                decoration: BoxDecoration(
-                    color: color.withOpacity(.15), shape: BoxShape.circle),
-                child: Icon(icon, color: color, size: 18.sp),
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label,
-                        softWrap: true,
-                        style: TextStyle(
-                            fontSize: 12.sp,
-                            height: 1.25,
-                            fontWeight: FontWeight.w800,
-                            color: _ink)),
-                    SizedBox(height: 2.h),
-                    Text(hint,
-                        softWrap: true,
-                        style: TextStyle(
-                            fontSize: 9.5.sp,
-                            height: 1.25,
-                            color: Colors.black54)),
-                  ],
-                ),
-              ),
-            ]),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(14.r),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: color, size: 23.sp),
+                SizedBox(height: 5.h),
+                Text(label,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w800,
+                        color: _ink)),
+              ],
+            ),
           ),
         ),
       ),
@@ -689,6 +673,37 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                       ],
                     ),
                   ),
+                  // إدارة الفصل في قائمة واحدة واضحة بدل 5 زراير
+                  PopupMenuButton<String>(
+                    tooltip: 'إدارة الفصل',
+                    icon: const Icon(Icons.more_vert_rounded, color: _ink),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+                    onSelected: (value) {
+                      switch (value) {
+                        case 'open':
+                          _openClass(classItem);
+                        case 'cards':
+                          _manageCards(classItem);
+                        case 'reset':
+                          _resetClassPoints(classItem);
+                        case 'code':
+                          updateClassCode(classItem);
+                        case 'admin':
+                          updateAdminCode(classItem);
+                        case 'delete':
+                          deleteClass(classItem.id);
+                      }
+                    },
+                    itemBuilder: (_) => [
+                      _menuItem('open', Icons.open_in_new_rounded, 'فتح تفاصيل الفصل', _purple),
+                      _menuItem('cards', Icons.style_rounded, 'الكروت والنقاط', const Color(0xFFB7791F)),
+                      _menuItem('code', Icons.vpn_key_rounded, 'تغيير كود الفصل', const Color(0xFF3D7BD9)),
+                      _menuItem('admin', Icons.admin_panel_settings_rounded, 'تغيير كود الأمين', _purple),
+                      _menuItem('reset', Icons.restart_alt_rounded, 'تصفير نقاط الفصل', Colors.orange.shade800),
+                      const PopupMenuDivider(),
+                      _menuItem('delete', Icons.delete_outline_rounded, 'حذف الفصل', _red),
+                    ],
+                  ),
                   IconButton(
                     tooltip: isExpanded ? 'إخفاء المخدومين' : 'عرض المخدومين',
                     onPressed: () => _toggleExpanded(classItem.id),
@@ -745,27 +760,6 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                 ),
               );
             },
-          ),
-          const Divider(height: 1, color: Color(0xFFF0EDF5)),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
-            child: Wrap(
-              alignment: WrapAlignment.spaceEvenly,
-              spacing: 4.w,
-              runSpacing: 4.h,
-              children: [
-                _actionButton(Icons.style_rounded, 'الكروت والنقاط', const Color(0xFFB7791F),
-                    () => _manageCards(classItem)),
-                _actionButton(Icons.restart_alt_rounded, 'تصفير النقاط', Colors.orange.shade800,
-                    () => _resetClassPoints(classItem)),
-                _actionButton(Icons.vpn_key_rounded, 'كود الفصل', const Color(0xFF3D7BD9),
-                    () => updateClassCode(classItem)),
-                _actionButton(Icons.admin_panel_settings_rounded, 'كود الأمين', _purple,
-                    () => updateAdminCode(classItem)),
-                _actionButton(Icons.delete_outline_rounded, 'حذف', _red,
-                    () => deleteClass(classItem.id)),
-              ],
-            ),
           ),
         ],
       ),
@@ -851,15 +845,13 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
         ),
       );
 
-  Widget _actionButton(IconData icon, String label, Color color, VoidCallback onTap) =>
-      TextButton.icon(
-        onPressed: onTap,
-        style: TextButton.styleFrom(
-          foregroundColor: color,
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-        ),
-        icon: Icon(icon, size: 17.sp),
-        label: Text(label, style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold)),
+  PopupMenuItem<String> _menuItem(String value, IconData icon, String label, Color color) =>
+      PopupMenuItem<String>(
+        value: value,
+        child: Row(children: [
+          Icon(icon, color: color, size: 20.sp),
+          SizedBox(width: 10.w),
+          Text(label, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700, color: color == _red ? _red : _ink)),
+        ]),
       );
 }
