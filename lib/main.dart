@@ -1,5 +1,7 @@
 import 'package:absence_management/business_logic/Class_cubit/class_cubit.dart';
 import 'package:absence_management/core/app_theme.dart';
+import 'package:absence_management/core/app_update.dart';
+import 'package:absence_management/presentation/screens/update/update_pages.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/core/push_service.dart';
 import 'package:absence_management/business_logic/competition_cubit/competition_cubit.dart';
@@ -77,7 +79,28 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       context.read<UserCubit>().monitorUserStatus();
+      _checkRequiredUpdate();
     }
+  }
+
+  bool _updateScreenShown = false;
+
+  /// لو الأدمن رفع «أقل نسخة مسموحة» والتطبيق مفتوح: نقفله على شاشة التحديث.
+  Future<void> _checkRequiredUpdate() async {
+    if (_updateScreenShown) return;
+    final update = await AppUpdate.check();
+    final release = update.release;
+    if (update.need != UpdateNeed.required || release == null) return;
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+    _updateScreenShown = true;
+    navigator.pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => UpdateRequiredPage(
+            release: release, currentVersion: update.currentVersion),
+      ),
+      (route) => false,
+    );
   }
 
   /// لو الأدمن أوقف الحساب أو حذفه والخادم جوه التطبيق:

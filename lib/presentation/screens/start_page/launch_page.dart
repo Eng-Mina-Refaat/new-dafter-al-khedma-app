@@ -1,7 +1,9 @@
 import 'package:absence_management/core/appearance.dart';
 import 'dart:async';
 
+import 'package:absence_management/core/app_update.dart';
 import 'package:absence_management/data/repo/user_repo.dart';
+import 'package:absence_management/presentation/screens/update/update_pages.dart';
 import 'package:absence_management/presentation/screens/admin_pages/admin_home_page.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_page_after_login.dart';
 import 'package:absence_management/presentation/screens/page0/splash_page.dart';
@@ -75,6 +77,12 @@ class _LaunchPageState extends State<LaunchPage>
     // تنظيف: نسخ قديمة من التطبيق كانت بتحفظ كلمة المرور على الجهاز.
     unawaited(UserRepo().clearSavedCredentials());
 
+    // فحص التحديث بيشتغل في نفس الوقت (أقصى انتظار 2.5 ثانية، ولو مفيش نت بيتعدّى)
+    final updateFuture = AppUpdate.check().timeout(
+      const Duration(milliseconds: 2500),
+      onTimeout: () => const UpdateCheck(UpdateNeed.none, null, 0, ''),
+    );
+
     try {
       final prefs = await SharedPreferences.getInstance();
       final isAdmin = prefs.getBool('isAdminLoggedIn') ?? false;
@@ -112,6 +120,22 @@ class _LaunchPageState extends State<LaunchPage>
       await Future<void>.delayed(minimum - elapsed);
     }
     if (!mounted) return;
+
+    final update = await updateFuture;
+    if (!mounted) return;
+    final release = update.release;
+    if (update.need == UpdateNeed.required && release != null) {
+      // نسخة قديمة مابقتش مسموحة: شاشة التحديث بس
+      Navigator.of(context).pushReplacement(MaterialPageRoute(
+        builder: (_) => UpdateRequiredPage(
+            release: release, currentVersion: update.currentVersion),
+      ));
+      return;
+    }
+    if (update.need == UpdateNeed.optional && release != null) {
+      await showOptionalUpdateDialog(context, release);
+      if (!mounted) return;
+    }
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(

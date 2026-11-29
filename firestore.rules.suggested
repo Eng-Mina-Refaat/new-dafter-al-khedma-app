@@ -65,6 +65,13 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/classes/$(classId)/students/$(request.auth.uid));
     }
 
+    // ───────────── بيانات التحديث (إجبار التحديث) ─────────────
+    // لازم تتقري قبل تسجيل الدخول، والأدمن بس اللي يغيّرها
+    match /app_config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // ───────────── الأدمن ─────────────
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;

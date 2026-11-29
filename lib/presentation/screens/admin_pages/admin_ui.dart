@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:absence_management/core/appearance.dart';
+import 'package:absence_management/presentation/screens/update/update_pages.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/data/repo/notification_repository.dart';
 import 'package:absence_management/presentation/reusable_widget/notification_bell.dart';
@@ -83,9 +84,21 @@ class AdminUi {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
         onSelected: (value) {
           if (value == 'appearance') showAppearanceSheet(context);
+          if (value == 'release') {
+            Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AppReleasePage()));
+          }
           if (value == 'logout') logout(context);
         },
         itemBuilder: (_) => [
+          PopupMenuItem(
+            value: 'release',
+            child: Row(children: [
+              const Icon(Icons.system_update_rounded, color: purple),
+              SizedBox(width: 10.w),
+              const Text('إصدار التطبيق (التحديثات)'),
+            ]),
+          ),
           PopupMenuItem(
             value: 'appearance',
             child: Row(children: [
