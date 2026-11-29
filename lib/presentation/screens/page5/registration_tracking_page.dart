@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/data/repo/student_repo.dart';
@@ -119,13 +120,13 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
-        backgroundColor: _purple,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.bg(_purple),
+        foregroundColor: AppColors.fg(Colors.white),
         centerTitle: true,
         title: Text('متابعة تسجيل الفصول',
-            style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.bold, color: Colors.white)),
+            style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.bold, color: AppColors.fg(Colors.white))),
         actions: [
           IconButton(
             tooltip: 'تحديث',
@@ -143,7 +144,7 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
     if (_error != null) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_error!, style: const TextStyle(color: Colors.black54)),
+          Text(_error!, style: TextStyle(color: AppColors.fg(Colors.black54))),
           const SizedBox(height: 10),
           ElevatedButton(onPressed: _load, child: const Text('إعادة المحاولة')),
         ]),
@@ -198,14 +199,14 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.fact_check_rounded, color: Colors.white, size: 26.sp),
+            Icon(Icons.fact_check_rounded, color: AppColors.fg(Colors.white), size: 26.sp),
             SizedBox(width: 10.w),
             Expanded(
               child: Text('تسجيل آخر اجتماع',
-                  style: TextStyle(color: Colors.white, fontSize: 17.sp, fontWeight: FontWeight.w800)),
+                  style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 17.sp, fontWeight: FontWeight.w800)),
             ),
             Text('$done / $total',
-                style: TextStyle(color: Colors.white, fontSize: 22.sp, fontWeight: FontWeight.w900)),
+                style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 22.sp, fontWeight: FontWeight.w900)),
           ]),
           SizedBox(height: 12.h),
           ClipRRect(
@@ -213,7 +214,7 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 9.h,
-              backgroundColor: Colors.white24,
+              backgroundColor: AppColors.bg(Colors.white24),
               color: const Color(0xFFB5E07A),
             ),
           ),
@@ -222,7 +223,7 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
             total == done
                 ? 'كل الفصول سجلت آخر اجتماع 👏'
                 : '${total - done} فصل لسه ماسجلش بيانات آخر اجتماع',
-            style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+            style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 12.sp),
           ),
         ],
       ),
@@ -232,12 +233,12 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
   Widget _periodSelector() {
     return Container(
       padding: EdgeInsets.all(12.r),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16.r)),
+      decoration: BoxDecoration(color: AppColors.bg(Colors.white), borderRadius: BorderRadius.circular(16.r)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('الفترة اللي بنراجعها',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.sp, color: _ink)),
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.sp, color: AppColors.fg(_ink))),
           SizedBox(height: 8.h),
           Wrap(
             spacing: 8.w,
@@ -247,14 +248,14 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
                 label: Text('آخر $weeks اجتماعات'),
                 selected: selected,
                 onSelected: (_) => setState(() => _weeks = weeks),
-                selectedColor: const Color(0xFFEDE7FA),
-                backgroundColor: Colors.white,
+                selectedColor: AppColors.bg(const Color(0xFFEDE7FA)),
+                backgroundColor: AppColors.bg(Colors.white),
                 labelStyle: TextStyle(
-                  color: selected ? const Color(0xFF6040AD) : Colors.black87,
+                  color: AppColors.fg(selected ? const Color(0xFF6040AD) : Colors.black87),
                   fontWeight: selected ? FontWeight.bold : FontWeight.w500,
                   fontSize: 12.sp,
                 ),
-                side: BorderSide(color: selected ? const Color(0xFFB8A8E0) : const Color(0xFFE8E4EF)),
+                side: BorderSide(color: AppColors.line(selected ? const Color(0xFFB8A8E0) : const Color(0xFFE8E4EF))),
               );
             }).toList(),
           ),
@@ -266,11 +267,11 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
   Widget _sectionTitle(String title, int count, Color color) => Padding(
         padding: EdgeInsets.only(bottom: 8.h),
         child: Row(children: [
-          Container(width: 4.w, height: 18.h, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4))),
+          Container(width: 4.w, height: 18.h, decoration: BoxDecoration(color: AppColors.bg(color), borderRadius: BorderRadius.circular(4))),
           SizedBox(width: 8.w),
-          Text(title, style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: _ink)),
+          Text(title, style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
           const Spacer(),
-          Text('$count فصل', style: TextStyle(fontSize: 12.sp, color: Colors.black45)),
+          Text('$count فصل', style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black45))),
         ]),
       );
 
@@ -283,9 +284,9 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
       margin: EdgeInsets.only(bottom: 10.h),
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: color.withOpacity(.25)),
+        border: Border.all(color: AppColors.line(color.withOpacity(.25))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -293,9 +294,9 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
           Row(children: [
             CircleAvatar(
               radius: 18.r,
-              backgroundColor: color.withOpacity(.12),
+              backgroundColor: AppColors.bg(color.withOpacity(.12)),
               child: Icon(t.registeredLast ? Icons.check_rounded : Icons.priority_high_rounded,
-                  color: color, size: 20.sp),
+                  color: AppColors.fg(color), size: 20.sp),
             ),
             SizedBox(width: 10.w),
             Expanded(
@@ -304,9 +305,9 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
                     t.classModel.shortName.isEmpty
                         ? t.classModel.className
                         : '${t.classModel.className} - ${t.classModel.shortName}',
-                    style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: _ink)),
+                    style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
                 Text('يوم ${t.classModel.meetingDay} • ${t.studentsCount} مخدوم',
-                    style: TextStyle(fontSize: 11.sp, color: Colors.black54)),
+                    style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54))),
               ]),
             ),
           ]),
@@ -316,7 +317,7 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
               t.registeredLast
                   ? 'آخر اجتماع (${_format(last.date)}): اتسجل ${last.registered} من ${t.studentsCount}'
                   : 'آخر اجتماع (${_format(last.date)}): لسه مفيش بيانات',
-              style: TextStyle(fontSize: 12.sp, color: color, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 12.sp, color: AppColors.fg(color), fontWeight: FontWeight.w700),
             ),
           if (!t.registeredLast)
             Padding(
@@ -325,19 +326,19 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
                 lastRegistered == null
                     ? 'مفيش أي تسجيل في الفترة دي'
                     : 'آخر تسجيل كان يوم ${_format(lastRegistered)}',
-                style: TextStyle(fontSize: 11.sp, color: Colors.black54),
+                style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54)),
               ),
             ),
           SizedBox(height: 10.h),
           if (missing.isEmpty)
             Row(children: [
-              Icon(Icons.verified_rounded, color: _green, size: 16.sp),
+              Icon(Icons.verified_rounded, color: AppColors.fg(_green), size: 16.sp),
               SizedBox(width: 5.w),
-              Text('كل مواعيد الفترة متسجلة', style: TextStyle(fontSize: 11.sp, color: _green, fontWeight: FontWeight.w700)),
+              Text('كل مواعيد الفترة متسجلة', style: TextStyle(fontSize: 11.sp, color: AppColors.fg(_green), fontWeight: FontWeight.w700)),
             ])
           else ...[
             Text('مواعيد مفيهاش أي بيانات (${missing.length}):',
-                style: TextStyle(fontSize: 11.sp, color: Colors.black54, fontWeight: FontWeight.w700)),
+                style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54), fontWeight: FontWeight.w700)),
             SizedBox(height: 6.h),
             Wrap(
               spacing: 6.w,
@@ -346,11 +347,11 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
                   .map((d) => Container(
                         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFF0F0),
+                          color: AppColors.bg(const Color(0xFFFFF0F0)),
                           borderRadius: BorderRadius.circular(9.r),
                         ),
                         child: Text(_format(d),
-                            style: TextStyle(fontSize: 11.sp, color: _red, fontWeight: FontWeight.w700)),
+                            style: TextStyle(fontSize: 11.sp, color: AppColors.fg(_red), fontWeight: FontWeight.w700)),
                       ))
                   .toList(),
             ),

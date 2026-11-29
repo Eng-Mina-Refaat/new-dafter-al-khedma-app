@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/core/saved_access.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
@@ -110,13 +111,13 @@ class _SplashPageState extends State<SplashPage> {
                             const Spacer(),
                             TextButton.icon(
                               style: TextButton.styleFrom(
-                                backgroundColor: Colors.white.withOpacity(.16),
+                                backgroundColor: AppColors.bg(Colors.white.withOpacity(.16)),
                                 padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
                               ),
                               onPressed: () => context.read<UserCubit>().logoutUser(),
-                              icon: const Icon(Icons.logout_rounded, color: Colors.white),
-                              label: const Text('تسجيل الخروج', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                              icon: Icon(Icons.logout_rounded, color: AppColors.fg(Colors.white)),
+                              label: Text('تسجيل الخروج', style: TextStyle(color: AppColors.fg(Colors.white), fontWeight: FontWeight.bold)),
                             ),
                           ],
                         ),
@@ -130,12 +131,12 @@ class _SplashPageState extends State<SplashPage> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text('دفتر الخدمة', style: TextStyle(fontSize: 30.sp, color: Colors.white, fontWeight: FontWeight.w800)),
+                            Text('دفتر الخدمة', style: TextStyle(fontSize: 30.sp, color: AppColors.fg(Colors.white), fontWeight: FontWeight.w800)),
                             SizedBox(height: 8.h),
                             Text(
                               'تنظيم ومتابعة حضور المخدومين بشكل فعّال',
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 15.sp, color: Colors.white.withOpacity(.9), fontWeight: FontWeight.w500),
+                              style: TextStyle(fontSize: 15.sp, color: AppColors.fg(Colors.white.withOpacity(.9)), fontWeight: FontWeight.w500),
                             ),
                             SizedBox(height: 26.h),
                             ClipRRect(
@@ -188,7 +189,7 @@ class _SplashPageState extends State<SplashPage> {
     return SizedBox(
       width: double.infinity,
       child: Material(
-        color: const Color(0xFF82AD2E),
+        color: AppColors.bg(const Color(0xFF82AD2E)),
         borderRadius: BorderRadius.circular(18.r),
         child: InkWell(
           onTap: onTap,
@@ -200,21 +201,21 @@ class _SplashPageState extends State<SplashPage> {
                 Container(
                   width: 46.r,
                   height: 46.r,
-                  decoration: BoxDecoration(color: Colors.white.withOpacity(.18), borderRadius: BorderRadius.circular(14.r)),
-                  child: Icon(icon, color: Colors.white, size: 25.sp),
+                  decoration: BoxDecoration(color: AppColors.bg(Colors.white.withOpacity(.18)), borderRadius: BorderRadius.circular(14.r)),
+                  child: Icon(icon, color: AppColors.fg(Colors.white), size: 25.sp),
                 ),
                 SizedBox(width: 13.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.w800)),
+                      Text(title, style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 16.sp, fontWeight: FontWeight.w800)),
                       SizedBox(height: 4.h),
-                      Text(subtitle, style: TextStyle(color: Colors.white.withOpacity(.88), fontSize: 11.sp)),
+                      Text(subtitle, style: TextStyle(color: AppColors.fg(Colors.white.withOpacity(.88)), fontSize: 11.sp)),
                     ],
                   ),
                 ),
-                Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 17.sp),
+                Icon(Icons.arrow_forward_ios_rounded, color: AppColors.fg(Colors.white), size: 17.sp),
               ],
             ),
           ),

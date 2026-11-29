@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/business_logic/Class_cubit/class_cubit.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
@@ -97,14 +98,14 @@ class _AllClassesPageState extends State<AllClassesPage> {
         title: Text(admin ? 'تعديل كود أمين الاجتماع' : 'تعديل كود الفصل'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           if (admin)
-            const Text('الكود هيتغير لكل الفصول اللي ليها نفس كود الأمين.',
-                style: TextStyle(color: Colors.black54, fontSize: 12)),
+            Text('الكود هيتغير لكل الفصول اللي ليها نفس كود الأمين.',
+                style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 12)),
           const SizedBox(height: 10),
           TextField(
             controller: controller,
             autofocus: true,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AdminUi.ink, fontWeight: FontWeight.bold),
+            style: TextStyle(color: AppColors.fg(AdminUi.ink), fontWeight: FontWeight.bold),
             decoration: const InputDecoration(hintText: 'الكود الجديد'),
           ),
         ]),
@@ -167,7 +168,7 @@ class _AllClassesPageState extends State<AllClassesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AdminUi.background,
+      backgroundColor: AppColors.bg(AdminUi.background),
       appBar: AdminUi.appBar(context, 'كل الفصول', actions: [
         AdminUi.tool(Icons.refresh_rounded, 'تحديث الفصول', _refresh),
       ]),
@@ -233,14 +234,14 @@ class _AllClassesPageState extends State<AllClassesPage> {
                     Padding(
                       padding: EdgeInsets.only(bottom: 8.h, top: 4.h),
                       child: Row(children: [
-                        Icon(Icons.church_rounded, color: AdminUi.purple, size: 18.sp),
+                        Icon(Icons.church_rounded, color: AppColors.fg(AdminUi.purple), size: 18.sp),
                         SizedBox(width: 6.w),
                         Expanded(
                           child: Text(church,
-                              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AdminUi.ink)),
+                              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColors.fg(AdminUi.ink))),
                         ),
                         Text('${byChurch[church]!.length} فصل',
-                            style: TextStyle(fontSize: 11.sp, color: Colors.black45)),
+                            style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45))),
                       ]),
                     ),
                     ...byChurch[church]!.map(_classCard),
@@ -284,22 +285,22 @@ class _AllClassesPageState extends State<AllClassesPage> {
                 width: 44.r,
                 height: 44.r,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(.18),
+                  color: AppColors.bg(Colors.white.withOpacity(.18)),
                   borderRadius: BorderRadius.circular(14.r),
                 ),
-                child: Icon(Icons.travel_explore_rounded, color: Colors.white, size: 25.sp),
+                child: Icon(Icons.travel_explore_rounded, color: AppColors.fg(Colors.white), size: 25.sp),
               ),
               SizedBox(width: 12.w),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('بحث عالمي عن مخدوم',
-                      style: TextStyle(color: Colors.white, fontSize: 15.sp, fontWeight: FontWeight.w800)),
+                      style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 15.sp, fontWeight: FontWeight.w800)),
                   SizedBox(height: 2.h),
                   Text('بالاسم أو الكود أو رقم الهاتف في كل الفصول',
-                      style: TextStyle(color: Colors.white.withOpacity(.82), fontSize: 11.sp)),
+                      style: TextStyle(color: AppColors.fg(Colors.white.withOpacity(.82)), fontSize: 11.sp)),
                 ]),
               ),
-              Icon(Icons.arrow_forward_ios_rounded, color: Colors.white.withOpacity(.9), size: 16.sp),
+              Icon(Icons.arrow_forward_ios_rounded, color: AppColors.fg(Colors.white.withOpacity(.9)), size: 16.sp),
             ]),
           ),
         ),
@@ -311,9 +312,9 @@ class _AllClassesPageState extends State<AllClassesPage> {
     return Container(
       margin: EdgeInsets.only(bottom: 9.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(17.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(17.r),
@@ -325,16 +326,16 @@ class _AllClassesPageState extends State<AllClassesPage> {
               width: 44.r,
               height: 44.r,
               decoration: BoxDecoration(
-                color: AdminUi.purple.withOpacity(.10),
+                color: AppColors.bg(AdminUi.purple.withOpacity(.10)),
                 borderRadius: BorderRadius.circular(14.r),
               ),
-              child: Icon(Icons.groups_rounded, color: AdminUi.purple, size: 23.sp),
+              child: Icon(Icons.groups_rounded, color: AppColors.fg(AdminUi.purple), size: 23.sp),
             ),
             SizedBox(width: 10.w),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${c.className} - ${c.shortName}',
-                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AdminUi.ink)),
+                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColors.fg(AdminUi.ink))),
                 SizedBox(height: 5.h),
                 Wrap(spacing: 5.w, runSpacing: 5.h, children: [
                   FutureBuilder<int>(
@@ -353,7 +354,7 @@ class _AllClassesPageState extends State<AllClassesPage> {
             ),
             PopupMenuButton<String>(
               tooltip: 'خيارات',
-              icon: const Icon(Icons.more_vert_rounded, color: Colors.black45),
+              icon: Icon(Icons.more_vert_rounded, color: AppColors.fg(Colors.black45)),
               onSelected: (value) {
                 switch (value) {
                   case 'open':
@@ -368,12 +369,12 @@ class _AllClassesPageState extends State<AllClassesPage> {
                     _delete(c);
                 }
               },
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(value: 'open', child: ListTile(leading: Icon(Icons.groups_rounded), title: Text('المخدومين'), contentPadding: EdgeInsets.zero)),
                 PopupMenuItem(value: 'cards', child: ListTile(leading: Icon(Icons.style_rounded), title: Text('الكروت والنقاط'), contentPadding: EdgeInsets.zero)),
                 PopupMenuItem(value: 'class', child: ListTile(leading: Icon(Icons.vpn_key_rounded), title: Text('تعديل كود الفصل'), contentPadding: EdgeInsets.zero)),
                 PopupMenuItem(value: 'admin', child: ListTile(leading: Icon(Icons.admin_panel_settings_rounded), title: Text('تعديل كود الأمين'), contentPadding: EdgeInsets.zero)),
-                PopupMenuItem(value: 'delete', child: ListTile(leading: Icon(Icons.delete_outline_rounded, color: Colors.red), title: Text('حذف الفصل'), contentPadding: EdgeInsets.zero)),
+                PopupMenuItem(value: 'delete', child: ListTile(leading: Icon(Icons.delete_outline_rounded, color: AppColors.fg(Colors.red)), title: Text('حذف الفصل'), contentPadding: EdgeInsets.zero)),
               ],
             ),
           ]),
@@ -384,11 +385,11 @@ class _AllClassesPageState extends State<AllClassesPage> {
 
   Widget _pill(IconData icon, String label, Color color) => Container(
         padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
-        decoration: BoxDecoration(color: color.withOpacity(.09), borderRadius: BorderRadius.circular(8.r)),
+        decoration: BoxDecoration(color: AppColors.bg(color.withOpacity(.09)), borderRadius: BorderRadius.circular(8.r)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 12.sp, color: color),
+          Icon(icon, size: 12.sp, color: AppColors.fg(color)),
           SizedBox(width: 3.w),
-          Text(label, style: TextStyle(fontSize: 10.5.sp, color: color, fontWeight: FontWeight.w700)),
+          Text(label, style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(color), fontWeight: FontWeight.w700)),
         ]),
       );
 }

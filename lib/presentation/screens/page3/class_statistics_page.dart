@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
 import 'package:absence_management/data/repo/student_repo.dart';
@@ -205,21 +206,21 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
-        backgroundColor: _purple,
+        backgroundColor: AppColors.bg(_purple),
         centerTitle: true,
         title: Text(
           'إحصائيات الفصل',
           style: TextStyle(
               fontSize: 20.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.white),
+              color: AppColors.fg(Colors.white)),
         ),
         actions: [
           IconButton(
             tooltip: 'تحديث',
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+            icon: Icon(Icons.refresh_rounded, color: AppColors.fg(Colors.white)),
             onPressed: _loading ? null : _load,
           ),
         ],
@@ -240,7 +241,7 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(_error!,
-                style: TextStyle(color: Colors.black87, fontSize: 16.sp)),
+                style: TextStyle(color: AppColors.fg(Colors.black87), fontSize: 16.sp)),
             SizedBox(height: 12.h),
             ElevatedButton(onPressed: _load, child: const Text('إعادة المحاولة')),
           ],
@@ -251,7 +252,7 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
       return Center(
         child: Text('لا يوجد مخدومين في الفصل',
             style: TextStyle(
-                color: Colors.black87,
+                color: AppColors.fg(Colors.black87),
                 fontSize: 17.sp,
                 fontWeight: FontWeight.bold)),
       );
@@ -287,7 +288,7 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
 
   Widget _whiteCard({required Widget child}) {
     return Card(
-      color: Colors.white,
+      color: AppColors.bg(Colors.white),
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
       child: Padding(padding: EdgeInsets.all(12.r), child: child),
@@ -360,13 +361,13 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
       onChanged: (v) {
         if (v != null) onChanged(v);
       },
-      style: TextStyle(fontSize: 12.5.sp, color: const Color(0xFF302942)),
+      style: TextStyle(fontSize: 12.5.sp, color: AppColors.fg(const Color(0xFF302942))),
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon, color: _purple, size: 19.sp),
+        prefixIcon: Icon(icon, color: AppColors.fg(_purple), size: 19.sp),
         isDense: true,
         filled: true,
-        fillColor: const Color(0xFFF6F5FA),
+        fillColor: AppColors.bg(const Color(0xFFF6F5FA)),
         contentPadding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 10.h),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
@@ -386,7 +387,7 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
           SizedBox(height: 4.h),
           Text(
             'عدد الاجتماعات المسجلة: ${stats.meetingsCount}  |  عدد المخدومين: ${stats.students.length}',
-            style: TextStyle(fontSize: 13.sp, color: Colors.black54),
+            style: TextStyle(fontSize: 13.sp, color: AppColors.fg(Colors.black54)),
           ),
           SizedBox(height: 8.h),
           ...stats.options.map((option) {
@@ -428,13 +429,13 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
                   padding:
                       EdgeInsets.symmetric(horizontal: 10.w, vertical: 3.h),
                   decoration: BoxDecoration(
-                    color: _colorFor(stat.average),
+                    color: AppColors.bg(_colorFor(stat.average)),
                     borderRadius: BorderRadius.circular(20.r),
                   ),
                   child: Text(
                     '${stat.average.toStringAsFixed(0)}%',
                     style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.fg(Colors.white),
                         fontSize: 13.sp,
                         fontWeight: FontWeight.bold),
                   ),
@@ -444,18 +445,18 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
             SizedBox(height: 4.h),
             Row(
               children: [
-                Icon(Icons.stars, size: 16.sp, color: Colors.amber),
+                Icon(Icons.stars, size: 16.sp, color: AppColors.fg(Colors.amber)),
                 SizedBox(width: 4.w),
                 Text('النقاط: ${student.points}',
                     style:
-                        TextStyle(fontSize: 13.sp, color: Colors.black54)),
+                        TextStyle(fontSize: 13.sp, color: AppColors.fg(Colors.black54))),
                 if (stat.warnings > 0) ...[
                   SizedBox(width: 14.w),
-                  Icon(Icons.warning, size: 16.sp, color: Colors.red),
+                  Icon(Icons.warning, size: 16.sp, color: AppColors.fg(Colors.red)),
                   SizedBox(width: 4.w),
                   Text('التحذيرات: ${stat.warnings}',
                       style:
-                          TextStyle(fontSize: 13.sp, color: Colors.black54)),
+                          TextStyle(fontSize: 13.sp, color: AppColors.fg(Colors.black54))),
                 ],
               ],
             ),
@@ -485,13 +486,13 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
                         fontSize: 13.sp, fontWeight: FontWeight.w500)),
               ),
               Text(detail,
-                  style: TextStyle(fontSize: 12.sp, color: Colors.black45)),
+                  style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black45))),
               SizedBox(width: 8.w),
               Text('${percent.toStringAsFixed(0)}%',
                   style: TextStyle(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.bold,
-                      color: color)),
+                      color: AppColors.fg(color))),
             ],
           ),
           SizedBox(height: 3.h),
@@ -500,7 +501,7 @@ class _ClassStatisticsPageState extends State<ClassStatisticsPage> {
             child: LinearProgressIndicator(
               value: (percent / 100).clamp(0.0, 1.0),
               minHeight: 8.h,
-              backgroundColor: Colors.grey[200],
+              backgroundColor: AppColors.bg(Colors.grey[200]),
               color: color,
             ),
           ),

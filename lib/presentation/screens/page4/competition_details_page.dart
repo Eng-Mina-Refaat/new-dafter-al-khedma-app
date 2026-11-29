@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/business_logic/competition_cubit/competition_cubit.dart';
 import 'package:absence_management/data/models/competition_result_model.dart';
 import 'package:flutter/material.dart';
@@ -25,9 +26,9 @@ class CompetitionDetailsPage extends StatelessWidget {
         Container(
           padding: EdgeInsets.all(16.r),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.bg(Colors.white),
             borderRadius: BorderRadius.circular(18.r),
-            border: Border.all(color: const Color(0xFFECE8F4)),
+            border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
           ),
           child: Column(children: [
             _infoRow(Icons.person_outline_rounded, 'أنشأها', competition.createdBy),
@@ -39,7 +40,7 @@ class CompetitionDetailsPage extends StatelessWidget {
           ]),
         ),
         SizedBox(height: 16.h),
-        Text('الأسئلة', style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w800, color: _ink)),
+        Text('الأسئلة', style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
         SizedBox(height: 10.h),
         ...List.generate(competition.questions.length, (index) {
           final question = competition.questions[index];
@@ -47,22 +48,22 @@ class CompetitionDetailsPage extends StatelessWidget {
             margin: EdgeInsets.only(bottom: 10.h),
             padding: EdgeInsets.all(14.r),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.bg(Colors.white),
               borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(color: const Color(0xFFECE8F4)),
+              border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 CircleAvatar(
                   radius: 13.r,
-                  backgroundColor: _purple,
+                  backgroundColor: AppColors.bg(_purple),
                   child: Text('${index + 1}',
-                      style: TextStyle(color: Colors.white, fontSize: 11.sp, fontWeight: FontWeight.bold)),
+                      style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 11.sp, fontWeight: FontWeight.bold)),
                 ),
                 SizedBox(width: 9.w),
                 Expanded(
                   child: Text(question.question,
-                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: _ink, height: 1.4)),
+                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink), height: 1.4)),
                 ),
               ]),
               SizedBox(height: 10.h),
@@ -73,25 +74,25 @@ class CompetitionDetailsPage extends StatelessWidget {
                   margin: EdgeInsets.only(bottom: 6.h),
                   padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
                   decoration: BoxDecoration(
-                    color: correct ? const Color(0xFFEAF6E5) : const Color(0xFFF8F6FB),
+                    color: AppColors.bg(correct ? const Color(0xFFEAF6E5) : const Color(0xFFF8F6FB)),
                     borderRadius: BorderRadius.circular(11.r),
-                    border: Border.all(color: correct ? const Color(0xFFB9DDA5) : Colors.transparent),
+                    border: Border.all(color: AppColors.line(correct ? const Color(0xFFB9DDA5) : Colors.transparent)),
                   ),
                   child: Row(children: [
                     Icon(correct ? Icons.check_circle_rounded : Icons.circle_outlined,
-                        size: 17.sp, color: correct ? _green : Colors.black26),
+                        size: 17.sp, color: AppColors.fg(correct ? _green : Colors.black26)),
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(question.options[i],
                           style: TextStyle(
                             fontSize: 13.sp,
-                            color: correct ? _green : Colors.black87,
+                            color: AppColors.fg(correct ? _green : Colors.black87),
                             fontWeight: correct ? FontWeight.w800 : FontWeight.w500,
                           )),
                     ),
                     if (correct)
                       Text('الإجابة الصحيحة',
-                          style: TextStyle(fontSize: 10.sp, color: _green, fontWeight: FontWeight.w700)),
+                          style: TextStyle(fontSize: 10.sp, color: AppColors.fg(_green), fontWeight: FontWeight.w700)),
                   ]),
                 );
               }),
@@ -105,14 +106,14 @@ class CompetitionDetailsPage extends StatelessWidget {
   Widget _infoRow(IconData icon, String label, String value) => Padding(
         padding: EdgeInsets.symmetric(vertical: 6.h),
         child: Row(children: [
-          Icon(icon, size: 18.sp, color: _purple),
+          Icon(icon, size: 18.sp, color: AppColors.fg(_purple)),
           SizedBox(width: 9.w),
           SizedBox(
               width: 95.w,
-              child: Text(label, style: TextStyle(fontSize: 12.sp, color: Colors.black54))),
+              child: Text(label, style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black54)))),
           Expanded(
             child: Text(value,
-                style: TextStyle(fontSize: 13.sp, color: _ink, fontWeight: FontWeight.w700)),
+                style: TextStyle(fontSize: 13.sp, color: AppColors.fg(_ink), fontWeight: FontWeight.w700)),
           ),
         ]),
       );
@@ -129,10 +130,10 @@ class CompetitionDetailsPage extends StatelessWidget {
         if (results.isEmpty) {
           return Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.hourglass_empty_rounded, size: 48.sp, color: _purple.withOpacity(.4)),
+              Icon(Icons.hourglass_empty_rounded, size: 48.sp, color: AppColors.fg(_purple.withOpacity(.4))),
               SizedBox(height: 10.h),
               Text('لسه محدش حل المسابقة',
-                  style: TextStyle(color: Colors.black54, fontSize: 14.sp, fontWeight: FontWeight.w600)),
+                  style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 14.sp, fontWeight: FontWeight.w600)),
             ]),
           );
         }
@@ -156,14 +157,14 @@ class CompetitionDetailsPage extends StatelessWidget {
 
   Widget _summaryBox(String label, String value, IconData icon) => Container(
         padding: EdgeInsets.all(12.r),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16.r)),
+        decoration: BoxDecoration(color: AppColors.bg(Colors.white), borderRadius: BorderRadius.circular(16.r)),
         child: Row(children: [
-          Icon(icon, color: _purple, size: 22.sp),
+          Icon(icon, color: AppColors.fg(_purple), size: 22.sp),
           SizedBox(width: 8.w),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(value, style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w900, color: _ink)),
-              Text(label, style: TextStyle(fontSize: 11.sp, color: Colors.black54)),
+              Text(value, style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w900, color: AppColors.fg(_ink))),
+              Text(label, style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54))),
             ]),
           ),
         ]),
@@ -181,34 +182,34 @@ class CompetitionDetailsPage extends StatelessWidget {
       margin: EdgeInsets.only(bottom: 9.h),
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: medal?.withOpacity(.6) ?? const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(medal?.withOpacity(.6) ?? const Color(0xFFECE8F4))),
       ),
       child: Column(children: [
         Row(children: [
           CircleAvatar(
             radius: 17.r,
-            backgroundColor: medal ?? const Color(0xFFEDE7FA),
+            backgroundColor: AppColors.bg(medal ?? const Color(0xFFEDE7FA)),
             child: medal != null
-                ? Icon(Icons.emoji_events_rounded, color: Colors.white, size: 18.sp)
+                ? Icon(Icons.emoji_events_rounded, color: AppColors.fg(Colors.white), size: 18.sp)
                 : Text('${index + 1}',
-                    style: TextStyle(color: const Color(0xFF6040AD), fontWeight: FontWeight.bold, fontSize: 12.sp)),
+                    style: TextStyle(color: AppColors.fg(const Color(0xFF6040AD)), fontWeight: FontWeight.bold, fontSize: 12.sp)),
           ),
           SizedBox(width: 10.w),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(result.userName,
-                  style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: _ink)),
+                  style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
               Text(DateFormat('d MMMM yyyy - hh:mm a', 'ar').format(result.completedAt),
-                  style: TextStyle(fontSize: 10.sp, color: Colors.black45)),
+                  style: TextStyle(fontSize: 10.sp, color: AppColors.fg(Colors.black45))),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${result.score.toStringAsFixed(0)}%',
-                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w900, color: scoreColor)),
+                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w900, color: AppColors.fg(scoreColor))),
             Text('${result.correctAnswers}/${result.totalQuestions}',
-                style: TextStyle(fontSize: 11.sp, color: Colors.black54)),
+                style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54))),
           ]),
         ]),
         SizedBox(height: 8.h),
@@ -217,7 +218,7 @@ class CompetitionDetailsPage extends StatelessWidget {
           child: LinearProgressIndicator(
             value: (result.score / 100).clamp(0.0, 1.0),
             minHeight: 6.h,
-            backgroundColor: const Color(0xFFF0EDF5),
+            backgroundColor: AppColors.bg(const Color(0xFFF0EDF5)),
             color: scoreColor,
           ),
         ),
@@ -230,22 +231,22 @@ class CompetitionDetailsPage extends StatelessWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF6F5FA),
+        backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
         appBar: AppBar(
-          backgroundColor: _purple,
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.bg(_purple),
+          foregroundColor: AppColors.fg(Colors.white),
           centerTitle: true,
           title: Text(
             competition.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 17.sp, color: Colors.white, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 17.sp, color: AppColors.fg(Colors.white), fontWeight: FontWeight.bold),
           ),
           bottom: TabBar(
             indicatorColor: Colors.white,
             indicatorWeight: 3,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
+            labelColor: AppColors.fg(Colors.white),
+            unselectedLabelColor: AppColors.fg(Colors.white70),
             labelStyle: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
             unselectedLabelStyle: TextStyle(fontSize: 14.sp),
             tabs: const [

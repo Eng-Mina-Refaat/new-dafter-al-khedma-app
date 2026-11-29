@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/business_logic/student_cubit/student_cubit.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -97,7 +98,7 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: color),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.bg(color)),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(action),
           ),
@@ -147,8 +148,8 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
       builder: (sheetContext) => Container(
         constraints: BoxConstraints(maxHeight: MediaQuery.of(sheetContext).size.height * .85),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-        decoration: const BoxDecoration(
-          color: Color(0xFFF6F5FA),
+        decoration: BoxDecoration(
+          color: AppColors.bg(Color(0xFFF6F5FA)),
           borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
         ),
         child: SafeArea(
@@ -161,21 +162,21 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
                   child: Container(
                     width: 42,
                     height: 4,
-                    decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(8)),
+                    decoration: BoxDecoration(color: AppColors.bg(Colors.black12), borderRadius: BorderRadius.circular(8)),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(student.name, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w800, color: _ink)),
+                Text(student.name, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
                 const SizedBox(height: 4),
                 Text('الكود: ${student.code}  •  ${student.points} نقطة  •  ${student.warningsCount} تحذير',
-                    style: TextStyle(fontSize: 12.sp, color: Colors.black54)),
+                    style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black54))),
                 if (student.phone.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text('الهاتف: ${student.phone}', style: TextStyle(fontSize: 12.sp, color: Colors.black54)),
+                  Text('الهاتف: ${student.phone}', style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black54))),
                 ],
                 const SizedBox(height: 16),
                 Text('الكروت اللي حصل عليها',
-                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: _ink)),
+                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
                 const SizedBox(height: 8),
                 CardStatsSection(
                   student: student,
@@ -226,15 +227,15 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
         centerTitle: true,
-        backgroundColor: _purple,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.bg(_purple),
+        foregroundColor: AppColors.fg(Colors.white),
         title: Text(_title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18.sp)),
+            style: TextStyle(color: AppColors.fg(Colors.white), fontWeight: FontWeight.bold, fontSize: 18.sp)),
         actions: [
           BlocBuilder<StudentCubit, StudentState>(
             builder: (context, state) {
@@ -258,7 +259,7 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
                   PopupMenuItem(
                     value: 'reset',
                     child: ListTile(
-                        leading: Icon(Icons.restart_alt_rounded, color: Colors.orange.shade800),
+                        leading: Icon(Icons.restart_alt_rounded, color: AppColors.fg(Colors.orange.shade800)),
                         title: const Text('تصفير نقاط الفصل كله'),
                         contentPadding: EdgeInsets.zero),
                   ),
@@ -294,10 +295,10 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
                 TextField(
                   controller: _searchController,
                   onChanged: (v) => setState(() => _search = v),
-                  style: const TextStyle(color: _ink),
+                  style: TextStyle(color: AppColors.fg(_ink)),
                   decoration: InputDecoration(
                     hintText: 'ابحث بالاسم أو الكود أو الهاتف',
-                    prefixIcon: const Icon(Icons.search_rounded, color: _purple),
+                    prefixIcon: Icon(Icons.search_rounded, color: AppColors.fg(_purple)),
                     suffixIcon: _search.isEmpty
                         ? null
                         : IconButton(
@@ -315,13 +316,13 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
                 ),
                 SizedBox(height: 10.h),
                 Row(children: [
-                  Text('ترتيب:', style: TextStyle(fontSize: 12.sp, color: Colors.black54)),
+                  Text('ترتيب:', style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black54))),
                   SizedBox(width: 6.w),
                   _sortChip('name', 'الاسم'),
                   SizedBox(width: 6.w),
                   _sortChip('points', 'الأعلى نقاطًا'),
                   const Spacer(),
-                  Text('${visible.length} مخدوم', style: TextStyle(fontSize: 12.sp, color: Colors.black45)),
+                  Text('${visible.length} مخدوم', style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black45))),
                 ]),
                 SizedBox(height: 10.h),
                 if (visible.isEmpty)
@@ -330,7 +331,7 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
                     child: Text(
                       students.isEmpty ? 'لا يوجد مخدومين في هذا الفصل' : 'لا توجد نتائج مطابقة',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.black54),
+                      style: TextStyle(color: AppColors.fg(Colors.black54)),
                     ),
                   )
                 else
@@ -350,14 +351,14 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
       selected: selected,
       onSelected: (_) => setState(() => _sort = value),
       visualDensity: VisualDensity.compact,
-      selectedColor: const Color(0xFFEDE7FA),
-      backgroundColor: Colors.white,
+      selectedColor: AppColors.bg(const Color(0xFFEDE7FA)),
+      backgroundColor: AppColors.bg(Colors.white),
       labelStyle: TextStyle(
         fontSize: 11.sp,
-        color: selected ? const Color(0xFF6040AD) : Colors.black87,
+        color: AppColors.fg(selected ? const Color(0xFF6040AD) : Colors.black87),
         fontWeight: selected ? FontWeight.bold : FontWeight.w500,
       ),
-      side: BorderSide(color: selected ? const Color(0xFFB8A8E0) : const Color(0xFFE8E4EF)),
+      side: BorderSide(color: AppColors.line(selected ? const Color(0xFFB8A8E0) : const Color(0xFFE8E4EF))),
     );
   }
 
@@ -381,14 +382,14 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
               [info.churchName, info.className, info.shortName]
                   .where((p) => p.trim().isNotEmpty)
                   .join(' • '),
-              style: TextStyle(color: Colors.white70, fontSize: 11.sp),
+              style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 11.sp),
             ),
           SizedBox(height: 12.h),
           Row(children: [
             Expanded(child: _metric('المخدومين', '$count', Icons.groups_rounded)),
-            Container(width: 1, height: 36.h, color: Colors.white24),
+            Container(width: 1, height: 36.h, color: AppColors.bg(Colors.white24)),
             Expanded(child: _metric('مجموع النقاط', '$points', Icons.stars_rounded)),
-            Container(width: 1, height: 36.h, color: Colors.white24),
+            Container(width: 1, height: 36.h, color: AppColors.bg(Colors.white24)),
             Expanded(child: _metric('عليهم تحذيرات', '$warned', Icons.warning_amber_rounded)),
           ]),
         ],
@@ -397,10 +398,10 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
   }
 
   Widget _metric(String label, String value, IconData icon) => Column(children: [
-        Icon(icon, color: Colors.white70, size: 18.sp),
+        Icon(icon, color: AppColors.fg(Colors.white70), size: 18.sp),
         SizedBox(height: 3.h),
-        Text(value, style: TextStyle(color: Colors.white, fontSize: 18.sp, fontWeight: FontWeight.w800)),
-        Text(label, style: TextStyle(color: Colors.white70, fontSize: 10.sp)),
+        Text(value, style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 18.sp, fontWeight: FontWeight.w800)),
+        Text(label, style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 10.sp)),
       ]);
 
   Widget _studentCard(int index, StudentModel student) {
@@ -408,9 +409,9 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
     return Container(
       margin: EdgeInsets.only(bottom: 9.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(17.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(17.r),
@@ -421,9 +422,9 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
             children: [
               CircleAvatar(
                 radius: 19.r,
-                backgroundColor: const Color(0xFFEDE7FA),
+                backgroundColor: AppColors.bg(const Color(0xFFEDE7FA)),
                 child: Text('$index',
-                    style: TextStyle(color: const Color(0xFF6040AD), fontWeight: FontWeight.bold, fontSize: 12.sp)),
+                    style: TextStyle(color: AppColors.fg(const Color(0xFF6040AD)), fontWeight: FontWeight.bold, fontSize: 12.sp)),
               ),
               SizedBox(width: 10.w),
               Expanded(
@@ -433,7 +434,7 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
                     Text(student.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: _ink)),
+                        style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
                     SizedBox(height: 5.h),
                     Wrap(spacing: 5.w, runSpacing: 5.h, children: [
                       InkWell(
@@ -451,7 +452,7 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
               ),
               PopupMenuButton<String>(
                 tooltip: 'خيارات',
-                icon: const Icon(Icons.more_vert_rounded, color: Colors.black45),
+                icon: Icon(Icons.more_vert_rounded, color: AppColors.fg(Colors.black45)),
                 onSelected: (value) async {
                   switch (value) {
                     case 'details':
@@ -489,7 +490,7 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
                       );
                   }
                 },
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem(
                     value: 'details',
                     child: ListTile(
@@ -514,14 +515,14 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
                   PopupMenuItem(
                     value: 'reset',
                     child: ListTile(
-                        leading: Icon(Icons.restart_alt_rounded, color: Colors.orange),
+                        leading: Icon(Icons.restart_alt_rounded, color: AppColors.fg(Colors.orange)),
                         title: Text('تصفير النقاط'),
                         contentPadding: EdgeInsets.zero),
                   ),
                   PopupMenuItem(
                     value: 'delete',
                     child: ListTile(
-                        leading: Icon(Icons.delete_outline_rounded, color: Colors.red),
+                        leading: Icon(Icons.delete_outline_rounded, color: AppColors.fg(Colors.red)),
                         title: Text('حذف المخدوم'),
                         contentPadding: EdgeInsets.zero),
                   ),
@@ -536,11 +537,11 @@ class _ClassDetailsPageState extends State<ClassDetailsPage> {
 
   Widget _pill(IconData icon, String label, Color fg, Color bg) => Container(
         padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8.r)),
+        decoration: BoxDecoration(color: AppColors.bg(bg), borderRadius: BorderRadius.circular(8.r)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 12.sp, color: fg),
+          Icon(icon, size: 12.sp, color: AppColors.fg(fg)),
           SizedBox(width: 3.w),
-          Text(label, style: TextStyle(color: fg, fontSize: 11.sp, fontWeight: FontWeight.w800)),
+          Text(label, style: TextStyle(color: AppColors.fg(fg), fontSize: 11.sp, fontWeight: FontWeight.w800)),
         ]),
       );
 }

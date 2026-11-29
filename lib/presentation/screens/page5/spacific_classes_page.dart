@@ -1,4 +1,5 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/saved_access.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
@@ -71,20 +72,20 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          icon: const Icon(Icons.delete_forever_rounded, color: _red),
+          icon: Icon(Icons.delete_forever_rounded, color: AppColors.fg(_red)),
           title: const Text('حذف فصل'),
-          content: const Text(
+          content: Text(
             'هل انت متأكد من حذف الفصل؟\n'
             'هيتم حذف كل المخدومين من قاعدة البيانات ومن حسابات الدخول. لا يمكن التراجع.',
-            style: TextStyle(color: _red, fontWeight: FontWeight.bold),
+            style: TextStyle(color: AppColors.fg(_red), fontWeight: FontWeight.bold),
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('لا', style: TextStyle(color: Colors.black87)),
+              child: Text('لا', style: TextStyle(color: AppColors.fg(Colors.black87))),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: _red),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.bg(_red)),
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: const Text('نعم، احذف'),
             ),
@@ -141,12 +142,12 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(message,
-                  style: TextStyle(fontSize: 13.sp, color: Colors.black54)),
+                  style: TextStyle(fontSize: 13.sp, color: AppColors.fg(Colors.black54))),
               const SizedBox(height: 16),
               TextField(
                 controller: codeController,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
+                style: TextStyle(color: AppColors.fg(Colors.black87), fontWeight: FontWeight.bold),
                 decoration: InputDecoration(hintText: hint),
               ),
             ],
@@ -220,7 +221,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: Icon(Icons.restart_alt_rounded, color: Colors.orange.shade800),
+        icon: Icon(Icons.restart_alt_rounded, color: AppColors.fg(Colors.orange.shade800)),
         title: Text('تصفير نقاط ${classModel.shortName}'),
         content: const Text(
             'هيتم مسح كل الكروت والنقاط وأسباب التحذير المسجلة لكل مخدومين الفصل. '
@@ -231,7 +232,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.orange.shade800),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.bg(Colors.orange.shade800)),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('تصفير الكل'),
           ),
@@ -321,9 +322,9 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
-        backgroundColor: _purple,
+        backgroundColor: AppColors.bg(_purple),
         centerTitle: true,
         actions: [
           Padding(
@@ -339,8 +340,8 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                 );
               },
               style: TextButton.styleFrom(
-                foregroundColor: Colors.white,
-                backgroundColor: Colors.white.withOpacity(.14),
+                foregroundColor: AppColors.fg(Colors.white),
+                backgroundColor: AppColors.bg(Colors.white.withOpacity(.14)),
                 padding: EdgeInsets.symmetric(horizontal: 10.w),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r)),
@@ -357,7 +358,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
           style: TextStyle(
               fontSize: 21.sp,
               fontWeight: FontWeight.bold,
-              color: Colors.white),
+              color: AppColors.fg(Colors.white)),
         ),
       ),
       body: BlocBuilder<ClassCubit, ClassState>(
@@ -418,29 +419,29 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
             Container(
               padding: EdgeInsets.all(10.r),
               decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(.15),
+                  color: AppColors.bg(Colors.white.withOpacity(.15)),
                   borderRadius: BorderRadius.circular(14.r)),
-              child: Icon(Icons.account_tree_rounded, color: Colors.white, size: 24.sp),
+              child: Icon(Icons.account_tree_rounded, color: AppColors.fg(Colors.white), size: 24.sp),
             ),
             SizedBox(width: 11.w),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('متابعة فصول الاجتماع',
-                    style: TextStyle(color: Colors.white, fontSize: 17.sp, fontWeight: FontWeight.w800)),
+                    style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 17.sp, fontWeight: FontWeight.w800)),
                 SizedBox(height: 3.h),
                 Text(churches.isEmpty ? 'كود الأمين: ${widget.adminCode}' : churches.join(' • '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white70, fontSize: 11.sp)),
+                    style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 11.sp)),
               ]),
             ),
           ]),
           SizedBox(height: 14.h),
           Text('عدد الفصول: ${classes.length}',
-              style: TextStyle(color: Colors.white, fontSize: 13.sp, fontWeight: FontWeight.w700)),
+              style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 13.sp, fontWeight: FontWeight.w700)),
           SizedBox(height: 4.h),
           Text('اضغط على الفصل علشان تفتحه، وتحت كل فصل زراير الكروت والأكواد والتصفير والحذف.',
-              style: TextStyle(color: Colors.white70, fontSize: 11.sp, height: 1.5)),
+              style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 11.sp, height: 1.5)),
         ],
       ),
     );
@@ -503,9 +504,9 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
     return Container(
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -515,12 +516,12 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                 style: TextStyle(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w800,
-                    color: _ink)),
+                    color: AppColors.fg(_ink))),
             const Spacer(),
             TextButton.icon(
               onPressed: _refresh,
               style: TextButton.styleFrom(
-                foregroundColor: _purple,
+                foregroundColor: AppColors.fg(_purple),
                 padding: EdgeInsets.symmetric(horizontal: 8.w),
                 visualDensity: VisualDensity.compact,
               ),
@@ -555,7 +556,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
       child: Opacity(
         opacity: onTap == null ? .45 : 1,
         child: Material(
-          color: color.withOpacity(.08),
+          color: AppColors.bg(color.withOpacity(.08)),
           borderRadius: BorderRadius.circular(14.r),
           child: InkWell(
             onTap: onTap,
@@ -563,7 +564,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: color, size: 23.sp),
+                Icon(icon, color: AppColors.fg(color), size: 23.sp),
                 SizedBox(height: 5.h),
                 Text(label,
                     textAlign: TextAlign.center,
@@ -572,7 +573,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                     style: TextStyle(
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w800,
-                        color: _ink)),
+                        color: AppColors.fg(_ink))),
               ],
             ),
           ),
@@ -583,11 +584,11 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
 
   Widget _emptyState() => Container(
         padding: EdgeInsets.symmetric(vertical: 36.h, horizontal: 18.w),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18.r)),
+        decoration: BoxDecoration(color: AppColors.bg(Colors.white), borderRadius: BorderRadius.circular(18.r)),
         child: Column(children: [
-          Icon(Icons.meeting_room_outlined, size: 44.sp, color: _purple.withOpacity(.5)),
+          Icon(Icons.meeting_room_outlined, size: 44.sp, color: AppColors.fg(_purple.withOpacity(.5))),
           SizedBox(height: 10.h),
-          const Text('لا توجد فصول مرتبطة بهذا الكود', style: TextStyle(color: Colors.black54)),
+          Text('لا توجد فصول مرتبطة بهذا الكود', style: TextStyle(color: AppColors.fg(Colors.black54))),
         ]),
       );
 
@@ -617,9 +618,9 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
         boxShadow: [
           BoxShadow(color: Colors.black.withOpacity(.035), blurRadius: 12, offset: const Offset(0, 4)),
         ],
@@ -640,10 +641,10 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                     width: 48.r,
                     height: 48.r,
                     decoration: BoxDecoration(
-                      color: genderColor.withOpacity(.12),
+                      color: AppColors.bg(genderColor.withOpacity(.12)),
                       borderRadius: BorderRadius.circular(15.r),
                     ),
-                    child: Icon(Icons.groups_rounded, color: genderColor, size: 26.sp),
+                    child: Icon(Icons.groups_rounded, color: AppColors.fg(genderColor), size: 26.sp),
                   ),
                   SizedBox(width: 12.w),
                   Expanded(
@@ -651,7 +652,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(classItem.shortName.isEmpty ? classItem.className : classItem.shortName,
-                            style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w800, color: _ink)),
+                            style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
                         SizedBox(height: 3.h),
                         Text(
                           [classItem.churchName, classItem.className]
@@ -659,7 +660,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                               .join(' • '),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 11.sp, color: Colors.black54),
+                          style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54)),
                         ),
                         SizedBox(height: 8.h),
                         Wrap(
@@ -679,7 +680,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                     icon: AnimatedRotation(
                       turns: isExpanded ? .5 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child: const Icon(Icons.expand_more_rounded, color: _purple),
+                      child: Icon(Icons.expand_more_rounded, color: AppColors.fg(_purple)),
                     ),
                   ),
                 ],
@@ -698,8 +699,8 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
               if (!snapshot.hasData) {
                 return Padding(
                   padding: EdgeInsets.all(12.r),
-                  child: const Text('تعذر تحميل إحصائيات المخدومين',
-                      style: TextStyle(color: Colors.black45)),
+                  child: Text('تعذر تحميل إحصائيات المخدومين',
+                      style: TextStyle(color: AppColors.fg(Colors.black45))),
                 );
               }
               final students = List<StudentModel>.from(snapshot.data!)
@@ -720,8 +721,8 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                       if (students.isEmpty)
                         Padding(
                           padding: EdgeInsets.all(10.r),
-                          child: const Text('لا يوجد مخدومين في هذا الفصل',
-                              style: TextStyle(color: Colors.black45)),
+                          child: Text('لا يوجد مخدومين في هذا الفصل',
+                              style: TextStyle(color: AppColors.fg(Colors.black45))),
                         ),
                       ...students.map(_studentTile),
                     ],
@@ -731,7 +732,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
             },
           ),
           // إدارة الفصل: زراير تحت الفصل (زي الأول)
-          const Divider(height: 1, color: Color(0xFFF0EDF5)),
+          Divider(height: 1, color: AppColors.lineN(Color(0xFFF0EDF5))),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
             child: Wrap(
@@ -763,16 +764,16 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
       margin: EdgeInsets.only(bottom: 6.h),
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8F6FB),
+        color: AppColors.bg(const Color(0xFFF8F6FB)),
         borderRadius: BorderRadius.circular(13.r),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 16.r,
-            backgroundColor: const Color(0xFFEDE7FA),
+            backgroundColor: AppColors.bg(const Color(0xFFEDE7FA)),
             child: Text(student.name.trim().isEmpty ? '؟' : student.name.trim()[0],
-                style: const TextStyle(color: Color(0xFF6040AD), fontWeight: FontWeight.bold)),
+                style: TextStyle(color: AppColors.fg(Color(0xFF6040AD)), fontWeight: FontWeight.bold)),
           ),
           SizedBox(width: 9.w),
           Expanded(
@@ -782,9 +783,9 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                 Text(student.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontWeight: FontWeight.w700, color: _ink, fontSize: 13.sp)),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.fg(_ink), fontSize: 13.sp)),
                 Text('الكود: ${student.code}',
-                    style: TextStyle(color: Colors.black54, fontSize: 10.sp)),
+                    style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 10.sp)),
               ],
             ),
           ),
@@ -800,20 +801,20 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
 
   Widget _miniPill(String label, Color fg, Color bg) => Container(
         padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 4.h),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(9.r)),
-        child: Text(label, style: TextStyle(color: fg, fontSize: 10.sp, fontWeight: FontWeight.w800)),
+        decoration: BoxDecoration(color: AppColors.bg(bg), borderRadius: BorderRadius.circular(9.r)),
+        child: Text(label, style: TextStyle(color: AppColors.fg(fg), fontSize: 10.sp, fontWeight: FontWeight.w800)),
       );
 
   Widget _infoChip(IconData icon, String label, Color color) => Container(
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
         decoration: BoxDecoration(
-          color: color.withOpacity(.09),
+          color: AppColors.bg(color.withOpacity(.09)),
           borderRadius: BorderRadius.circular(10.r),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 13.sp, color: color),
+          Icon(icon, size: 13.sp, color: AppColors.fg(color)),
           SizedBox(width: 4.w),
-          Text(label, style: TextStyle(color: color, fontSize: 10.sp, fontWeight: FontWeight.w700)),
+          Text(label, style: TextStyle(color: AppColors.fg(color), fontSize: 10.sp, fontWeight: FontWeight.w700)),
         ]),
       );
 
@@ -822,16 +823,16 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
           margin: EdgeInsetsDirectional.only(end: 6.w),
           padding: EdgeInsets.symmetric(vertical: 9.h, horizontal: 6.w),
           decoration: BoxDecoration(
-            color: color.withOpacity(.07),
+            color: AppColors.bg(color.withOpacity(.07)),
             borderRadius: BorderRadius.circular(13.r),
           ),
           child: Column(children: [
-            Icon(icon, color: color, size: 18.sp),
+            Icon(icon, color: AppColors.fg(color), size: 18.sp),
             SizedBox(height: 4.h),
-            Text(value, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.sp, color: _ink)),
+            Text(value, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.sp, color: AppColors.fg(_ink))),
             Text(label,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black54, fontSize: 10.sp)),
+                style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 10.sp)),
           ]),
         ),
       );
@@ -840,7 +841,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
       TextButton.icon(
         onPressed: onTap,
         style: TextButton.styleFrom(
-          foregroundColor: color,
+          foregroundColor: AppColors.fg(color),
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
         ),

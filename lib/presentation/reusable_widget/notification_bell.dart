@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/current_servant.dart';
 import 'package:absence_management/core/push_service.dart';
 import 'package:absence_management/data/models/app_notification_model.dart';
@@ -116,7 +117,7 @@ class _NotificationBellState extends State<NotificationBell> {
                 unread > 0
                     ? Icons.notifications_active_rounded
                     : Icons.notifications_none_rounded,
-                color: widget.color,
+                color: AppColors.fg(widget.color),
               ),
               if (unread > 0)
                 Positioned(
@@ -128,15 +129,15 @@ class _NotificationBellState extends State<NotificationBell> {
                     constraints:
                         const BoxConstraints(minWidth: 16, minHeight: 16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD32F2F),
+                      color: AppColors.bg(const Color(0xFFD32F2F)),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white, width: 1.2),
+                      border: Border.all(color: AppColors.line(Colors.white), width: 1.2),
                     ),
                     child: Text(
                       unread > 9 ? '9+' : '$unread',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: AppColors.fg(Colors.white),
                         fontSize: 9.5,
                         fontWeight: FontWeight.w900,
                       ),
@@ -305,7 +306,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     style: TextStyle(
                         fontSize: 17.sp,
                         fontWeight: FontWeight.w800,
-                        color: _ink)),
+                        color: AppColors.fg(_ink))),
                 SizedBox(height: 12.h),
                 _statusRow(
                   allowed,
@@ -330,7 +331,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 SizedBox(height: 12.h),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: _purple,
+                    backgroundColor: AppColors.bg(_purple),
                     minimumSize: Size.fromHeight(46.h),
                   ),
                   onPressed: widget.testAudience == null || sent
@@ -354,7 +355,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 Container(
                   padding: EdgeInsets.all(12.r),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF4E0),
+                    color: AppColors.bg(const Color(0xFFFFF4E0)),
                     borderRadius: BorderRadius.circular(14.r),
                   ),
                   child: Text(
@@ -362,7 +363,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     '• إعدادات الموبايل ← التطبيقات ← دفتر الخدمة ← فعّل «التشغيل التلقائي / Autostart».\n'
                     '• البطارية ← خليها «بدون قيود / No restrictions».\n'
                     '• ماتقفلش التطبيق بالسحب من قائمة التطبيقات المفتوحة.',
-                    style: TextStyle(fontSize: 11.5.sp, height: 1.6, color: const Color(0xFF6B4A00)),
+                    style: TextStyle(fontSize: 11.5.sp, height: 1.6, color: AppColors.fg(const Color(0xFF6B4A00))),
                   ),
                 ),
               ],
@@ -377,9 +378,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
         padding: EdgeInsets.symmetric(vertical: 4.h),
         child: Row(children: [
           Icon(ok ? Icons.check_circle_rounded : Icons.error_rounded,
-              color: ok ? const Color(0xFF548B2A) : const Color(0xFFC94B55)),
+              color: AppColors.fg(ok ? const Color(0xFF548B2A) : const Color(0xFFC94B55))),
           SizedBox(width: 8.w),
-          Expanded(child: Text(text, style: TextStyle(fontSize: 13.sp, color: _ink))),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 13.sp, color: AppColors.fg(_ink)))),
           if (action != null) action,
         ]),
       );
@@ -388,8 +389,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.delete_sweep_rounded,
-            color: Color(0xFFC94B55), size: 34),
+        icon: Icon(Icons.delete_sweep_rounded,
+            color: AppColors.fg(Color(0xFFC94B55)), size: 34),
         title: const Text('مسح كل الإشعارات؟', textAlign: TextAlign.center),
         content: const Text(
           'كل الإشعارات اللي قدامك هتتمسح. مش هتقدر ترجّعها.',
@@ -401,7 +402,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               child: const Text('إلغاء')),
           FilledButton(
             style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFC94B55)),
+                backgroundColor: AppColors.bg(const Color(0xFFC94B55))),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('مسح الكل'),
           ),
@@ -423,10 +424,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
-        backgroundColor: _purple,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.bg(_purple),
+        foregroundColor: AppColors.fg(Colors.white),
         centerTitle: true,
         title: Text(_items.isEmpty ? 'الإشعارات' : 'الإشعارات (${_items.length})'),
         actions: [
@@ -458,7 +459,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                             style: TextStyle(
                                 fontSize: 13.sp,
                                 fontWeight: FontWeight.w800,
-                                color: Colors.black54)),
+                                color: AppColors.fg(Colors.black54))),
                       ),
                       for (final n in entry.value) _tile(n),
                     ],
@@ -470,16 +471,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
   Widget _hint() => Container(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 9.h),
         decoration: BoxDecoration(
-          color: const Color(0xFFF1ECFA),
+          color: AppColors.bg(const Color(0xFFF1ECFA)),
           borderRadius: BorderRadius.circular(14.r),
         ),
         child: Row(children: [
-          Icon(Icons.info_outline_rounded, size: 17.sp, color: _purple),
+          Icon(Icons.info_outline_rounded, size: 17.sp, color: AppColors.fg(_purple)),
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
               'اسحب الإشعار للجنب أو دوس 🗑 علشان تمسحه. إشعارات الكروت والمسابقات بتتمسح لوحدها بعد 48 ساعة.',
-              style: TextStyle(fontSize: 11.sp, color: _ink, height: 1.45),
+              style: TextStyle(fontSize: 11.sp, color: AppColors.fg(_ink), height: 1.45),
             ),
           ),
         ]),
@@ -491,22 +492,22 @@ class _NotificationsPageState extends State<NotificationsPage> {
           children: [
             Container(
               padding: EdgeInsets.all(18.r),
-              decoration: const BoxDecoration(
-                color: Color(0xFFF1ECFA),
+              decoration: BoxDecoration(
+                color: AppColors.bg(Color(0xFFF1ECFA)),
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.notifications_off_outlined,
-                  size: 40.sp, color: _purple),
+                  size: 40.sp, color: AppColors.fg(_purple)),
             ),
             SizedBox(height: 12.h),
             Text('مفيش إشعارات دلوقتي',
                 style: TextStyle(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w800,
-                    color: _ink)),
+                    color: AppColors.fg(_ink))),
             SizedBox(height: 4.h),
             Text('أول ما يجيلك جديد هيظهر هنا',
-                style: TextStyle(fontSize: 12.sp, color: Colors.black45)),
+                style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black45))),
           ],
         ),
       );
@@ -526,10 +527,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
         secondaryBackground: _swipeBackground(Alignment.centerLeft),
         child: Container(
           decoration: BoxDecoration(
-            color: isNew ? const Color(0xFFF7F3FF) : Colors.white,
+            color: AppColors.bg(isNew ? const Color(0xFFF7F3FF) : Colors.white),
             borderRadius: BorderRadius.circular(18.r),
             border: Border.all(
-              color: isNew ? const Color(0xFFD9CBF6) : const Color(0xFFECE8F4),
+              color: AppColors.line(isNew ? const Color(0xFFD9CBF6) : const Color(0xFFECE8F4)),
             ),
             boxShadow: [
               BoxShadow(
@@ -544,7 +545,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(width: 4, color: color), // شريط لون النوع
+                Container(width: 4, color: AppColors.bg(color)), // شريط لون النوع
                 Expanded(
                   child: Padding(
                     padding: EdgeInsetsDirectional.fromSTEB(12.w, 11.h, 4.w, 11.h),
@@ -555,10 +556,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           width: 42.r,
                           height: 42.r,
                           decoration: BoxDecoration(
-                            color: color.withOpacity(.12),
+                            color: AppColors.bg(color.withOpacity(.12)),
                             borderRadius: BorderRadius.circular(13.r),
                           ),
-                          child: Icon(icon, color: color, size: 22.sp),
+                          child: Icon(icon, color: AppColors.fg(color), size: 22.sp),
                         ),
                         SizedBox(width: 11.w),
                         Expanded(
@@ -570,22 +571,22 @@ class _NotificationsPageState extends State<NotificationsPage> {
                                   padding: EdgeInsets.symmetric(
                                       horizontal: 7.w, vertical: 2.h),
                                   decoration: BoxDecoration(
-                                    color: color.withOpacity(.12),
+                                    color: AppColors.bg(color.withOpacity(.12)),
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
                                   child: Text(NotificationTypes.label(n.type),
                                       style: TextStyle(
                                           fontSize: 10.sp,
                                           fontWeight: FontWeight.w800,
-                                          color: color)),
+                                          color: AppColors.fg(color))),
                                 ),
                                 const Spacer(),
                                 if (isNew) ...[
                                   Container(
                                     width: 8.r,
                                     height: 8.r,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFFD32F2F),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.bg(Color(0xFFD32F2F)),
                                       shape: BoxShape.circle,
                                     ),
                                   ),
@@ -594,42 +595,42 @@ class _NotificationsPageState extends State<NotificationsPage> {
                                 Text(_ago(n.createdAt),
                                     style: TextStyle(
                                         fontSize: 10.5.sp,
-                                        color: Colors.black45)),
+                                        color: AppColors.fg(Colors.black45))),
                               ]),
                               SizedBox(height: 6.h),
                               Text(n.title,
                                   style: TextStyle(
                                       fontSize: 14.sp,
                                       fontWeight: FontWeight.w800,
-                                      color: _ink)),
+                                      color: AppColors.fg(_ink))),
                               SizedBox(height: 4.h),
                               Text(n.body,
                                   style: TextStyle(
                                       fontSize: 12.5.sp,
                                       height: 1.55,
-                                      color: Colors.black87)),
+                                      color: AppColors.fg(Colors.black87))),
                               if (n.isShared && n.seenAt != null && n.seenBy.isNotEmpty) ...[
                                 SizedBox(height: 6.h),
                                 Row(children: [
                                   Icon(Icons.done_all_rounded,
-                                      size: 13.sp, color: const Color(0xFF3D7BD9)),
+                                      size: 13.sp, color: AppColors.fg(const Color(0xFF3D7BD9))),
                                   SizedBox(width: 3.w),
                                   Text('شافه ${n.seenBy}',
                                       style: TextStyle(
                                           fontSize: 10.sp,
-                                          color: const Color(0xFF3D7BD9))),
+                                          color: AppColors.fg(const Color(0xFF3D7BD9)))),
                                 ]),
                               ],
                               if (expiry != null) ...[
                                 SizedBox(height: 6.h),
                                 Row(children: [
                                   Icon(Icons.timer_outlined,
-                                      size: 12.sp, color: Colors.black38),
+                                      size: 12.sp, color: AppColors.fg(Colors.black38)),
                                   SizedBox(width: 3.w),
                                   Text(expiry,
                                       style: TextStyle(
                                           fontSize: 10.sp,
-                                          color: Colors.black38)),
+                                          color: AppColors.fg(Colors.black38))),
                                 ]),
                               ],
                             ],
@@ -640,7 +641,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           visualDensity: VisualDensity.compact,
                           onPressed: () => _delete(n),
                           icon: Icon(Icons.delete_outline_rounded,
-                              size: 20.sp, color: Colors.black38),
+                              size: 20.sp, color: AppColors.fg(Colors.black38)),
                         ),
                       ],
                     ),
@@ -658,18 +659,18 @@ class _NotificationsPageState extends State<NotificationsPage> {
         alignment: alignment,
         padding: EdgeInsets.symmetric(horizontal: 20.w),
         decoration: BoxDecoration(
-          color: const Color(0xFFFDECEC),
+          color: AppColors.bg(const Color(0xFFFDECEC)),
           borderRadius: BorderRadius.circular(18.r),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.delete_rounded,
-                color: const Color(0xFFC94B55), size: 22.sp),
+                color: AppColors.fg(const Color(0xFFC94B55)), size: 22.sp),
             SizedBox(width: 6.w),
             Text('حذف',
                 style: TextStyle(
-                    color: const Color(0xFFC94B55),
+                    color: AppColors.fg(const Color(0xFFC94B55)),
                     fontWeight: FontWeight.w800,
                     fontSize: 13.sp)),
           ],

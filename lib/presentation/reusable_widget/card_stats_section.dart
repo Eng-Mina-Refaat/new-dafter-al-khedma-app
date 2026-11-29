@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -42,23 +43,23 @@ class CardStatsSection extends StatelessWidget {
             width: double.infinity,
             padding: EdgeInsets.all(14.r),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.bg(Colors.white),
               borderRadius: BorderRadius.circular(16.r),
             ),
             child: Text('لم يتم تسجيل أي كروت حتى الآن',
-                style: TextStyle(color: Colors.black54, fontSize: 12.sp)),
+                style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 12.sp)),
           )
         else
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.bg(Colors.white),
               borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(color: const Color(0xFFEDEAF3)),
+              border: Border.all(color: AppColors.line(const Color(0xFFEDEAF3))),
             ),
             child: Column(
               children: [
                 for (var i = 0; i < ordered.length; i++) ...[
-                  if (i > 0) const Divider(height: 1, color: Color(0xFFF0EDF5)),
+                  if (i > 0) Divider(height: 1, color: AppColors.lineN(Color(0xFFF0EDF5))),
                   _cardRow(ordered[i], counts[ordered[i]] ?? 0),
                 ],
               ],
@@ -67,21 +68,21 @@ class CardStatsSection extends StatelessWidget {
         if (warnings.isNotEmpty) ...[
           SizedBox(height: 14.h),
           Text('التحذيرات وأسبابها',
-              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: _ink)),
+              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
           SizedBox(height: 8.h),
           ...warnings.map((w) => Container(
                 width: double.infinity,
                 margin: EdgeInsets.only(bottom: 7.h),
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFEBEE),
+                  color: AppColors.bg(const Color(0xFFFFEBEE)),
                   borderRadius: BorderRadius.circular(13.r),
-                  border: Border.all(color: const Color(0xFFEF9A9A)),
+                  border: Border.all(color: AppColors.line(const Color(0xFFEF9A9A))),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.warning_amber_rounded, color: _red, size: 18.sp),
+                    Icon(Icons.warning_amber_rounded, color: AppColors.fg(_red), size: 18.sp),
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Column(
@@ -89,10 +90,10 @@ class CardStatsSection extends StatelessWidget {
                         children: [
                           Text('${w.option} • ${_formatDate(w.date)}',
                               style: TextStyle(
-                                  fontSize: 12.sp, fontWeight: FontWeight.w800, color: const Color(0xFFB71C1C))),
+                                  fontSize: 12.sp, fontWeight: FontWeight.w800, color: AppColors.fg(const Color(0xFFB71C1C)))),
                           SizedBox(height: 3.h),
                           Text(w.reason.isEmpty ? 'لم يتم ذكر سبب' : w.reason,
-                              style: TextStyle(fontSize: 12.sp, color: Colors.black87, height: 1.4)),
+                              style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black87), height: 1.4)),
                         ],
                       ),
                     ),
@@ -103,7 +104,7 @@ class CardStatsSection extends StatelessWidget {
                         child: Padding(
                           padding: EdgeInsets.all(4.r),
                           child: Icon(Icons.delete_outline_rounded,
-                              color: _red, size: 20.sp),
+                              color: AppColors.fg(_red), size: 20.sp),
                         ),
                       ),
                   ],
@@ -119,7 +120,7 @@ class CardStatsSection extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.delete_outline_rounded, color: _red),
+        icon: Icon(Icons.delete_outline_rounded, color: AppColors.fg(_red)),
         title: const Text('حذف التحذير'),
         content: Text(
             'هيتم حذف تحذير «$option» بتاريخ ${_formatDate(date)} وسببه، وترجع النقاط اللي اتخصمت. باقي التحذيرات مش هتتأثر.'),
@@ -129,7 +130,7 @@ class CardStatsSection extends StatelessWidget {
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: _red),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.bg(_red)),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('حذف التحذير'),
           ),
@@ -166,20 +167,20 @@ class CardStatsSection extends StatelessWidget {
             width: 34.r,
             height: 34.r,
             decoration: BoxDecoration(
-              color: color.withOpacity(.10),
+              color: AppColors.bg(color.withOpacity(.10)),
               borderRadius: BorderRadius.circular(11.r),
             ),
-            child: Icon(icon, color: color, size: 18.sp),
+            child: Icon(icon, color: AppColors.fg(color), size: 18.sp),
           ),
           SizedBox(width: 10.w),
           Expanded(
             child: Text(option,
-                style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700, color: _ink)),
+                style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700, color: AppColors.fg(_ink))),
           ),
           Container(
             padding: EdgeInsets.symmetric(horizontal: 11.w, vertical: 4.h),
             decoration: BoxDecoration(
-              color: count == 0 ? const Color(0xFFF3F1F6) : color.withOpacity(.12),
+              color: AppColors.bg(count == 0 ? const Color(0xFFF3F1F6) : color.withOpacity(.12)),
               borderRadius: BorderRadius.circular(20.r),
             ),
             child: Text(
@@ -187,7 +188,7 @@ class CardStatsSection extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w800,
-                color: count == 0 ? Colors.black45 : color,
+                color: AppColors.fg(count == 0 ? Colors.black45 : color),
               ),
             ),
           ),

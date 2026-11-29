@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
@@ -22,10 +23,10 @@ class MakhdomHome extends StatelessWidget {
         .length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF7552C8),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.bg(const Color(0xFF7552C8)),
+        foregroundColor: AppColors.fg(Colors.white),
         centerTitle: true,
         title: const Text('تفاصيل المخدوم'),
       ),
@@ -47,14 +48,14 @@ class MakhdomHome extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 32.r,
-                    backgroundColor: Colors.white.withOpacity(.18),
-                    child: const Icon(Icons.person_rounded, color: Colors.white, size: 34),
+                    backgroundColor: AppColors.bg(Colors.white.withOpacity(.18)),
+                    child: Icon(Icons.person_rounded, color: AppColors.fg(Colors.white), size: 34),
                   ),
                   SizedBox(height: 10.h),
                   Text(userData.name, textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white, fontSize: 20.sp, fontWeight: FontWeight.w800)),
+                      style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 20.sp, fontWeight: FontWeight.w800)),
                   SizedBox(height: 5.h),
-                  Text('كود التسجيل: ${userData.code}', style: TextStyle(color: Colors.white70, fontSize: 12.sp)),
+                  Text('كود التسجيل: ${userData.code}', style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 12.sp)),
                 ],
               ),
             ),
@@ -105,33 +106,33 @@ class MakhdomHome extends StatelessWidget {
 
   Widget _sectionTitle(String title) => Padding(
     padding: EdgeInsets.only(bottom: 9.h),
-    child: Text(title, style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: const Color(0xFF302942))),
+    child: Text(title, style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppColors.fg(const Color(0xFF302942)))),
   );
 
   Widget _detailCard(List<Widget> children) => Container(
     padding: EdgeInsets.all(15.r),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17.r)),
+    decoration: BoxDecoration(color: AppColors.bg(Colors.white), borderRadius: BorderRadius.circular(17.r)),
     child: Column(children: children),
   );
 
   Widget _detailRow(IconData icon, String label, String value) => Padding(
     padding: EdgeInsets.symmetric(vertical: 8.h),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, size: 19.sp, color: const Color(0xFF7552C8)),
+      Icon(icon, size: 19.sp, color: AppColors.fg(const Color(0xFF7552C8))),
       SizedBox(width: 9.w),
-      SizedBox(width: 92.w, child: Text(label, style: TextStyle(fontSize: 11.sp, color: Colors.black54))),
-      Expanded(child: Text(value, style: TextStyle(fontSize: 12.sp, color: const Color(0xFF302942), fontWeight: FontWeight.w600))),
+      SizedBox(width: 92.w, child: Text(label, style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54)))),
+      Expanded(child: Text(value, style: TextStyle(fontSize: 12.sp, color: AppColors.fg(const Color(0xFF302942)), fontWeight: FontWeight.w600))),
     ]),
   );
 
   Widget _statCard(String label, String value, IconData icon, Color color) => Container(
     padding: EdgeInsets.all(10.r),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16.r), border: Border.all(color: color.withOpacity(.13))),
+    decoration: BoxDecoration(color: AppColors.bg(Colors.white), borderRadius: BorderRadius.circular(16.r), border: Border.all(color: AppColors.line(color.withOpacity(.13)))),
     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Container(width: 34.r, height: 34.r, decoration: BoxDecoration(color: color.withOpacity(.10), borderRadius: BorderRadius.circular(11.r)), child: Icon(icon, color: color, size: 19.sp)),
+      Container(width: 34.r, height: 34.r, decoration: BoxDecoration(color: AppColors.bg(color.withOpacity(.10)), borderRadius: BorderRadius.circular(11.r)), child: Icon(icon, color: AppColors.fg(color), size: 19.sp)),
       SizedBox(height: 6.h),
-      Text(value, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w900, color: const Color(0xFF302942))),
-      Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.sp, color: Colors.black54)),
+      Text(value, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.w900, color: AppColors.fg(const Color(0xFF302942)))),
+      Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.sp, color: AppColors.fg(Colors.black54))),
     ]),
   );
 }

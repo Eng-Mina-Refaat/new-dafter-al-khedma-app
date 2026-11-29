@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -62,9 +63,9 @@ class AddEditStudentsScreenState extends State<AddEditStudentsScreen> {
       });
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('⚠️ يجب إبقاء مخدوم واحد على الأقل'),
-          backgroundColor: Colors.amber,
+          backgroundColor: AppColors.bg(Colors.amber),
         ),
       );
     }
@@ -76,9 +77,9 @@ class AddEditStudentsScreenState extends State<AddEditStudentsScreen> {
 
     if (students.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('⚠️ يجب إضافة مخدوم واحد على الأقل'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.bg(Colors.red),
         ),
       );
       return;
@@ -86,9 +87,9 @@ class AddEditStudentsScreenState extends State<AddEditStudentsScreen> {
 
     if (!isValid) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('⚠️ يرجى التأكد من إدخال الاسم '),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.bg(Colors.red),
         ),
       );
       return;
@@ -101,9 +102,9 @@ class AddEditStudentsScreenState extends State<AddEditStudentsScreen> {
           .read<StudentCubit>()
           .updateStudent(widget.classId, students.first);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('✅ تم تحديث المخدوم بنجاح'),
-          backgroundColor: Color(0xFF82ad2e),
+          backgroundColor: AppColors.bg(Color(0xFF82ad2e)),
         ),
       );
     } else {
@@ -112,7 +113,7 @@ class AddEditStudentsScreenState extends State<AddEditStudentsScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('✅ تم إضافة ${students.length} مخدوم بنجاح'),
-          backgroundColor: Color(0xFF82ad2e),
+          backgroundColor: AppColors.bg(Color(0xFF82ad2e)),
         ),
       );
     }
@@ -123,12 +124,12 @@ class AddEditStudentsScreenState extends State<AddEditStudentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF7552C8),
+        backgroundColor: AppColors.bg(const Color(0xFF7552C8)),
         centerTitle: true,
         elevation: 2,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.fg(Colors.white),
         title: Text(
           isEditMode ? 'تعديل المخدوم' : 'إضافة مخدومين',
           style: TextStyle(
@@ -143,7 +144,7 @@ class AddEditStudentsScreenState extends State<AddEditStudentsScreen> {
           ? Center(
               child: Text(
                 'مفيش مخدومين للإضافة',
-                style: TextStyle(color: Colors.black54, fontSize: 16.sp),
+                style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 16.sp),
               ),
             )
           : ListView.builder(
@@ -160,9 +161,9 @@ class AddEditStudentsScreenState extends State<AddEditStudentsScreen> {
                       icon: const Icon(Icons.person_add_alt_1_rounded),
                       label: const Text('إضافة مخدوم آخر'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF7552C8),
-                        side: const BorderSide(
-                            color: Color(0xFFB8A8E0), width: 1.4),
+                        foregroundColor: AppColors.fg(const Color(0xFF7552C8)),
+                        side: BorderSide(
+                            color: AppColors.line(Color(0xFFB8A8E0)), width: 1.4),
                         padding: EdgeInsets.symmetric(vertical: 14.h),
                         textStyle: TextStyle(
                             fontSize: 14.sp, fontWeight: FontWeight.bold),
@@ -190,7 +191,7 @@ class AddEditStudentsScreenState extends State<AddEditStudentsScreen> {
       bottomNavigationBar: Container(
         padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 10.h),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.bg(Colors.white),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(.08),
@@ -213,8 +214,8 @@ class AddEditStudentsScreenState extends State<AddEditStudentsScreen> {
                       ? 'حفظ ${students.length} مخدومين'
                       : 'حفظ المخدوم')),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF82AD2E),
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.bg(const Color(0xFF82AD2E)),
+                foregroundColor: AppColors.fg(Colors.white),
                 textStyle:
                     TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
                 shape: RoundedRectangleBorder(
@@ -328,7 +329,7 @@ class _StudentInputFieldState extends State<StudentInputField> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.white,
+      color: AppColors.bg(Colors.white),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
       elevation: 4,
       child: Padding(
@@ -343,8 +344,8 @@ class _StudentInputFieldState extends State<StudentInputField> {
                 Row(
                   children: [
                     CircleAvatar(
-                      backgroundColor: const Color(0xFF7552C8),
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.bg(const Color(0xFF7552C8)),
+                      foregroundColor: AppColors.fg(Colors.white),
                       radius: 14.r,
                       child: Text(
                         '${widget.studentNumber}',
@@ -362,7 +363,7 @@ class _StudentInputFieldState extends State<StudentInputField> {
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
-                        color: Colors.black87,
+                        color: AppColors.fg(Colors.black87),
                       ),
                     ),
                   ],
@@ -371,7 +372,7 @@ class _StudentInputFieldState extends State<StudentInputField> {
                   children: [
                     if (!widget.isEditMode && widget.totalStudents > 1)
                       IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
+                        icon: Icon(Icons.delete, color: AppColors.fg(Colors.red)),
                         onPressed: widget.onRemove,
                         tooltip: 'حذف المخدوم',
                         padding: EdgeInsets.zero,
@@ -382,7 +383,7 @@ class _StudentInputFieldState extends State<StudentInputField> {
                     IconButton(
                       icon: Icon(
                         isExpanded ? Icons.expand_less : Icons.expand_more,
-                        color: Colors.blue,
+                        color: AppColors.fg(Colors.blue),
                       ),
                       onPressed: () {
                         setState(() {
@@ -468,26 +469,26 @@ class _StudentInputFieldState extends State<StudentInputField> {
       maxLength: maxLength,
       maxLines: maxLines,
       onChanged: onChanged,
-      style: const TextStyle(color: Colors.black),
+      style: TextStyle(color: AppColors.fg(Colors.black)),
       decoration: InputDecoration(
-        fillColor: Colors.grey.shade50,
+        fillColor: AppColors.bg(Colors.grey.shade50),
         filled: true,
         labelText: isRequired ? label : label,
         hintText: hint,
-        prefixIcon: Icon(icon, color: const Color(0xFF7552C8)),
+        prefixIcon: Icon(icon, color: AppColors.fg(const Color(0xFF7552C8))),
         labelStyle: TextStyle(
-          color: Colors.black87,
+          color: AppColors.fg(Colors.black87),
           fontWeight: FontWeight.w500,
           fontSize: 14.sp,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11.r),
-          borderSide: const BorderSide(color: Colors.grey),
+          borderSide: BorderSide(color: AppColors.line(Colors.grey)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11.r),
-          borderSide: const BorderSide(
-            color: Color(0xFF7552C8),
+          borderSide: BorderSide(
+            color: AppColors.line(Color(0xFF7552C8)),
             width: 2,
           ),
         ),
@@ -509,32 +510,32 @@ class _StudentInputFieldState extends State<StudentInputField> {
       controller: controller,
       readOnly: true,
       onTap: () => _selectDate(context),
-      style: const TextStyle(color: Colors.black),
+      style: TextStyle(color: AppColors.fg(Colors.black)),
       decoration: InputDecoration(
-        fillColor: Colors.grey.shade50,
+        fillColor: AppColors.bg(Colors.grey.shade50),
         filled: true,
         labelText: label,
         hintText: hint,
         prefixIcon:
-            const Icon(Icons.cake, color: Color(0xFF7552C8)),
+            Icon(Icons.cake, color: AppColors.fg(Color(0xFF7552C8))),
         suffixIcon: IconButton(
-          icon: const Icon(Icons.calendar_today,
-              color: Color(0xFF7552C8)),
+          icon: Icon(Icons.calendar_today,
+              color: AppColors.fg(Color(0xFF7552C8))),
           onPressed: () => _selectDate(context),
         ),
         labelStyle: TextStyle(
-          color: Colors.black87,
+          color: AppColors.fg(Colors.black87),
           fontWeight: FontWeight.w500,
           fontSize: 14.sp,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11.r),
-          borderSide: const BorderSide(color: Colors.grey),
+          borderSide: BorderSide(color: AppColors.line(Colors.grey)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11.r),
-          borderSide: const BorderSide(
-            color: Color(0xFF7552C8),
+          borderSide: BorderSide(
+            color: AppColors.line(Color(0xFF7552C8)),
             width: 2,
           ),
         ),

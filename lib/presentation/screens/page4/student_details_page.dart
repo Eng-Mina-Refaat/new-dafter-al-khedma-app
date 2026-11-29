@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/business_logic/student_cubit/student_cubit.dart';
 import 'package:absence_management/core/app_theme.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -61,7 +62,7 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: Icon(icon, color: color, size: 30),
+        icon: Icon(icon, color: AppColors.fg(color), size: 30),
         title: Text(title, textAlign: TextAlign.center),
         content: Text(message, textAlign: TextAlign.center),
         actionsAlignment: MainAxisAlignment.center,
@@ -71,7 +72,7 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: color),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.bg(color)),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(action),
           ),
@@ -140,7 +141,7 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
   Widget _manageButton(
       IconData icon, String label, Color color, VoidCallback onTap) {
     return Material(
-      color: color.withOpacity(.08),
+      color: AppColors.bg(color.withOpacity(.08)),
       borderRadius: BorderRadius.circular(13),
       child: InkWell(
         onTap: onTap,
@@ -149,12 +150,12 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: color.withOpacity(.22)),
+            border: Border.all(color: AppColors.line(color.withOpacity(.22))),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: color, size: 21.sp),
+              Icon(icon, color: AppColors.fg(color), size: 21.sp),
               const SizedBox(height: 4),
               Text(
                 label,
@@ -162,7 +163,7 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: color, fontSize: 10.5.sp, fontWeight: FontWeight.w800),
+                    color: AppColors.fg(color), fontSize: 10.5.sp, fontWeight: FontWeight.w800),
               ),
             ],
           ),
@@ -176,21 +177,21 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF9FD),
+        color: AppColors.bg(const Color(0xFFFAF9FD)),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Icon(Icons.tune_rounded, color: AppTheme.primaryDark, size: 18.sp),
+            Icon(Icons.tune_rounded, color: AppColors.fg(AppTheme.primaryDark), size: 18.sp),
             const SizedBox(width: 7),
             Text('إدارة المخدوم',
                 style: TextStyle(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF302942))),
+                    color: AppColors.fg(const Color(0xFF302942)))),
           ]),
           const SizedBox(height: 10),
           Row(children: [
@@ -226,8 +227,8 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
       builder: (sheetContext) => Container(
         constraints: BoxConstraints(maxHeight: MediaQuery.of(sheetContext).size.height * .88),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: AppColors.bg(Colors.white),
           borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
         ),
         child: SafeArea(
@@ -236,14 +237,14 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Center(child: Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(8)))),
+                Center(child: Container(width: 42, height: 4, decoration: BoxDecoration(color: AppColors.bg(Colors.black12), borderRadius: BorderRadius.circular(8)))),
                 const SizedBox(height: 18),
                 Row(children: [
-                  CircleAvatar(radius: 25, backgroundColor: AppTheme.primary.withOpacity(.12), child: Text(student.name.trim().isEmpty ? '؟' : student.name.trim()[0], style: TextStyle(color: AppTheme.primaryDark, fontWeight: FontWeight.bold, fontSize: 20.sp))),
+                  CircleAvatar(radius: 25, backgroundColor: AppColors.bg(AppTheme.primary.withOpacity(.12)), child: Text(student.name.trim().isEmpty ? '؟' : student.name.trim()[0], style: TextStyle(color: AppColors.fg(AppTheme.primaryDark), fontWeight: FontWeight.bold, fontSize: 20.sp))),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(student.name, style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold)),
-                    Text('كود المخدوم: ${student.code.isEmpty ? 'غير محدد' : student.code}', style: TextStyle(color: Colors.black54, fontSize: 12.sp)),
+                    Text('كود المخدوم: ${student.code.isEmpty ? 'غير محدد' : student.code}', style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 12.sp)),
                   ])),
                 ]),
                 const SizedBox(height: 18),
@@ -295,19 +296,19 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
   Widget _readOnlyRow(IconData icon, String label, String value) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, color: AppTheme.primary, size: 19),
+      Icon(icon, color: AppColors.fg(AppTheme.primary), size: 19),
       const SizedBox(width: 9),
-      SizedBox(width: 105, child: Text(label, style: TextStyle(color: Colors.black54, fontSize: 12.sp))),
+      SizedBox(width: 105, child: Text(label, style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 12.sp))),
       Expanded(child: Text(value, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13.sp))),
     ]),
   );
 
   Widget _readOnlyMetric(String label, String value, IconData icon) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-    decoration: BoxDecoration(color: AppTheme.primary.withOpacity(.08), borderRadius: BorderRadius.circular(13)),
+    decoration: BoxDecoration(color: AppColors.bg(AppTheme.primary.withOpacity(.08)), borderRadius: BorderRadius.circular(13)),
     child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 17, color: AppTheme.primaryDark), const SizedBox(width: 6),
-      Text('$label: ', style: TextStyle(fontSize: 11.sp, color: Colors.black54)),
+      Icon(icon, size: 17, color: AppColors.fg(AppTheme.primaryDark)), const SizedBox(width: 6),
+      Text('$label: ', style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54))),
       Text(value, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold)),
     ]),
   );
@@ -348,7 +349,7 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
         centerTitle: true,
         title: Text(
@@ -404,9 +405,9 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
                   child: Row(
                     children: [
                       Expanded(child: _summaryItem('إجمالي المخدومين', '${students.length}', Icons.groups_rounded)),
-                      Container(width: 1, height: 48, color: Colors.white24),
+                      Container(width: 1, height: 48, color: AppColors.bg(Colors.white24)),
                       Expanded(child: _summaryItem('إجمالي النقاط', '$totalPoints', Icons.stars_rounded)),
-                      Container(width: 1, height: 48, color: Colors.white24),
+                      Container(width: 1, height: 48, color: AppColors.bg(Colors.white24)),
                       Expanded(child: _summaryItem('تحذيرات', '$warningStudents', Icons.warning_amber_rounded)),
                     ],
                   ),
@@ -431,7 +432,7 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
                             icon: const Icon(Icons.close_rounded),
                           ),
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: AppColors.bg(Colors.white),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
                       borderSide: BorderSide.none,
@@ -476,14 +477,14 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
   Widget _summaryItem(String label, String value, IconData icon) {
     return Column(
       children: [
-        Icon(icon, color: Colors.white70, size: 21),
+        Icon(icon, color: AppColors.fg(Colors.white70), size: 21),
         const SizedBox(height: 5),
         Text(value,
             style: TextStyle(
-                color: Colors.white, fontSize: 20.sp, fontWeight: FontWeight.w800)),
+                color: AppColors.fg(Colors.white), fontSize: 20.sp, fontWeight: FontWeight.w800)),
         Text(label,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white70, fontSize: 11.sp)),
+            style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 11.sp)),
       ],
     );
   }
@@ -496,15 +497,15 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
         label: Text(label),
         selected: selected,
         onSelected: (_) => setState(() => selectedFilter = label),
-        selectedColor: AppTheme.primary.withValues(alpha: .14),
+        selectedColor: AppColors.bg(AppTheme.primary.withValues(alpha: .14)),
         labelStyle: TextStyle(
-          color: selected ? AppTheme.primaryDark : Colors.black87,
+          color: AppColors.fg(selected ? AppTheme.primaryDark : Colors.black87),
           fontWeight: selected ? FontWeight.bold : FontWeight.w500,
         ),
         side: BorderSide(
-          color: selected ? AppTheme.primary.withValues(alpha: .4) : const Color(0xFFE8E4EF),
+          color: AppColors.line(selected ? AppTheme.primary.withValues(alpha: .4) : const Color(0xFFE8E4EF)),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.bg(Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
       ),
     );
@@ -515,9 +516,9 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
     final initial = student.name.trim().isEmpty ? '؟' : student.name.trim()[0];
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFFEDEAF3)),
+        border: Border.all(color: AppColors.line(const Color(0xFFEDEAF3))),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(.035),
@@ -537,10 +538,10 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
               children: [
                 CircleAvatar(
                   radius: 25,
-                  backgroundColor: AppTheme.primary.withOpacity(.11),
+                  backgroundColor: AppColors.bg(AppTheme.primary.withOpacity(.11)),
                   child: Text(initial,
                       style: TextStyle(
-                          color: AppTheme.primaryDark,
+                          color: AppColors.fg(AppTheme.primaryDark),
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold)),
                 ),
@@ -557,7 +558,7 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
                       const SizedBox(height: 5),
                       Text('كود التسجيل: ${student.code.isEmpty ? 'غير محدد' : student.code}',
                           style: TextStyle(
-                              color: Colors.black54, fontSize: 12.sp)),
+                              color: AppColors.fg(Colors.black54), fontSize: 12.sp)),
                     ],
                   ),
                 ),
@@ -585,14 +586,14 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.notes_rounded, size: 17, color: Colors.black45),
+                  Icon(Icons.notes_rounded, size: 17, color: AppColors.fg(Colors.black45)),
                   const SizedBox(width: 7),
                   Expanded(
                     child: Text(student.details,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            color: Colors.black54, fontSize: 12.sp, height: 1.4)),
+                            color: AppColors.fg(Colors.black54), fontSize: 12.sp, height: 1.4)),
                   ),
                 ],
               ),
@@ -627,13 +628,13 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
   Widget _detailLine(IconData icon, String value) {
     return Row(
       children: [
-        Icon(icon, size: 17, color: AppTheme.primary),
+        Icon(icon, size: 17, color: AppColors.fg(AppTheme.primary)),
         const SizedBox(width: 7),
         Flexible(
           child: Text(value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Colors.black54, fontSize: 12.sp)),
+              style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 12.sp)),
         ),
       ],
     );
@@ -644,17 +645,17 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
-        color: background,
+        color: AppColors.bg(background),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: foreground),
+          Icon(icon, size: 14, color: AppColors.fg(foreground)),
           const SizedBox(width: 4),
           Text(label,
               style: TextStyle(
-                  color: foreground, fontSize: 11.sp, fontWeight: FontWeight.bold)),
+                  color: AppColors.fg(foreground), fontSize: 11.sp, fontWeight: FontWeight.bold)),
         ],
       ),
     );
@@ -668,12 +669,12 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.person_search_rounded,
-                size: 58, color: AppTheme.primary.withOpacity(.45)),
+                size: 58, color: AppColors.fg(AppTheme.primary.withOpacity(.45))),
             const SizedBox(height: 12),
             Text(message,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: Colors.black54, fontWeight: FontWeight.w600)),
+                    color: AppColors.fg(Colors.black54), fontWeight: FontWeight.w600)),
           ],
         ),
       ),

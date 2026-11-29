@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:absence_management/core/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -62,21 +63,21 @@ class ChangePasswordPageState extends State<ChangePasswordPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
           centerTitle: true,
-          backgroundColor: const Color(0xFF7552C8),
+          backgroundColor: AppColors.bg(const Color(0xFF7552C8)),
           title: Text(
             'تغيير كلمة المرور',
             style: TextStyle(
                 fontSize: 20.sp,
-                color: Colors.white,
+                color: AppColors.fg(Colors.white),
                 fontWeight: FontWeight.bold),
           )),
       body: Card(
         margin: EdgeInsets.all(15.r),
         elevation: 5,
-        color: Color(0xFF82ad2e),
+        color: AppColors.bg(Color(0xFF82ad2e)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.start,
@@ -87,7 +88,7 @@ class ChangePasswordPageState extends State<ChangePasswordPage> {
                 controller: _oldPasswordController,
                 decoration: InputDecoration(
                     labelText: 'كلمة المرور الحالية',
-                    fillColor: Colors.white,
+                    fillColor: AppColors.bg(Colors.white),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
@@ -99,19 +100,19 @@ class ChangePasswordPageState extends State<ChangePasswordPage> {
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide:
-                          const BorderSide(color: Color(0xFF82ad2e), width: 2),
+                          BorderSide(color: AppColors.line(Color(0xFF82ad2e)), width: 2),
                     ),
                     errorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Colors.red, width: 2),
+                      borderSide: BorderSide(color: AppColors.line(Colors.red), width: 2),
                     ),
                     focusedErrorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Colors.red, width: 2),
+                      borderSide: BorderSide(color: AppColors.line(Colors.red), width: 2),
                     ),
-                    errorStyle: const TextStyle(
-                      color: Colors
-                          .white, // لون نص الخطأ أبيض ليظهر على الخلفية الأرجوانية
+                    errorStyle: TextStyle(
+                      color: AppColors.fg(Colors
+                          .white), // لون نص الخطأ أبيض ليظهر على الخلفية الأرجوانية
                       fontWeight: FontWeight.bold,
                     ),
                     contentPadding: const EdgeInsets.symmetric(
@@ -126,7 +127,7 @@ class ChangePasswordPageState extends State<ChangePasswordPage> {
                 controller: _newPasswordController,
                 decoration: InputDecoration(
                     labelText: 'كلمة المرور الجديدة',
-                    fillColor: Colors.white,
+                    fillColor: AppColors.bg(Colors.white),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
@@ -138,19 +139,19 @@ class ChangePasswordPageState extends State<ChangePasswordPage> {
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide:
-                          const BorderSide(color: Color(0xFF82ad2e), width: 2),
+                          BorderSide(color: AppColors.line(Color(0xFF82ad2e)), width: 2),
                     ),
                     errorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Colors.red, width: 2),
+                      borderSide: BorderSide(color: AppColors.line(Colors.red), width: 2),
                     ),
                     focusedErrorBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Colors.red, width: 2),
+                      borderSide: BorderSide(color: AppColors.line(Colors.red), width: 2),
                     ),
-                    errorStyle: const TextStyle(
-                      color: Colors
-                          .white, // لون نص الخطأ أبيض ليظهر على الخلفية الأرجوانية
+                    errorStyle: TextStyle(
+                      color: AppColors.fg(Colors
+                          .white), // لون نص الخطأ أبيض ليظهر على الخلفية الأرجوانية
                       fontWeight: FontWeight.bold,
                     ),
                     contentPadding: const EdgeInsets.symmetric(

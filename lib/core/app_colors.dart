@@ -1,0 +1,86 @@
+import 'package:absence_management/core/appearance.dart';
+import 'package:flutter/material.dart';
+
+/// ألوان الوضع الليلي.
+///
+/// كل الصفحات بتمرّر ألوانها من هنا:
+/// - [bg]: الخلفيات (الأبيض والألوان الفاتحة بتبقى غامقة، والألوان القوية زي
+///   البنفسجي والأخضر بتفضل زي ما هي).
+/// - [fg]: الكلام والأيقونات (الغامق بيبقى فاتح علشان يتقري على الخلفية الغامقة،
+///   والأبيض بيفضل أبيض).
+/// - [line]: الحدود والفواصل.
+/// في الوضع العادي كل الدوال بترجّع اللون زي ما هو بالظبط.
+class AppColors {
+  AppColors._();
+
+  static bool get dark => AppearanceSettings.instance.darkMode;
+
+  // ألوان الوضع الليلي الأساسية
+  static const Color nightBackground = Color(0xFF15131B);
+  static const Color nightCard = Color(0xFF211E2A);
+  static const Color nightField = Color(0xFF282433);
+  static const Color nightLine = Color(0xFF34303F);
+  static const Color nightText = Color(0xFFECE8F6);
+
+  static final Map<int, Color> _bgCache = {};
+  static final Map<int, Color> _fgCache = {};
+  static final Map<int, Color> _lineCache = {};
+
+  static double _lum(Color c) => c.computeLuminance();
+
+  /// خلفية: الفاتح → غامق (بنفس لونه لو ملوّن)، والباقي زي ما هو.
+  static Color? bg(Color? c) {
+    if (c == null || !dark) return c;
+    if (c.a < .9) return c; // طبقة شفافة فوق لون (زي الأبيض الشفاف على البنفسجي)
+    return _bgCache.putIfAbsent(c.toARGB32(), () {
+      if (_lum(c) < .62) return c; // لون قوي (زرار/هيدر): يفضل زي ما هو
+      final hsl = HSLColor.fromColor(c);
+      if (hsl.saturation < .12 || hsl.lightness > .985) {
+        // أبيض/رمادي فاتح: الأبيض الصافي = كارت، والرمادي الفاتح = خلفية الصفحة
+        return hsl.lightness > .985 ? nightCard : nightBackground;
+      }
+      // لون فاتح ملوّن (شيبس، خلفيات حالة): نسخة غامقة من نفس اللون
+      return hsl
+          .withSaturation((hsl.saturation * .45).clamp(.12, .38))
+          .withLightness(.19)
+          .toColor()
+          .withValues(alpha: c.a);
+    });
+  }
+
+  /// كلام وأيقونات: الغامق → فاتح بنفس لونه، والفاتح زي ما هو.
+  static Color? fg(Color? c) {
+    if (c == null || !dark) return c;
+    return _fgCache.putIfAbsent(c.toARGB32(), () {
+      if (_lum(c) > .42) return c; // فاتح أصلًا (أبيض، أصفر...)
+      final hsl = HSLColor.fromColor(c);
+      if (hsl.saturation < .12) {
+        // أسود/رمادي غامق (Colors.black54 مثلًا) → أبيض بنفس الشفافية
+        return nightText.withValues(alpha: c.a);
+      }
+      return hsl
+          .withLightness((1 - hsl.lightness).clamp(.72, .86))
+          .withSaturation(hsl.saturation.clamp(0, .75))
+          .toColor()
+          .withValues(alpha: c.a);
+    });
+  }
+
+  /// حدود وفواصل: الفاتح → خط غامق هادي.
+  static Color line(Color c) {
+    if (!dark) return c;
+    if (c.a < .5) return c;
+    return _lineCache.putIfAbsent(c.toARGB32(), () {
+      if (_lum(c) < .55) return c;
+      final hsl = HSLColor.fromColor(c);
+      if (hsl.saturation < .12) return nightLine;
+      return hsl
+          .withSaturation((hsl.saturation * .4).clamp(.1, .3))
+          .withLightness(.27)
+          .toColor();
+    });
+  }
+
+  /// زي [line] بس بيقبل null (للفواصل Divider).
+  static Color? lineN(Color? c) => c == null ? null : line(c);
+}

@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/honor_board.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:flutter/material.dart';
@@ -62,10 +63,10 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
         current?.badgesOf(widget.student.id) ?? const <String>[];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
-        backgroundColor: _purple,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.bg(_purple),
+        foregroundColor: AppColors.fg(Colors.white),
         centerTitle: true,
         title: const Text('لوحة الشرف'),
       ),
@@ -95,19 +96,19 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
                           children: [
                             Text('أبطال شهر ${_months[now.month - 1]}',
                                 style: TextStyle(
-                                    color: Colors.white,
+                                    color: AppColors.fg(Colors.white),
                                     fontSize: 20.sp,
                                     fontWeight: FontWeight.w900)),
                             SizedBox(height: 4.h),
                             Text('أعلى 5 نقاط في الفصل الشهر ده',
                                 style: TextStyle(
-                                    color: Colors.white.withOpacity(.92),
+                                    color: AppColors.fg(Colors.white.withOpacity(.92)),
                                     fontSize: 12.sp)),
                           ],
                         ),
                       ),
                       Icon(Icons.emoji_events_rounded,
-                          color: Colors.white, size: 46.sp),
+                          color: AppColors.fg(Colors.white), size: 46.sp),
                     ]),
                   ),
                   SizedBox(height: 16.h),
@@ -123,32 +124,32 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
                         style: TextStyle(
                             fontSize: 16.sp,
                             fontWeight: FontWeight.w900,
-                            color: _ink)),
+                            color: AppColors.fg(_ink))),
                     SizedBox(height: 4.h),
                     Text('أول واحد خلّص كل مسابقة الشهر ده بياخد شارة «أول واحد حل المسابقة».',
-                        style: TextStyle(fontSize: 11.5.sp, color: Colors.black54)),
+                        style: TextStyle(fontSize: 11.5.sp, color: AppColors.fg(Colors.black54))),
                     SizedBox(height: 8.h),
                     for (final w in current!.competitionWinners)
                       Container(
                         margin: EdgeInsets.only(bottom: 7.h),
                         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
                         decoration: BoxDecoration(
-                          color: w.studentId == widget.student.id
+                          color: AppColors.bg(w.studentId == widget.student.id
                               ? const Color(0xFFE8F0FC)
-                              : Colors.white,
+                              : Colors.white),
                           borderRadius: BorderRadius.circular(14.r),
-                          border: Border.all(color: const Color(0xFFECE8F4)),
+                          border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
                         ),
                         child: Row(children: [
                           Icon(Icons.bolt_rounded,
-                              color: const Color(0xFF3D7BD9), size: 22.sp),
+                              color: AppColors.fg(const Color(0xFF3D7BD9)), size: 22.sp),
                           SizedBox(width: 8.w),
                           Expanded(
                             child: Text('«${w.title}»',
                                 style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 12.5.sp,
-                                    color: _ink)),
+                                    color: AppColors.fg(_ink))),
                           ),
                           Text(
                               w.studentId == widget.student.id
@@ -157,7 +158,7 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
                               style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 12.5.sp,
-                                  color: const Color(0xFF3D7BD9))),
+                                  color: AppColors.fg(const Color(0xFF3D7BD9)))),
                         ]),
                       ),
                   ],
@@ -166,10 +167,10 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
                       style: TextStyle(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w900,
-                          color: _ink)),
+                          color: AppColors.fg(_ink))),
                   SizedBox(height: 4.h),
                   Text('الشارات اللي حصلت عليها منوّرة، والباقي لسه قدامك تكسبه.',
-                      style: TextStyle(fontSize: 11.5.sp, color: Colors.black54)),
+                      style: TextStyle(fontSize: 11.5.sp, color: AppColors.fg(Colors.black54))),
                   SizedBox(height: 10.h),
                   GridView.count(
                     crossAxisCount: 2,
@@ -192,13 +193,13 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
   Widget _note(String text) => Container(
         padding: EdgeInsets.all(16.r),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.bg(Colors.white),
           borderRadius: BorderRadius.circular(16.r),
         ),
         child: Text(text,
             textAlign: TextAlign.center,
             style: TextStyle(
-                color: Colors.black54, fontSize: 13.sp, height: 1.6)),
+                color: AppColors.fg(Colors.black54), fontSize: 13.sp, height: 1.6)),
       );
 
   Widget _entryTile(HonorEntry e) {
@@ -214,10 +215,10 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
       margin: EdgeInsets.only(bottom: 9.h),
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 11.h),
       decoration: BoxDecoration(
-        color: isMe ? const Color(0xFFF1EBFF) : Colors.white,
+        color: AppColors.bg(isMe ? const Color(0xFFF1EBFF) : Colors.white),
         borderRadius: BorderRadius.circular(18.r),
         border: Border.all(
-            color: isMe ? const Color(0xFFB79EF0) : const Color(0xFFECE8F4),
+            color: AppColors.line(isMe ? const Color(0xFFB79EF0) : const Color(0xFFECE8F4)),
             width: isMe ? 1.6 : 1),
       ),
       child: Row(children: [
@@ -225,10 +226,10 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
           width: 40.r,
           height: 40.r,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: medal, shape: BoxShape.circle),
+          decoration: BoxDecoration(color: AppColors.bg(medal), shape: BoxShape.circle),
           child: Text('${e.rank}',
               style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.fg(Colors.white),
                   fontWeight: FontWeight.w900,
                   fontSize: 17.sp)),
         ),
@@ -241,14 +242,14 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
                   style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 14.sp,
-                      color: _ink)),
+                      color: AppColors.fg(_ink))),
               if (badges.isNotEmpty)
                 Padding(
                   padding: EdgeInsets.only(top: 3.h),
                   child: Wrap(spacing: 4.w, children: [
                     for (final k in badges)
                       if (HonorBadge.byKey(k) case final b?)
-                        Icon(b.icon, size: 16.sp, color: b.color),
+                        Icon(b.icon, size: 16.sp, color: AppColors.fg(b.color)),
                   ]),
                 ),
             ],
@@ -258,9 +259,9 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
             style: TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 18.sp,
-                color: _purple)),
+                color: AppColors.fg(_purple))),
         SizedBox(width: 3.w),
-        Text('نقطة', style: TextStyle(fontSize: 11.sp, color: Colors.black45)),
+        Text('نقطة', style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45))),
       ]),
     );
   }
@@ -268,30 +269,30 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
   Widget _badgeCard(HonorBadge b, {required bool earned}) => Container(
         padding: EdgeInsets.all(12.r),
         decoration: BoxDecoration(
-          color: earned ? b.color.withOpacity(.12) : Colors.white,
+          color: AppColors.bg(earned ? b.color.withOpacity(.12) : Colors.white),
           borderRadius: BorderRadius.circular(18.r),
           border: Border.all(
-              color: earned ? b.color : const Color(0xFFECE8F4),
+              color: AppColors.line(earned ? b.color : const Color(0xFFECE8F4)),
               width: earned ? 1.6 : 1),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(earned ? b.icon : Icons.lock_outline_rounded,
-                size: 30.sp, color: earned ? b.color : Colors.black26),
+                size: 30.sp, color: AppColors.fg(earned ? b.color : Colors.black26)),
             SizedBox(height: 6.h),
             Text(b.label,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 12.sp,
-                    color: earned ? _ink : Colors.black45)),
+                    color: AppColors.fg(earned ? _ink : Colors.black45))),
             SizedBox(height: 3.h),
             Text(b.description,
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 10.sp, color: Colors.black45)),
+                style: TextStyle(fontSize: 10.sp, color: AppColors.fg(Colors.black45))),
           ],
         ),
       );

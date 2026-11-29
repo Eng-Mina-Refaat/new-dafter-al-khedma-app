@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -50,7 +51,7 @@ class _AuthBackgroundState extends State<AuthBackground>
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white.withOpacity(opacity),
+          color: AppColors.bg(Colors.white.withOpacity(opacity)),
         ),
       );
 
@@ -173,7 +174,7 @@ class PopInBadge extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(15.r),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.bg(Colors.white),
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
@@ -183,7 +184,7 @@ class PopInBadge extends StatelessWidget {
             ),
           ],
         ),
-        child: Icon(icon, size: size.sp, color: AuthColors.purple),
+        child: Icon(icon, size: size.sp, color: AppColors.fg(AuthColors.purple)),
       ),
     );
   }
@@ -200,7 +201,7 @@ class AuthCard extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(20.r),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(26.r),
         boxShadow: [
           BoxShadow(
@@ -249,7 +250,7 @@ class AuthField extends StatelessWidget {
   OutlineInputBorder _border(Color color, [double width = 1]) =>
       OutlineInputBorder(
         borderRadius: BorderRadius.circular(15.r),
-        borderSide: BorderSide(color: color, width: width),
+        borderSide: BorderSide(color: AppColors.line(color), width: width),
       );
 
   @override
@@ -264,21 +265,21 @@ class AuthField extends StatelessWidget {
       onFieldSubmitted: onSubmitted,
       textAlign: textAlign,
       textDirection: textDirection,
-      style: const TextStyle(
-        color: AuthColors.ink,
+      style: TextStyle(
+        color: AppColors.fg(AuthColors.ink),
         fontWeight: FontWeight.w700,
       ),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: TextStyle(
-          color: Colors.black38,
+          color: AppColors.fg(Colors.black38),
           fontWeight: FontWeight.w500,
           fontSize: 13.sp,
         ),
         counterText: '',
         filled: true,
-        fillColor: AuthColors.fieldFill,
-        prefixIcon: Icon(icon, color: AuthColors.purple, size: 22.sp),
+        fillColor: AppColors.bg(AuthColors.fieldFill),
+        prefixIcon: Icon(icon, color: AppColors.fg(AuthColors.purple), size: 22.sp),
         suffixIcon: suffixIcon,
         contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 15.h),
         border: _border(AuthColors.fieldBorder),
@@ -287,7 +288,7 @@ class AuthField extends StatelessWidget {
         errorBorder: _border(Colors.red.shade400, 1.4),
         focusedErrorBorder: _border(Colors.red.shade400, 1.8),
         errorStyle: TextStyle(
-          color: Colors.red.shade600,
+          color: AppColors.fg(Colors.red.shade600),
           fontWeight: FontWeight.w700,
           fontSize: 11.sp,
         ),
@@ -344,13 +345,13 @@ class _AuthButtonState extends State<AuthButton> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (widget.icon != null) ...[
-                  Icon(widget.icon, color: Colors.white, size: 20.sp),
+                  Icon(widget.icon, color: AppColors.fg(Colors.white), size: 20.sp),
                   SizedBox(width: 8.w),
                 ],
                 Text(
                   widget.label,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.fg(Colors.white),
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w800,
                   ),
@@ -376,9 +377,9 @@ class _AuthButtonState extends State<AuthButton> {
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
                   ),
-            color: widget.outlined ? Colors.white.withOpacity(.12) : null,
+            color: AppColors.bg(widget.outlined ? Colors.white.withOpacity(.12) : null),
             border: widget.outlined
-                ? Border.all(color: Colors.white.withOpacity(.85), width: 1.4)
+                ? Border.all(color: AppColors.line(Colors.white.withOpacity(.85)), width: 1.4)
                 : null,
             boxShadow: widget.outlined
                 ? null

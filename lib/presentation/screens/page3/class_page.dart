@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
 import 'package:absence_management/core/birthdays.dart';
@@ -331,7 +332,7 @@ class _ClassPageState extends State<ClassPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.upload_file_rounded, color: Color(0xFF7552C8)),
+        icon: Icon(Icons.upload_file_rounded, color: AppColors.fg(Color(0xFF7552C8))),
         title: const Text('استيراد المخدومين'),
         content: SizedBox(
           width: double.maxFinite,
@@ -340,7 +341,7 @@ class _ClassPageState extends State<ClassPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('الملف: ${result!.fileName}',
-                  style: const TextStyle(color: Colors.black54, fontSize: 12)),
+                  style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 12)),
               const SizedBox(height: 8),
               Text('سيتم إضافة ${newRows.length} مخدوم جديد إلى الفصل.',
                   style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -348,7 +349,7 @@ class _ClassPageState extends State<ClassPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text('تم تجاهل $skipped اسم مكرر أو مسجل بالفعل.',
-                      style: const TextStyle(color: Colors.deepOrange, fontSize: 12)),
+                      style: TextStyle(color: AppColors.fg(Colors.deepOrange), fontSize: 12)),
                 ),
               const SizedBox(height: 10),
               ConstrainedBox(
@@ -409,7 +410,7 @@ class _ClassPageState extends State<ClassPage> {
     return showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.warning_amber_rounded, color: Color(0xFFD32F2F)),
+        icon: Icon(Icons.warning_amber_rounded, color: AppColors.fg(Color(0xFFD32F2F))),
         title: Text('$option - ${student.name}', textAlign: TextAlign.center),
         content: TextField(
           controller: controller,
@@ -429,7 +430,7 @@ class _ClassPageState extends State<ClassPage> {
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD32F2F)),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.bg(const Color(0xFFD32F2F))),
             onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
             child: const Text('حفظ'),
           ),
@@ -461,7 +462,7 @@ class _ClassPageState extends State<ClassPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.logout_rounded, color: Color(0xFF7552C8)),
+        icon: Icon(Icons.logout_rounded, color: AppColors.fg(Color(0xFF7552C8))),
         title: const Text('الخروج من الفصل'),
         content: const Text(
             'هترجع للصفحة الرئيسية، ولما تحب تدخل الفصل تاني هتكتب كود الفصل.'),
@@ -523,7 +524,7 @@ class _ClassPageState extends State<ClassPage> {
       return Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          backgroundColor: const Color(0xFF7552C8),
+          backgroundColor: AppColors.bg(const Color(0xFF7552C8)),
           centerTitle: true,
           title: const Text('تسجيل الكروت'),
         ),
@@ -534,10 +535,10 @@ class _ClassPageState extends State<ClassPage> {
       length: months.length,
       initialIndex: _initialMonthIndex,
       child: Scaffold(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        backgroundColor: AppColors.bg(Theme.of(context).scaffoldBackgroundColor),
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          backgroundColor: const Color(0xFF7552C8),
+          backgroundColor: AppColors.bg(const Color(0xFF7552C8)),
           centerTitle: true,
           leading: const AppearanceButton(),
           actions: [
@@ -561,8 +562,8 @@ class _ClassPageState extends State<ClassPage> {
               child: TextButton.icon(
                 onPressed: _confirmExit,
                 style: TextButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: Colors.white.withOpacity(.14),
+                  foregroundColor: AppColors.fg(Colors.white),
+                  backgroundColor: AppColors.bg(Colors.white.withOpacity(.14)),
                   padding: EdgeInsets.symmetric(horizontal: 10.w),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                 ),
@@ -577,15 +578,15 @@ class _ClassPageState extends State<ClassPage> {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
                 fontSize: 18.sp,
-                color: Colors.white,
+                color: AppColors.fg(Colors.white),
                 fontWeight: FontWeight.bold),
           ),
           bottom: TabBar(
             indicatorSize: TabBarIndicatorSize.label,
             labelPadding: EdgeInsets.symmetric(horizontal: 12.w),
-            labelColor: Colors.white,
+            labelColor: AppColors.fg(Colors.white),
             tabAlignment: TabAlignment.start,
-            unselectedLabelColor: Colors.white,
+            unselectedLabelColor: AppColors.fg(Colors.white),
             labelStyle: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
             unselectedLabelStyle: TextStyle(fontSize: 15.sp),
             isScrollable: true,
@@ -612,15 +613,15 @@ class _ClassPageState extends State<ClassPage> {
                   ),
                   if (dates.isNotEmpty)
                     Container(
-                      color: Colors.white,
+                      color: AppColors.bg(Colors.white),
                       child: TabBar(
                         indicatorSize: TabBarIndicatorSize.label,
                         labelPadding: EdgeInsets.symmetric(horizontal: 15.w),
                         tabAlignment: TabAlignment.start,
                         isScrollable: true,
                         indicatorColor: const Color(0xFF82ad2e),
-                        labelColor: const Color(0xFF82ad2e),
-                        unselectedLabelColor: Colors.black,
+                        labelColor: AppColors.fg(const Color(0xFF82ad2e)),
+                        unselectedLabelColor: AppColors.fg(Colors.black),
                         tabs: dates.map((date) {
                           DateTime dateTime = DateTime.parse(date);
                           String formattedDate =
@@ -671,11 +672,11 @@ class _ClassPageState extends State<ClassPage> {
                                       padding: EdgeInsets.all(28.r),
                                       child: Column(
                                         children: [
-                                          Icon(Icons.person_search_rounded, size: 42.sp, color: const Color(0xFFB8A8D8)),
+                                          Icon(Icons.person_search_rounded, size: 42.sp, color: AppColors.fg(const Color(0xFFB8A8D8))),
                                           SizedBox(height: 8.h),
                                           Text('لا يوجد مخدومون مطابقون للبحث أو التصفية',
                                               textAlign: TextAlign.center,
-                                              style: TextStyle(color: Colors.black54, fontSize: 12.sp)),
+                                              style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 12.sp)),
                                         ],
                                       ),
                                     );
@@ -702,20 +703,20 @@ class _ClassPageState extends State<ClassPage> {
                                   return Card(
                                     margin: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
                                     elevation: 0,
-                                    color: Colors.white,
+                                    color: AppColors.bg(Colors.white),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(18.r),
                                       side: BorderSide(
-                                        color: hasWarnings
+                                        color: AppColors.line(hasWarnings
                                             ? Colors.red.shade200
-                                            : const Color(0xFFECE8F4),
+                                            : const Color(0xFFECE8F4)),
                                       ),
                                     ),
                                     clipBehavior: Clip.antiAlias,
                                     child: Container(
                                       decoration: BoxDecoration(
                                         border: BorderDirectional(
-                                          start: BorderSide(width: 5, color: statusColor),
+                                          start: BorderSide(width: 5, color: AppColors.line(statusColor)),
                                         ),
                                       ),
                                       child: Theme(
@@ -729,16 +730,16 @@ class _ClassPageState extends State<ClassPage> {
                                           childrenPadding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
                                           leading: CircleAvatar(
                                             radius: 20.r,
-                                            backgroundColor: hasRecordedAttendance
+                                            backgroundColor: AppColors.bg(hasRecordedAttendance
                                                 ? const Color(0xFFEAF6E5)
-                                                : const Color(0xFFF0EDF6),
+                                                : const Color(0xFFF0EDF6)),
                                             child: hasRecordedAttendance
                                                 ? Icon(Icons.check_rounded,
-                                                    color: const Color(0xFF548B2A), size: 21.sp)
+                                                    color: AppColors.fg(const Color(0xFF548B2A)), size: 21.sp)
                                                 : Text(
                                                     student.name.trim().isNotEmpty ? student.name.trim()[0] : '؟',
                                                     style: TextStyle(
-                                                        color: const Color(0xFF6040AD),
+                                                        color: AppColors.fg(const Color(0xFF6040AD)),
                                                         fontSize: 16.sp,
                                                         fontWeight: FontWeight.bold),
                                                   ),
@@ -750,7 +751,7 @@ class _ClassPageState extends State<ClassPage> {
                                             style: TextStyle(
                                                 fontSize: 15.sp,
                                                 fontWeight: FontWeight.w800,
-                                                color: const Color(0xFF302942)),
+                                                color: AppColors.fg(const Color(0xFF302942))),
                                           ),
                                           // سطر واحد مختصر: الحالة • الكروت • النقاط • التحذيرات.
                                           // رقم التليفون والكود وإدارة المخدوم في صفحة "بيانات المخدومين".
@@ -800,9 +801,9 @@ class _ClassPageState extends State<ClassPage> {
                                               width: double.infinity,
                                               padding: EdgeInsets.all(10.r),
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFFFAF9FD),
+                                                color: AppColors.bg(const Color(0xFFFAF9FD)),
                                                 borderRadius: BorderRadius.circular(14.r),
-                                                border: Border.all(color: const Color(0xFFECE8F4)),
+                                                border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
                                               ),
                                               child: _buildAttendanceOptions(student, date, selectedOptions),
                                             ),
@@ -822,8 +823,8 @@ class _ClassPageState extends State<ClassPage> {
                             const Center(child: Text('لا يوجد طلاب.')),
                             ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF82ad2e),
-                                foregroundColor: Colors.white,
+                                backgroundColor: AppColors.bg(const Color(0xFF82ad2e)),
+                                foregroundColor: AppColors.fg(Colors.white),
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(13.r)),
                               ),
@@ -884,14 +885,14 @@ class _ClassPageState extends State<ClassPage> {
                 Row(children: [
                   Container(
                     padding: EdgeInsets.all(10.r),
-                    decoration: BoxDecoration(color: Colors.white.withOpacity(.15), borderRadius: BorderRadius.circular(14.r)),
-                    child: Icon(Icons.groups_rounded, color: Colors.white, size: 25.sp),
+                    decoration: BoxDecoration(color: AppColors.bg(Colors.white.withOpacity(.15)), borderRadius: BorderRadius.circular(14.r)),
+                    child: Icon(Icons.groups_rounded, color: AppColors.fg(Colors.white), size: 25.sp),
                   ),
                   SizedBox(width: 11.w),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('أهلاً بيك في فصل $_classTitle', style: TextStyle(color: Colors.white, fontSize: 17.sp, fontWeight: FontWeight.w800)),
+                    Text('أهلاً بيك في فصل $_classTitle', style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 17.sp, fontWeight: FontWeight.w800)),
                     SizedBox(height: 3.h),
-                    Text(formattedDate, style: TextStyle(color: Colors.white70, fontSize: 11.sp)),
+                    Text(formattedDate, style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 11.sp)),
                   ])),
                 ]),
                 // الكنيسة والاجتماع بس (اسم الفصل ويوم الاجتماع ظاهرين فوق بالفعل)
@@ -912,9 +913,9 @@ class _ClassPageState extends State<ClassPage> {
                 SizedBox(height: 17.h),
                 Row(children: [
                   Expanded(child: _overviewMetric('المخدومين', '${students.length}', Icons.person_rounded)),
-                  Container(width: 1, height: 35.h, color: Colors.white24),
+                  Container(width: 1, height: 35.h, color: AppColors.bg(Colors.white24)),
                   Expanded(child: _overviewMetric('مجموع النقاط', '$totalPoints', Icons.stars_rounded)),
-                  Container(width: 1, height: 35.h, color: Colors.white24),
+                  Container(width: 1, height: 35.h, color: AppColors.bg(Colors.white24)),
                   Expanded(child: _overviewMetric('التحذيرات', '$warningCount', Icons.warning_amber_rounded)),
                 ]),
               ],
@@ -929,31 +930,31 @@ class _ClassPageState extends State<ClassPage> {
           SizedBox(height: 10.h),
           Container(
             padding: EdgeInsets.all(12.r),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13.r), border: Border.all(color: const Color(0xFFECE8F4))),
+            decoration: BoxDecoration(color: AppColors.bg(Colors.white), borderRadius: BorderRadius.circular(13.r), border: Border.all(color: AppColors.line(const Color(0xFFECE8F4)))),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('نسبة الحضور والغياب ${day ?? ''} ${dateTime.day}/${dateTime.month}',
-                    style: TextStyle(fontSize: 12.sp, color: const Color(0xFF302942), fontWeight: FontWeight.w700)),
+                    style: TextStyle(fontSize: 12.sp, color: AppColors.fg(const Color(0xFF302942)), fontWeight: FontWeight.w700)),
                 SizedBox(height: 8.h),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20.r),
                   child: LinearProgressIndicator(
                     value: students.isEmpty ? 0.0 : ratio,
                     minHeight: 10.h,
-                    backgroundColor: students.isEmpty ? const Color(0xFFF0EDF5) : const Color(0xFFF2C4C8),
+                    backgroundColor: AppColors.bg(students.isEmpty ? const Color(0xFFF0EDF5) : const Color(0xFFF2C4C8)),
                     color: const Color(0xFF82AD2E),
                   ),
                 ),
                 SizedBox(height: 7.h),
                 Row(children: [
-                  Container(width: 8.w, height: 8.w, decoration: const BoxDecoration(color: Color(0xFF82AD2E), shape: BoxShape.circle)),
+                  Container(width: 8.w, height: 8.w, decoration: BoxDecoration(color: AppColors.bg(Color(0xFF82AD2E)), shape: BoxShape.circle)),
                   SizedBox(width: 5.w),
-                  Text('حضور ${(ratio * 100).round()}%', style: TextStyle(fontSize: 12.sp, color: const Color(0xFF548B2A), fontWeight: FontWeight.w800)),
+                  Text('حضور ${(ratio * 100).round()}%', style: TextStyle(fontSize: 12.sp, color: AppColors.fg(const Color(0xFF548B2A)), fontWeight: FontWeight.w800)),
                   const Spacer(),
-                  Container(width: 8.w, height: 8.w, decoration: const BoxDecoration(color: Color(0xFFE0939A), shape: BoxShape.circle)),
+                  Container(width: 8.w, height: 8.w, decoration: BoxDecoration(color: AppColors.bg(Color(0xFFE0939A)), shape: BoxShape.circle)),
                   SizedBox(width: 5.w),
-                  Text('غياب $absentPercent%', style: TextStyle(fontSize: 12.sp, color: const Color(0xFFB4474F), fontWeight: FontWeight.w800)),
+                  Text('غياب $absentPercent%', style: TextStyle(fontSize: 12.sp, color: AppColors.fg(const Color(0xFFB4474F)), fontWeight: FontWeight.w800)),
                 ]),
               ],
             ),
@@ -983,15 +984,15 @@ class _ClassPageState extends State<ClassPage> {
                 label: Text(filter),
                 selected: _attendanceFilter == filter,
                 onSelected: (_) => setState(() => _attendanceFilter = filter),
-                selectedColor: const Color(0xFFEDE7FA),
-                backgroundColor: Colors.white,
+                selectedColor: AppColors.bg(const Color(0xFFEDE7FA)),
+                backgroundColor: AppColors.bg(Colors.white),
                 labelStyle: TextStyle(
-                  color: _attendanceFilter == filter ? const Color(0xFF6040AD) : Colors.black54,
+                  color: AppColors.fg(_attendanceFilter == filter ? const Color(0xFF6040AD) : Colors.black54),
                   fontSize: 11.sp,
                   fontWeight: _attendanceFilter == filter ? FontWeight.bold : FontWeight.w500,
                 ),
                 side: BorderSide(
-                    color: _attendanceFilter == filter ? const Color(0xFFB8A8E0) : const Color(0xFFE8E4EF)),
+                    color: AppColors.line(_attendanceFilter == filter ? const Color(0xFFB8A8E0) : const Color(0xFFE8E4EF))),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                 visualDensity: VisualDensity.compact,
                 showCheckmark: false,
@@ -999,11 +1000,11 @@ class _ClassPageState extends State<ClassPage> {
               SizedBox(width: 6.w),
             ],
             const Spacer(),
-            Text('${students.length} مخدوم', style: TextStyle(fontSize: 11.sp, color: Colors.black45)),
+            Text('${students.length} مخدوم', style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45))),
           ]),
           SizedBox(height: 4.h),
           Text('اضغط على اسم المخدوم علشان تسجّل كروته',
-              style: TextStyle(fontSize: 10.sp, color: Colors.black45)),
+              style: TextStyle(fontSize: 10.sp, color: AppColors.fg(Colors.black45))),
         ],
       ),
     );
@@ -1012,7 +1013,7 @@ class _ClassPageState extends State<ClassPage> {
   /// زرار أداة صغير (أيقونة + اسم).
   Widget _toolButton(String label, IconData icon, Color color, VoidCallback onTap) {
     return Material(
-      color: Colors.white,
+      color: AppColors.bg(Colors.white),
       borderRadius: BorderRadius.circular(14.r),
       child: InkWell(
         onTap: onTap,
@@ -1021,15 +1022,15 @@ class _ClassPageState extends State<ClassPage> {
           padding: EdgeInsets.symmetric(vertical: 9.h),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14.r),
-            border: Border.all(color: const Color(0xFFECE8F4)),
+            border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
           ),
           child: Column(children: [
-            Icon(icon, color: color, size: 22.sp),
+            Icon(icon, color: AppColors.fg(color), size: 22.sp),
             SizedBox(height: 4.h),
             Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w800, color: const Color(0xFF302942))),
+                style: TextStyle(fontSize: 10.5.sp, fontWeight: FontWeight.w800, color: AppColors.fg(const Color(0xFF302942)))),
           ]),
         ),
       ),
@@ -1062,7 +1063,7 @@ class _ClassPageState extends State<ClassPage> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.bg(Colors.white),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -1077,7 +1078,7 @@ class _ClassPageState extends State<ClassPage> {
                 padding: EdgeInsets.only(bottom: 8.h),
                 child: Text('أدوات الفصل',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w800, color: const Color(0xFF302942))),
+                    style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w800, color: AppColors.fg(const Color(0xFF302942)))),
               ),
               for (final t in tools)
                 ListTile(
@@ -1092,10 +1093,10 @@ class _ClassPageState extends State<ClassPage> {
                     width: 42.r,
                     height: 42.r,
                     decoration: BoxDecoration(
-                      color: t.color.withOpacity(.12),
+                      color: AppColors.bg(t.color.withOpacity(.12)),
                       borderRadius: BorderRadius.circular(12.r),
                     ),
-                    child: Icon(t.icon, color: t.color),
+                    child: Icon(t.icon, color: AppColors.fg(t.color)),
                   ),
                   title: Text(t.label, style: const TextStyle(fontWeight: FontWeight.w800)),
                   subtitle: Text(t.hint, style: TextStyle(fontSize: 11.5.sp)),
@@ -1113,15 +1114,15 @@ class _ClassPageState extends State<ClassPage> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: background,
+        color: AppColors.bg(background),
         borderRadius: BorderRadius.circular(13.r),
-        border: Border.all(color: color.withOpacity(.13)),
+        border: Border.all(color: AppColors.line(color.withOpacity(.13))),
       ),
       child: Row(children: [
-        Container(width: 8.w, height: 8.w, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(width: 8.w, height: 8.w, decoration: BoxDecoration(color: AppColors.bg(color), shape: BoxShape.circle)),
         SizedBox(width: 7.w),
-        Expanded(child: Text(title, style: TextStyle(color: color, fontSize: 11.sp, fontWeight: FontWeight.w700))),
-        Text(value, style: TextStyle(color: color, fontSize: 16.sp, fontWeight: FontWeight.w900)),
+        Expanded(child: Text(title, style: TextStyle(color: AppColors.fg(color), fontSize: 11.sp, fontWeight: FontWeight.w700))),
+        Text(value, style: TextStyle(color: AppColors.fg(color), fontSize: 16.sp, fontWeight: FontWeight.w900)),
       ]),
     );
   }
@@ -1129,13 +1130,13 @@ class _ClassPageState extends State<ClassPage> {
   Widget _headerChip(IconData icon, String label) => Container(
         padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 5.h),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(.15),
+          color: AppColors.bg(Colors.white.withOpacity(.15)),
           borderRadius: BorderRadius.circular(10.r),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: Colors.white, size: 13.sp),
+          Icon(icon, color: AppColors.fg(Colors.white), size: 13.sp),
           SizedBox(width: 4.w),
-          Text(label, style: TextStyle(color: Colors.white, fontSize: 10.5.sp, fontWeight: FontWeight.w700)),
+          Text(label, style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 10.5.sp, fontWeight: FontWeight.w700)),
         ]),
       );
 
@@ -1146,8 +1147,8 @@ class _ClassPageState extends State<ClassPage> {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: 'ابحث عن مخدوم بالاسم أو الكود أو الهاتف',
-        hintStyle: TextStyle(fontSize: 11.sp, color: Colors.black38),
-        prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF7552C8)),
+        hintStyle: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black38)),
+        prefixIcon: Icon(Icons.search_rounded, color: AppColors.fg(Color(0xFF7552C8))),
         suffixIcon: _attendanceSearch.isEmpty
             ? null
             : IconButton(
@@ -1159,19 +1160,19 @@ class _ClassPageState extends State<ClassPage> {
                 icon: const Icon(Icons.close_rounded),
               ),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: AppColors.bg(Colors.white),
         contentPadding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 14.w),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15.r),
-          borderSide: const BorderSide(color: Color(0xFFE9E4F1)),
+          borderSide: BorderSide(color: AppColors.line(Color(0xFFE9E4F1))),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15.r),
-          borderSide: const BorderSide(color: Color(0xFFE9E4F1)),
+          borderSide: BorderSide(color: AppColors.line(Color(0xFFE9E4F1))),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15.r),
-          borderSide: const BorderSide(color: Color(0xFF7552C8), width: 1.4),
+          borderSide: BorderSide(color: AppColors.line(Color(0xFF7552C8)), width: 1.4),
         ),
       ),
     );
@@ -1179,10 +1180,10 @@ class _ClassPageState extends State<ClassPage> {
 
   Widget _overviewMetric(String label, String value, IconData icon) {
     return Column(children: [
-      Icon(icon, color: Colors.white70, size: 18.sp),
+      Icon(icon, color: AppColors.fg(Colors.white70), size: 18.sp),
       SizedBox(height: 4.h),
-      Text(value, style: TextStyle(color: Colors.white, fontSize: 18.sp, fontWeight: FontWeight.w800)),
-      Text(label, style: TextStyle(color: Colors.white70, fontSize: 10.sp)),
+      Text(value, style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 18.sp, fontWeight: FontWeight.w800)),
+      Text(label, style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 10.sp)),
     ]);
   }
 
@@ -1215,15 +1216,15 @@ class _ClassPageState extends State<ClassPage> {
       duration: const Duration(milliseconds: 250),
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
-      color: bg,
+      color: AppColors.bg(bg),
       child: Row(children: [
-        Icon(icon, size: 17.sp, color: fg),
+        Icon(icon, size: 17.sp, color: AppColors.fg(fg)),
         SizedBox(width: 7.w),
         Expanded(
           child: Text(text,
               style: TextStyle(
                   fontSize: 10.5.sp,
-                  color: fg,
+                  color: AppColors.fg(fg),
                   fontWeight: pending ? FontWeight.w700 : FontWeight.w500)),
         ),
       ]),
@@ -1233,11 +1234,11 @@ class _ClassPageState extends State<ClassPage> {
   Widget _buildStudentBadge(IconData icon, String label, Color foreground, Color background) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(9.r)),
+      decoration: BoxDecoration(color: AppColors.bg(background), borderRadius: BorderRadius.circular(9.r)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, color: foreground, size: 13.sp),
+        Icon(icon, color: AppColors.fg(foreground), size: 13.sp),
         SizedBox(width: 4.w),
-        Text(label, style: TextStyle(color: foreground, fontSize: 10.sp, fontWeight: FontWeight.w700)),
+        Text(label, style: TextStyle(color: AppColors.fg(foreground), fontSize: 10.sp, fontWeight: FontWeight.w700)),
       ]),
     );
   }
@@ -1252,7 +1253,7 @@ class _ClassPageState extends State<ClassPage> {
         width: double.infinity,
         padding: EdgeInsets.all(12.r),
         decoration: BoxDecoration(
-          color: const Color(0xFFF7F5FA),
+          color: AppColors.bg(const Color(0xFFF7F5FA)),
           borderRadius: BorderRadius.circular(13.r),
         ),
         child: const Text('لم يتم إعداد اختيارات الحضور لهذا الفصل بعد.'),
@@ -1264,7 +1265,7 @@ class _ClassPageState extends State<ClassPage> {
       children: [
         Text(
           'اضغط على الكروت اللي تنطبق',
-          style: TextStyle(fontSize: 10.5.sp, color: Colors.black45),
+          style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(Colors.black45)),
         ),
         SizedBox(height: 8.h),
         Wrap(
@@ -1336,11 +1337,11 @@ class _ClassPageState extends State<ClassPage> {
                           ),
                         );
                     },
-              selectedColor: activeColor,
-              backgroundColor: inactiveColor,
+              selectedColor: AppColors.bg(activeColor),
+              backgroundColor: AppColors.bg(inactiveColor),
               disabledColor: isChecked ? activeColor : inactiveColor,
               side: BorderSide(
-                color: isChecked ? activeColor : (isWarning ? const Color(0xFFEF9A9A) : const Color(0xFFE6DFEF)),
+                color: AppColors.line(isChecked ? activeColor : (isWarning ? const Color(0xFFEF9A9A) : const Color(0xFFE6DFEF))),
               ),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13.r)),
               padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 7.h),
@@ -1348,16 +1349,16 @@ class _ClassPageState extends State<ClassPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (isBirthday) ...[
-                    Icon(Icons.cake_rounded, size: 16.sp, color: isChecked ? Colors.white : Colors.pink),
+                    Icon(Icons.cake_rounded, size: 16.sp, color: AppColors.fg(isChecked ? Colors.white : Colors.pink)),
                     SizedBox(width: 5.w),
                   ] else if (isWarning) ...[
-                    Icon(Icons.warning_amber_rounded, size: 16.sp, color: isChecked ? Colors.white : const Color(0xFFD32F2F)),
+                    Icon(Icons.warning_amber_rounded, size: 16.sp, color: AppColors.fg(isChecked ? Colors.white : const Color(0xFFD32F2F))),
                     SizedBox(width: 5.w),
                   ],
                   Text(
                     option,
                     style: TextStyle(
-                      color: isChecked ? Colors.white : (isWarning ? const Color(0xFFC62828) : const Color(0xFF443A55)),
+                      color: AppColors.fg(isChecked ? Colors.white : (isWarning ? const Color(0xFFC62828) : const Color(0xFF443A55))),
                       fontSize: 12.sp,
                       fontWeight: isChecked ? FontWeight.w800 : FontWeight.w600,
                     ),
@@ -1366,16 +1367,16 @@ class _ClassPageState extends State<ClassPage> {
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
                     decoration: BoxDecoration(
-                      color: isChecked
+                      color: AppColors.bg(isChecked
                           ? Colors.white.withOpacity(.22)
-                          : (isWarning ? const Color(0xFFFFCDD2) : const Color(0xFFE9E2F6)),
+                          : (isWarning ? const Color(0xFFFFCDD2) : const Color(0xFFE9E2F6))),
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: Text(
                       _pointsLabel(option),
                       textDirection: TextDirection.ltr,
                       style: TextStyle(
-                        color: isChecked ? Colors.white : (isWarning ? const Color(0xFFC62828) : const Color(0xFF6040AD)),
+                        color: AppColors.fg(isChecked ? Colors.white : (isWarning ? const Color(0xFFC62828) : const Color(0xFF6040AD))),
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w800,
                       ),
@@ -1413,18 +1414,18 @@ class _ClassPageState extends State<ClassPage> {
           margin: EdgeInsets.only(bottom: 6.h),
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFEBEE),
+            color: AppColors.bg(const Color(0xFFFFEBEE)),
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: const Color(0xFFEF9A9A)),
+            border: Border.all(color: AppColors.line(const Color(0xFFEF9A9A))),
           ),
           child: Row(
             children: [
-              Icon(Icons.info_outline_rounded, size: 16.sp, color: const Color(0xFFD32F2F)),
+              Icon(Icons.info_outline_rounded, size: 16.sp, color: AppColors.fg(const Color(0xFFD32F2F))),
               SizedBox(width: 6.w),
               Expanded(
                 child: Text(
                   reason.isEmpty ? '$option: لم يتم ذكر سبب' : '$option: $reason',
-                  style: TextStyle(fontSize: 11.sp, color: const Color(0xFFB71C1C), fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 11.sp, color: AppColors.fg(const Color(0xFFB71C1C)), fontWeight: FontWeight.w600),
                 ),
               ),
               InkWell(
@@ -1436,7 +1437,7 @@ class _ClassPageState extends State<ClassPage> {
                 },
                 child: Padding(
                   padding: EdgeInsets.all(4.r),
-                  child: Icon(Icons.edit_rounded, size: 16.sp, color: const Color(0xFFD32F2F)),
+                  child: Icon(Icons.edit_rounded, size: 16.sp, color: AppColors.fg(const Color(0xFFD32F2F))),
                 ),
               ),
             ],

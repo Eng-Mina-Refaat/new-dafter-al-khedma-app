@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/user_model.dart';
 import 'package:absence_management/data/repo/user_repo.dart';
 import 'package:absence_management/presentation/screens/admin_pages/admin_ui.dart';
@@ -76,7 +77,7 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AdminUi.background,
+      backgroundColor: AppColors.bg(AdminUi.background),
       appBar: AdminUi.appBar(context, 'طلبات التسجيل', actions: [
         AdminUi.tool(Icons.refresh_rounded, 'تحديث الطلبات', _loading ? null : _load),
       ]),
@@ -85,7 +86,7 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
           : _error != null
               ? Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(_error!, style: const TextStyle(color: Colors.black54)),
+                    Text(_error!, style: TextStyle(color: AppColors.fg(Colors.black54))),
                     const SizedBox(height: 10),
                     ElevatedButton(onPressed: _load, child: const Text('إعادة المحاولة')),
                   ]),
@@ -120,25 +121,25 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
       margin: EdgeInsets.only(bottom: 10.h),
       padding: EdgeInsets.all(14.r),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           CircleAvatar(
             radius: 21.r,
-            backgroundColor: const Color(0xFFEDE7FA),
+            backgroundColor: AppColors.bg(const Color(0xFFEDE7FA)),
             child: Text(user.name.trim().isEmpty ? '؟' : user.name.trim()[0],
-                style: TextStyle(color: const Color(0xFF6040AD), fontWeight: FontWeight.bold, fontSize: 16.sp)),
+                style: TextStyle(color: AppColors.fg(const Color(0xFF6040AD)), fontWeight: FontWeight.bold, fontSize: 16.sp)),
           ),
           SizedBox(width: 10.w),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(user.name,
-                  style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AdminUi.ink)),
+                  style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppColors.fg(AdminUi.ink))),
               Text('طلب بتاريخ ${AdminUi.formatDate(user.createdAt)}',
-                  style: TextStyle(fontSize: 11.sp, color: Colors.black45)),
+                  style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45))),
             ]),
           ),
         ]),
@@ -157,7 +158,7 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
             Expanded(
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: AdminUi.green,
+                  backgroundColor: AppColors.bg(AdminUi.green),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                 ),
                 onPressed: () => _setStatus(user, 'approved'),
@@ -169,8 +170,8 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AdminUi.red,
-                  side: const BorderSide(color: AdminUi.red),
+                  foregroundColor: AppColors.fg(AdminUi.red),
+                  side: BorderSide(color: AppColors.line(AdminUi.red)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                 ),
                 onPressed: () => _setStatus(user, 'rejected'),
@@ -186,12 +187,12 @@ class _UserApprovalScreenState extends State<UserApprovalScreen> {
   Widget _detail(IconData icon, String value) => Padding(
         padding: EdgeInsets.symmetric(vertical: 3.h),
         child: Row(children: [
-          Icon(icon, size: 17.sp, color: AdminUi.purple),
+          Icon(icon, size: 17.sp, color: AppColors.fg(AdminUi.purple)),
           SizedBox(width: 8.w),
           Expanded(
             child: Text(value,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13.sp, color: Colors.black87)),
+                style: TextStyle(fontSize: 13.sp, color: AppColors.fg(Colors.black87))),
           ),
         ]),
       );

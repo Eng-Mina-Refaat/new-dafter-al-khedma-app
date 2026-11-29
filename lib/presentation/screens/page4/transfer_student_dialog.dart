@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
@@ -44,7 +45,7 @@ Future<bool> showTransferStudentDialog(
               children: [
                 Text(
                   'نقل «${student.name}» لفصل تاني مع الاحتفاظ بالحساب وسجل الحضور.',
-                  style: const TextStyle(fontSize: 13, color: Colors.black54),
+                  style: TextStyle(fontSize: 13, color: AppColors.fg(Colors.black54)),
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<ClassModel>(

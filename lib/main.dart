@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/business_logic/Class_cubit/class_cubit.dart';
 import 'package:absence_management/core/app_theme.dart';
 import 'package:absence_management/core/app_update.dart';
@@ -119,7 +120,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         context: dialogContext,
         barrierDismissible: false,
         builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.block_rounded, color: Colors.red, size: 36),
+          icon: Icon(Icons.block_rounded, color: AppColors.fg(Colors.red), size: 36),
           title: Text(title, textAlign: TextAlign.center),
           content: Text(message, textAlign: TextAlign.center),
           actions: [
@@ -140,11 +141,17 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (_, child) {
-        return MaterialApp(
+        return ListenableBuilder(
+          listenable: AppearanceSettings.instance,
+          builder: (context, _) => MaterialApp(
           debugShowCheckedModeBanner: false,
           navigatorKey: _navigatorKey,
           title: 'دفتر الخدمة',
           theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: AppearanceSettings.instance.darkMode
+              ? ThemeMode.dark
+              : ThemeMode.light,
           locale: const Locale('ar', 'EG'), // اللغة الافتراضية عربية
           supportedLocales: const [
             Locale('ar', 'EG'),
@@ -185,6 +192,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
             );
           },
           home: const LaunchPage(),
+          ),
         );
       },
     );

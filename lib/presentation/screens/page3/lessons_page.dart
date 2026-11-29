@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/birthdays.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
 import 'package:absence_management/data/repo/lesson_repository.dart';
@@ -102,7 +103,7 @@ class _LessonsPageState extends State<LessonsPage> {
                       style: TextStyle(
                           fontSize: 17.sp,
                           fontWeight: FontWeight.w800,
-                          color: _ink)),
+                          color: AppColors.fg(_ink))),
                   SizedBox(height: 12.h),
                   OutlinedButton.icon(
                     onPressed: () async {
@@ -128,14 +129,14 @@ class _LessonsPageState extends State<LessonsPage> {
                     Container(
                       padding: EdgeInsets.all(10.r),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFF4E0),
+                        color: AppColors.bg(const Color(0xFFFFF4E0)),
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.warning_amber_rounded,
-                              color: Color(0xFF9A5B00)),
+                          Icon(Icons.warning_amber_rounded,
+                              color: AppColors.fg(Color(0xFF9A5B00))),
                           SizedBox(width: 6.w),
                           Expanded(
                             child: Text(
@@ -147,7 +148,7 @@ class _LessonsPageState extends State<LessonsPage> {
                               style: TextStyle(
                                   fontSize: 11.5.sp,
                                   height: 1.5,
-                                  color: const Color(0xFF9A5B00)),
+                                  color: AppColors.fg(const Color(0xFF9A5B00))),
                             ),
                           ),
                         ],
@@ -170,7 +171,7 @@ class _LessonsPageState extends State<LessonsPage> {
                   SizedBox(height: 14.h),
                   FilledButton.icon(
                     style: FilledButton.styleFrom(
-                      backgroundColor: _purple,
+                      backgroundColor: AppColors.bg(_purple),
                       minimumSize: Size.fromHeight(48.h),
                     ),
                     onPressed: topic.text.trim().isEmpty
@@ -207,7 +208,7 @@ class _LessonsPageState extends State<LessonsPage> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC94B55)),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.bg(const Color(0xFFC94B55))),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('مسح'),
           ),
@@ -225,7 +226,7 @@ class _LessonsPageState extends State<LessonsPage> {
         labelText: label,
         hintText: hint,
         filled: true,
-        fillColor: const Color(0xFFF6F5FA),
+        fillColor: AppColors.bg(const Color(0xFFF6F5FA)),
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide.none),
@@ -242,11 +243,11 @@ class _LessonsPageState extends State<LessonsPage> {
                 .contains(q))
             .toList();
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(centerTitle: true, title: const Text('مواضيع الدروس')),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: _purple,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.bg(_purple),
+        foregroundColor: AppColors.fg(Colors.white),
         onPressed: _loading ? null : () => _edit(),
         icon: const Icon(Icons.add_rounded),
         label: const Text('موضوع جديد'),
@@ -277,14 +278,14 @@ class _LessonsPageState extends State<LessonsPage> {
                               children: [
                                 Text('${_notes.length} موضوع اتشرح',
                                     style: TextStyle(
-                                        color: Colors.white,
+                                        color: AppColors.fg(Colors.white),
                                         fontSize: 19.sp,
                                         fontWeight: FontWeight.w900)),
                                 SizedBox(height: 4.h),
                                 Text(
                                   'اكتب موضوع كل اجتماع — والتطبيق هينبّهك لو الموضوع اتشرح قبل كده.',
                                   style: TextStyle(
-                                      color: Colors.white.withOpacity(.92),
+                                      color: AppColors.fg(Colors.white.withOpacity(.92)),
                                       fontSize: 12.sp,
                                       height: 1.5),
                                 ),
@@ -292,7 +293,7 @@ class _LessonsPageState extends State<LessonsPage> {
                             ),
                           ),
                           Icon(Icons.menu_book_rounded,
-                              color: Colors.white, size: 42.sp),
+                              color: AppColors.fg(Colors.white), size: 42.sp),
                         ]),
                       ),
                       SizedBox(height: 12.h),
@@ -302,7 +303,7 @@ class _LessonsPageState extends State<LessonsPage> {
                           hintText: 'ابحث في المواضيع',
                           prefixIcon: const Icon(Icons.search_rounded),
                           filled: true,
-                          fillColor: Colors.white,
+                          fillColor: AppColors.bg(Colors.white),
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(15),
                               borderSide: BorderSide.none),
@@ -313,14 +314,14 @@ class _LessonsPageState extends State<LessonsPage> {
                         Container(
                           padding: EdgeInsets.all(20.r),
                           decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: AppColors.bg(Colors.white),
                               borderRadius: BorderRadius.circular(16.r)),
                           child: Text(
                             _notes.isEmpty
                                 ? 'لسه مفيش مواضيع متسجّلة. دوس «موضوع جديد» واكتب موضوع آخر اجتماع.'
                                 : 'مفيش نتايج.',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.black54, height: 1.6),
+                            style: TextStyle(color: AppColors.fg(Colors.black54), height: 1.6),
                           ),
                         )
                       else
@@ -334,20 +335,20 @@ class _LessonsPageState extends State<LessonsPage> {
   Widget _tile(LessonNote n) => Container(
         margin: EdgeInsets.only(bottom: 9.h),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.bg(Colors.white),
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: const Color(0xFFECE8F4)),
+          border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
         ),
         child: ListTile(
           onTap: () => _edit(n),
           contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
           leading: CircleAvatar(
-            backgroundColor: _teal.withOpacity(.12),
-            child: const Icon(Icons.menu_book_rounded, color: _teal),
+            backgroundColor: AppColors.bg(_teal.withOpacity(.12)),
+            child: Icon(Icons.menu_book_rounded, color: AppColors.fg(_teal)),
           ),
           title: Text(n.topic,
               style: TextStyle(
-                  fontWeight: FontWeight.w800, fontSize: 14.sp, color: _ink)),
+                  fontWeight: FontWeight.w800, fontSize: 14.sp, color: AppColors.fg(_ink))),
           subtitle: Text(
             [
               _pretty(n.date),
@@ -355,12 +356,12 @@ class _LessonsPageState extends State<LessonsPage> {
               if (n.notes.isNotEmpty) n.notes,
               if (n.byName.isNotEmpty) '✍️ ${n.byName}',
             ].join('\n'),
-            style: TextStyle(fontSize: 11.5.sp, height: 1.5, color: Colors.black54),
+            style: TextStyle(fontSize: 11.5.sp, height: 1.5, color: AppColors.fg(Colors.black54)),
           ),
           trailing: IconButton(
             tooltip: 'مسح',
             onPressed: () => _delete(n),
-            icon: const Icon(Icons.delete_outline_rounded, color: Colors.black38),
+            icon: Icon(Icons.delete_outline_rounded, color: AppColors.fg(Colors.black38)),
           ),
         ),
       );

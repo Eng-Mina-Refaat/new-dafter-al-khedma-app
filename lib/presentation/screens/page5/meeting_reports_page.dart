@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/meeting_stats.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -344,15 +345,15 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
         Row(children: [
           Text('الكروت اللي عايز تقارن بينها',
               style: TextStyle(
-                  fontSize: 12.sp, fontWeight: FontWeight.w800, color: _ink)),
+                  fontSize: 12.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
           const Spacer(),
           Text(all ? 'كل الكروت' : '${_selectedCards.length} مختار',
-              style: TextStyle(fontSize: 10.5.sp, color: Colors.black45)),
+              style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(Colors.black45))),
         ]),
         SizedBox(height: 6.h),
         if (available.isEmpty)
           Text('مفيش كروت معرّفة للنطاق ده.',
-              style: TextStyle(fontSize: 11.sp, color: Colors.black45))
+              style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45)))
         else
           Wrap(spacing: 6.w, runSpacing: 4.h, children: [
             ChoiceChip(
@@ -373,7 +374,7 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
                   }
                 }),
                 avatar: Icon(_cardStyle(card).icon,
-                    size: 15, color: _cardStyle(card).color),
+                    size: 15, color: AppColors.fg(_cardStyle(card).color)),
                 visualDensity: VisualDensity.compact,
               ),
           ]),
@@ -440,7 +441,7 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 6.w),
               child: Icon(Icons.compare_arrows_rounded,
-                  color: Colors.black38, size: 20.sp),
+                  color: AppColors.fg(Colors.black38), size: 20.sp),
             ),
             Expanded(
               child: OutlinedButton.icon(
@@ -458,19 +459,19 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
             width: double.infinity,
             padding: EdgeInsets.all(10.r),
             decoration: BoxDecoration(
-              color: _purple.withValues(alpha: 0.07),
+              color: AppColors.bg(_purple.withValues(alpha: 0.07)),
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Text(
               'الأرقام دي لـ $scopeName. كل رقم = عدد مرات تسجيل الكارت لمخدوم في يوم '
               '(مش عدد أشخاص مختلفين). الأرقام بتتحسب حتى آخر جمعة.',
-              style: TextStyle(fontSize: 10.5.sp, color: _ink, height: 1.5),
+              style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(_ink), height: 1.5),
             ),
           ),
           SizedBox(height: 12.h),
           if (cards.isEmpty)
             Text('اختار نطاق فيه كروت علشان تظهر المقارنة.',
-                style: TextStyle(fontSize: 11.sp, color: Colors.black45))
+                style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45)))
           else
             for (final card in cards)
               _compareRow(
@@ -485,10 +486,10 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
             SizedBox(height: 6.h),
             Text('تفاصيل أيام الاجتماع',
                 style: TextStyle(
-                    fontSize: 13.sp, fontWeight: FontWeight.w800, color: _ink)),
+                    fontSize: 13.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
             SizedBox(height: 2.h),
             Text('اضغط على الشهر لعرض كل يوم اجتماع، ثم على اليوم لتفاصيل الكروت.',
-                style: TextStyle(fontSize: 10.5.sp, color: Colors.black45)),
+                style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(Colors.black45))),
             SizedBox(height: 8.h),
             _monthDaysTile(_compareMonthA, cards, selectedClass),
             _monthDaysTile(_compareMonthB, cards, selectedClass),
@@ -497,10 +498,10 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
             SizedBox(height: 14.h),
             Text('تفاصيل كل فصل',
                 style: TextStyle(
-                    fontSize: 13.sp, fontWeight: FontWeight.w800, color: _ink)),
+                    fontSize: 13.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
             SizedBox(height: 2.h),
             Text('${_monthLabel(_compareMonthA)}  ←→  ${_monthLabel(_compareMonthB)}',
-                style: TextStyle(fontSize: 10.5.sp, color: Colors.black45)),
+                style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(Colors.black45))),
             SizedBox(height: 8.h),
             ..._perClassComparison(keyA, keyB, cards),
           ],
@@ -535,26 +536,26 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
       margin: EdgeInsets.only(bottom: 8.h),
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.06),
+        color: AppColors.bg(color.withValues(alpha: 0.06)),
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: color.withValues(alpha: 0.15)),
+        border: Border.all(color: AppColors.line(color.withValues(alpha: 0.15))),
       ),
       child: Column(
         children: [
           Row(children: [
-            Icon(icon, color: color, size: 18.sp),
+            Icon(icon, color: AppColors.fg(color), size: 18.sp),
             SizedBox(width: 7.w),
             Expanded(
               child: Text(label,
                   style: TextStyle(
                       fontSize: 12.5.sp,
                       fontWeight: FontWeight.w800,
-                      color: _ink)),
+                      color: AppColors.fg(_ink))),
             ),
             Container(
               padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
               decoration: BoxDecoration(
-                color: deltaColor.withValues(alpha: 0.12),
+                color: AppColors.bg(deltaColor.withValues(alpha: 0.12)),
                 borderRadius: BorderRadius.circular(9.r),
               ),
               child: Text(deltaText,
@@ -562,13 +563,13 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
                   style: TextStyle(
                       fontSize: 10.5.sp,
                       fontWeight: FontWeight.w800,
-                      color: deltaColor)),
+                      color: AppColors.fg(deltaColor))),
             ),
           ]),
           SizedBox(height: 8.h),
           Row(children: [
             Expanded(child: _monthValue(_compareMonthA, before, color)),
-            Icon(Icons.arrow_back_rounded, color: Colors.black26, size: 18.sp),
+            Icon(Icons.arrow_back_rounded, color: AppColors.fg(Colors.black26), size: 18.sp),
             Expanded(child: _monthValue(_compareMonthB, now, color)),
           ]),
         ],
@@ -580,9 +581,9 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
         children: [
           Text('$value',
               style: TextStyle(
-                  fontSize: 19.sp, fontWeight: FontWeight.w900, color: color)),
+                  fontSize: 19.sp, fontWeight: FontWeight.w900, color: AppColors.fg(color))),
           Text(_monthLabel(month),
-              style: TextStyle(fontSize: 10.sp, color: Colors.black54)),
+              style: TextStyle(fontSize: 10.sp, color: AppColors.fg(Colors.black54))),
         ],
       );
 
@@ -633,17 +634,17 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 3.h),
         child: Row(children: [
-          Icon(st.icon, size: 15.sp, color: st.color),
+          Icon(st.icon, size: 15.sp, color: AppColors.fg(st.color)),
           SizedBox(width: 6.w),
           Expanded(
             child: Text(card,
-                style: TextStyle(fontSize: 11.5.sp, color: _ink)),
+                style: TextStyle(fontSize: 11.5.sp, color: AppColors.fg(_ink))),
           ),
           Text('$n',
               style: TextStyle(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w800,
-                  color: n == 0 ? Colors.black38 : st.color)),
+                  color: AppColors.fg(n == 0 ? Colors.black38 : st.color))),
         ]),
       );
     }
@@ -651,9 +652,9 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
     return Container(
       margin: EdgeInsets.only(bottom: 8.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF9FD),
+        color: AppColors.bg(const Color(0xFFFAF9FD)),
         borderRadius: BorderRadius.circular(13.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
       ),
       clipBehavior: Clip.antiAlias,
       child: Theme(
@@ -663,18 +664,18 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
           childrenPadding: EdgeInsets.fromLTRB(10.w, 0, 10.w, 10.h),
           title: Text(_monthLabel(month),
               style: TextStyle(
-                  fontSize: 13.sp, fontWeight: FontWeight.w800, color: _ink)),
+                  fontSize: 13.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
           subtitle: Text(
               dates.isEmpty
                   ? 'لا توجد أيام اجتماع مسجلة'
                   : '${dates.length} أيام اجتماع • إجمالي $monthTotal تسجيل',
-              style: TextStyle(fontSize: 10.5.sp, color: Colors.black54)),
+              style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(Colors.black54))),
           children: [
             if (dates.isEmpty)
               Padding(
                 padding: EdgeInsets.all(6.r),
                 child: Text('مفيش تسجيلات في الشهر ده.',
-                    style: TextStyle(fontSize: 11.sp, color: Colors.black45)),
+                    style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45))),
               )
             else ...[
               // إجمالي الشهر لكل كارت
@@ -682,7 +683,7 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
                 padding: EdgeInsets.all(10.r),
                 margin: EdgeInsets.only(bottom: 8.h),
                 decoration: BoxDecoration(
-                  color: _purple.withValues(alpha: 0.06),
+                  color: AppColors.bg(_purple.withValues(alpha: 0.06)),
                   borderRadius: BorderRadius.circular(11.r),
                 ),
                 child: Column(
@@ -692,7 +693,7 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
                         style: TextStyle(
                             fontSize: 11.5.sp,
                             fontWeight: FontWeight.w800,
-                            color: _ink)),
+                            color: AppColors.fg(_ink))),
                     SizedBox(height: 4.h),
                     for (final c in cards) cardLine(c, agg.count(c)),
                   ],
@@ -706,9 +707,9 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
                   return Container(
                     margin: EdgeInsets.only(bottom: 6.h),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.bg(Colors.white),
                       borderRadius: BorderRadius.circular(11.r),
-                      border: Border.all(color: const Color(0xFFECE8F4)),
+                      border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: ExpansionTile(
@@ -718,19 +719,19 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
                           style: TextStyle(
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w800,
-                              color: _ink)),
+                              color: AppColors.fg(_ink))),
                       trailing: Container(
                         padding: EdgeInsets.symmetric(
                             horizontal: 8.w, vertical: 3.h),
                         decoration: BoxDecoration(
-                          color: _green.withValues(alpha: 0.12),
+                          color: AppColors.bg(_green.withValues(alpha: 0.12)),
                           borderRadius: BorderRadius.circular(9.r),
                         ),
                         child: Text('$dayTotal',
                             style: TextStyle(
                                 fontSize: 11.sp,
                                 fontWeight: FontWeight.w800,
-                                color: _green)),
+                                color: AppColors.fg(_green))),
                       ),
                       children: [
                         for (final c in cards) cardLine(c, counts[c] ?? 0),
@@ -770,18 +771,18 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
     Widget mini(String label, int va, int vb, Color color) => Container(
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.08),
+            color: AppColors.bg(color.withValues(alpha: 0.08)),
             borderRadius: BorderRadius.circular(9.r),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text('$label ',
-                style: TextStyle(fontSize: 10.sp, color: Colors.black54)),
+                style: TextStyle(fontSize: 10.sp, color: AppColors.fg(Colors.black54))),
             Text('$va ← $vb',
                 textDirection: TextDirection.rtl,
                 style: TextStyle(
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w800,
-                    color: color)),
+                    color: AppColors.fg(color))),
           ]),
         );
 
@@ -791,9 +792,9 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
           margin: EdgeInsets.only(bottom: 8.h),
           padding: EdgeInsets.all(10.r),
           decoration: BoxDecoration(
-            color: const Color(0xFFFAF9FD),
+            color: AppColors.bg(const Color(0xFFFAF9FD)),
             borderRadius: BorderRadius.circular(13.r),
-            border: Border.all(color: const Color(0xFFECE8F4)),
+            border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -804,13 +805,13 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
                       style: TextStyle(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w800,
-                          color: _ink)),
+                          color: AppColors.fg(_ink))),
                 ),
               ]),
               SizedBox(height: 7.h),
               if (r.own.isEmpty)
                 Text('الفصل ده معندوش الكروت المختارة.',
-                    style: TextStyle(fontSize: 10.5.sp, color: Colors.black45))
+                    style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(Colors.black45)))
               else
                 Wrap(spacing: 6.w, runSpacing: 6.h, children: [
                   for (final n in r.own)
@@ -956,7 +957,7 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
         title: Text(widget.churchFilter == null
             ? 'تقارير الاجتماع'
@@ -1002,16 +1003,16 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
         children: [
           Text(value,
               style: TextStyle(
-                  fontWeight: FontWeight.w800, fontSize: 18.sp, color: color)),
+                  fontWeight: FontWeight.w800, fontSize: 18.sp, color: AppColors.fg(color))),
           Text(label,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11.sp, color: Colors.black54)),
+              style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54))),
           if (sub != null)
             Padding(
               padding: EdgeInsets.only(top: 2.h),
               child: Text(sub,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 9.sp, color: Colors.black38)),
+                  style: TextStyle(fontSize: 9.sp, color: AppColors.fg(Colors.black38))),
             ),
         ],
       ),
@@ -1023,7 +1024,7 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
       width: double.infinity,
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
@@ -1038,7 +1039,7 @@ class _MeetingReportsPageState extends State<MeetingReportsPage> {
         children: [
           Text(title,
               style: TextStyle(
-                  fontWeight: FontWeight.w800, fontSize: 14.sp, color: _ink)),
+                  fontWeight: FontWeight.w800, fontSize: 14.sp, color: AppColors.fg(_ink))),
           SizedBox(height: 10.h),
           child,
         ],

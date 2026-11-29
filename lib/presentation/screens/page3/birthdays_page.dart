@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/birthdays.dart';
 import 'package:absence_management/core/contact_actions.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -74,7 +75,7 @@ class _BirthdaysPageState extends State<BirthdaysPage> {
         Birthdays.lastWeekdayOfMonth(now.year, now.month, weekday);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
         centerTitle: true,
         title: const Text('أعياد الميلاد'),
@@ -140,7 +141,7 @@ class _BirthdaysPageState extends State<BirthdaysPage> {
               children: [
                 Text('$count عيد ميلاد الشهر ده',
                     style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.fg(Colors.white),
                         fontSize: 19.sp,
                         fontWeight: FontWeight.w900)),
                 SizedBox(height: 5.h),
@@ -148,7 +149,7 @@ class _BirthdaysPageState extends State<BirthdaysPage> {
                   'الاحتفال: آخر $_meetingDay في الشهر (${celebration.day}/${celebration.month}).\n'
                   'هيوصلك إشعار بالأسماء يومها.',
                   style: TextStyle(
-                      color: Colors.white.withOpacity(.92),
+                      color: AppColors.fg(Colors.white.withOpacity(.92)),
                       fontSize: 12.sp,
                       height: 1.5),
                 ),
@@ -156,20 +157,20 @@ class _BirthdaysPageState extends State<BirthdaysPage> {
             ),
           ),
           Icon(Icons.celebration_rounded,
-              color: Colors.white.withOpacity(.9), size: 44.sp),
+              color: AppColors.fg(Colors.white.withOpacity(.9)), size: 44.sp),
         ]),
       );
 
   Widget _title(IconData icon, String text) => Padding(
         padding: EdgeInsets.fromLTRB(4.w, 18.h, 4.w, 8.h),
         child: Row(children: [
-          Icon(icon, size: 18.sp, color: _orange),
+          Icon(icon, size: 18.sp, color: AppColors.fg(_orange)),
           SizedBox(width: 6.w),
           Text(text,
               style: TextStyle(
                   fontSize: 14.5.sp,
                   fontWeight: FontWeight.w800,
-                  color: _ink)),
+                  color: AppColors.fg(_ink))),
         ]),
       );
 
@@ -177,11 +178,11 @@ class _BirthdaysPageState extends State<BirthdaysPage> {
         margin: EdgeInsets.only(top: 6.h),
         padding: EdgeInsets.all(12.r),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.bg(Colors.white),
           borderRadius: BorderRadius.circular(14.r),
         ),
         child: Text(text,
-            style: TextStyle(color: Colors.black54, fontSize: 12.sp)),
+            style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 12.sp)),
       );
 
   Widget _tile(StudentModel s, {bool highlight = false, bool compact = false}) {
@@ -199,19 +200,19 @@ class _BirthdaysPageState extends State<BirthdaysPage> {
       margin: EdgeInsets.only(bottom: 8.h),
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: compact ? 6.h : 10.h),
       decoration: BoxDecoration(
-        color: isToday ? const Color(0xFFFFF1E8) : Colors.white,
+        color: AppColors.bg(isToday ? const Color(0xFFFFF1E8) : Colors.white),
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
-            color: highlight || isToday
+            color: AppColors.line(highlight || isToday
                 ? const Color(0xFFF6C9A8)
-                : const Color(0xFFECE8F4)),
+                : const Color(0xFFECE8F4))),
       ),
       child: Row(children: [
         Container(
           width: 46.r,
           padding: EdgeInsets.symmetric(vertical: 5.h),
           decoration: BoxDecoration(
-            color: _orange.withOpacity(.12),
+            color: AppColors.bg(_orange.withOpacity(.12)),
             borderRadius: BorderRadius.circular(12.r),
           ),
           child: Column(children: [
@@ -219,9 +220,9 @@ class _BirthdaysPageState extends State<BirthdaysPage> {
                 style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w900,
-                    color: _orange)),
+                    color: AppColors.fg(_orange))),
             Text(Birthdays.monthNames[s.birthDate.month - 1],
-                style: TextStyle(fontSize: 9.sp, color: _orange)),
+                style: TextStyle(fontSize: 9.sp, color: AppColors.fg(_orange))),
           ]),
         ),
         SizedBox(width: 10.w),
@@ -233,11 +234,11 @@ class _BirthdaysPageState extends State<BirthdaysPage> {
                   style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 13.5.sp,
-                      color: _ink)),
+                      color: AppColors.fg(_ink))),
               Text('$when • هيكمّل ${Birthdays.turningAge(s)} سنة',
                   style: TextStyle(
                       fontSize: 11.sp,
-                      color: isToday ? _orange : Colors.black54,
+                      color: AppColors.fg(isToday ? _orange : Colors.black54),
                       fontWeight: isToday ? FontWeight.w800 : FontWeight.w500)),
             ],
           ),
@@ -246,7 +247,7 @@ class _BirthdaysPageState extends State<BirthdaysPage> {
           tooltip: 'تهنئة واتساب',
           onPressed: canWhatsApp ? () => _greet(s) : null,
           icon: Icon(Icons.chat_rounded,
-              color: canWhatsApp ? const Color(0xFF1FA855) : Colors.black26),
+              color: AppColors.fg(canWhatsApp ? const Color(0xFF1FA855) : Colors.black26)),
         ),
       ]),
     );

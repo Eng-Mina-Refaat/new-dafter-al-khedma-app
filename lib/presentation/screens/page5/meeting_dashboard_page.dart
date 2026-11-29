@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/contact_actions.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/followup_model.dart';
@@ -178,10 +179,10 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF6F5FA),
+        backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
         appBar: AppBar(
-          backgroundColor: _purple,
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.bg(_purple),
+          foregroundColor: AppColors.fg(Colors.white),
           centerTitle: true,
           title: const Text('لوحة المتابعة'),
           actions: [
@@ -192,8 +193,8 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
             ),
           ],
           bottom: TabBar(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
+            labelColor: AppColors.fg(Colors.white),
+            unselectedLabelColor: AppColors.fg(Colors.white70),
             indicatorColor: Colors.white,
             labelStyle: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w800),
             tabs: [
@@ -243,13 +244,13 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
                               style: TextStyle(
                                   fontSize: 13.sp,
                                   fontWeight: FontWeight.w800,
-                                  color: _ink)),
+                                  color: AppColors.fg(_ink))),
                         ),
                         FilterChip(
                           label: const Text('اللي لسه بس'),
                           selected: _onlyPending,
                           onSelected: (v) => setState(() => _onlyPending = v),
-                          selectedColor: const Color(0xFFFFE9CC),
+                          selectedColor: AppColors.bg(const Color(0xFFFFE9CC)),
                           showCheckmark: true,
                         ),
                       ]),
@@ -286,14 +287,14 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
           Padding(
             padding: EdgeInsets.symmetric(vertical: 6.h),
             child: Row(children: [
-              const Icon(Icons.check_circle_rounded, color: _green, size: 20),
+              Icon(Icons.check_circle_rounded, color: AppColors.fg(_green), size: 20),
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(_className(s.classModel),
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5.sp, color: _ink)),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5.sp, color: AppColors.fg(_ink))),
               ),
               Text('${s.registeredLast} من ${s.total} • ${_fmt(s.lastMeeting)}',
-                  style: TextStyle(fontSize: 11.sp, color: Colors.black54)),
+                  style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54))),
             ]),
           ),
       ]),
@@ -303,10 +304,10 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
   Widget _note(String text) => Container(
         padding: EdgeInsets.all(14.r),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.bg(Colors.white),
           borderRadius: BorderRadius.circular(16.r),
         ),
-        child: Text(text, style: TextStyle(color: Colors.black54, fontSize: 12.5.sp)),
+        child: Text(text, style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 12.5.sp)),
       );
 
   Widget _overview() {
@@ -334,14 +335,14 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('نسبة حضور الاجتماع كله',
-              style: TextStyle(color: Colors.white70, fontSize: 12.sp)),
+              style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 12.sp)),
           SizedBox(height: 4.h),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text('${(rateLast * 100).round()}%',
                   style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.fg(Colors.white),
                       fontSize: 34.sp,
                       fontWeight: FontWeight.w900)),
               SizedBox(width: 10.w),
@@ -353,7 +354,7 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
               Padding(
                 padding: EdgeInsets.only(bottom: 7.h),
                 child: Text('$last من $total مخدوم',
-                    style: TextStyle(color: Colors.white70, fontSize: 12.sp)),
+                    style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 12.sp)),
               ),
             ],
           ),
@@ -374,20 +375,20 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
           margin: EdgeInsets.symmetric(horizontal: 3.w),
           padding: EdgeInsets.symmetric(vertical: 9.h, horizontal: 6.w),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(.15),
+            color: AppColors.bg(Colors.white.withOpacity(.15)),
             borderRadius: BorderRadius.circular(14.r),
           ),
           child: Column(children: [
-            Icon(icon, color: Colors.white, size: 18.sp),
+            Icon(icon, color: AppColors.fg(Colors.white), size: 18.sp),
             SizedBox(height: 3.h),
             Text(value,
                 style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.fg(Colors.white),
                     fontWeight: FontWeight.w900,
                     fontSize: 15.sp)),
             Text(label,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white70, fontSize: 10.5.sp)),
+                style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 10.5.sp)),
           ]),
         ),
       );
@@ -408,24 +409,24 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
                   ? Icons.arrow_upward_rounded
                   : Icons.arrow_downward_rounded,
           size: 15.sp,
-          color: color),
+          color: AppColors.fg(color)),
       Text(same ? 'زي اللي قبله' : '${delta.abs()}%',
           style: TextStyle(
-              color: color, fontWeight: FontWeight.w800, fontSize: 12.sp)),
+              color: AppColors.fg(color), fontWeight: FontWeight.w800, fontSize: 12.sp)),
     ]);
   }
 
   Widget _sectionTitle(IconData icon, String title) => Padding(
         padding: EdgeInsets.only(bottom: 9.h),
         child: Row(children: [
-          Icon(icon, color: _purple, size: 19.sp),
+          Icon(icon, color: AppColors.fg(_purple), size: 19.sp),
           SizedBox(width: 6.w),
           Expanded(
             child: Text(title,
                 style: TextStyle(
                     fontSize: 14.5.sp,
                     fontWeight: FontWeight.w800,
-                    color: _ink)),
+                    color: AppColors.fg(_ink))),
           ),
         ]),
       );
@@ -434,9 +435,9 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
         margin: EdgeInsets.only(bottom: 8.h),
         padding: EdgeInsets.all(12.r),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.bg(Colors.white),
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: const Color(0xFFECE8F4)),
+          border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
         ),
         child: child,
       );
@@ -458,13 +459,13 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
                   style: TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 13.5.sp,
-                      color: _ink)),
+                      color: AppColors.fg(_ink))),
             ),
             Text('${(s.rateLast * 100).round()}%',
                 style: TextStyle(
                     fontWeight: FontWeight.w900,
                     fontSize: 15.sp,
-                    color: color)),
+                    color: AppColors.fg(color))),
             SizedBox(width: 8.w),
             _deltaChip(delta),
           ]),
@@ -475,7 +476,7 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
               LinearProgressIndicator(
                 value: s.ratePrev,
                 minHeight: 8.h,
-                backgroundColor: const Color(0xFFF0EDF6),
+                backgroundColor: AppColors.bg(const Color(0xFFF0EDF6)),
                 valueColor: const AlwaysStoppedAnimation(Color(0xFFDCD3EE)),
               ),
               LinearProgressIndicator(
@@ -490,7 +491,7 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
           Text(
             'آخر اجتماع (${_fmt(s.lastMeeting)}): ${s.presentLast} من ${s.total}  •  '
             'اللي قبله: ${s.presentPrev} من ${s.total}',
-            style: TextStyle(fontSize: 10.5.sp, color: Colors.black54),
+            style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(Colors.black54)),
           ),
         ],
       ),
@@ -507,9 +508,9 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(
-                backgroundColor: Color(0xFFFDECEC),
-                child: Icon(Icons.edit_calendar_rounded, color: _red),
+              leading: CircleAvatar(
+                backgroundColor: AppColors.bg(Color(0xFFFDECEC)),
+                child: Icon(Icons.edit_calendar_rounded, color: AppColors.fg(_red)),
               ),
               title: Text(_className(s.classModel),
                   style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -525,9 +526,9 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
     return Container(
       margin: EdgeInsets.only(bottom: 8.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -536,7 +537,7 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
           childrenPadding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 10.h),
           title: Text(_className(s.classModel),
               style: TextStyle(
-                  fontWeight: FontWeight.w800, fontSize: 13.5.sp, color: _ink)),
+                  fontWeight: FontWeight.w800, fontSize: 13.5.sp, color: AppColors.fg(_ink))),
           subtitle: Padding(
             padding: EdgeInsets.only(top: 4.h),
             child: Wrap(spacing: 6.w, runSpacing: 4.h, children: [
@@ -570,7 +571,7 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
                   ? Icons.hourglass_top_rounded
                   : FollowUpRecord.iconOf(r.status),
               size: 18.sp,
-              color: color,
+              color: AppColors.fg(color),
             ),
           ),
           SizedBox(width: 8.w),
@@ -582,7 +583,7 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
                     style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 12.5.sp,
-                        color: _ink)),
+                        color: AppColors.fg(_ink))),
                 Text(
                   r == null
                       ? 'لسه ماتفقدش'
@@ -592,7 +593,7 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
                   style: TextStyle(
                       fontSize: 11.sp,
                       height: 1.4,
-                      color: reached ? Colors.black54 : color),
+                      color: AppColors.fg(reached ? Colors.black54 : color)),
                 ),
               ],
             ),
@@ -602,14 +603,14 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
               tooltip: 'اتصال',
               visualDensity: VisualDensity.compact,
               onPressed: () => ContactActions.call(student.phone),
-              icon: Icon(Icons.call_rounded, color: Colors.green.shade700, size: 20.sp),
+              icon: Icon(Icons.call_rounded, color: AppColors.fg(Colors.green.shade700), size: 20.sp),
             ),
             IconButton(
               tooltip: 'واتساب',
               visualDensity: VisualDensity.compact,
               onPressed: () => ContactActions.whatsApp(student.phone,
                   'أهلاً يا ${student.name.trim().split(' ').first} 💜\nوحشتنا في الاجتماع! إن شاء الله نشوفك المرة الجاية 🙏'),
-              icon: Icon(Icons.chat_rounded, color: const Color(0xFF1FA855), size: 20.sp),
+              icon: Icon(Icons.chat_rounded, color: AppColors.fg(const Color(0xFF1FA855)), size: 20.sp),
             ),
           ],
         ],
@@ -620,28 +621,28 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
   Widget _pill(String text, Color color) => Container(
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
         decoration: BoxDecoration(
-          color: color.withOpacity(.12),
+          color: AppColors.bg(color.withOpacity(.12)),
           borderRadius: BorderRadius.circular(9.r),
         ),
         child: Text(text,
             style: TextStyle(
-                color: color, fontSize: 11.sp, fontWeight: FontWeight.w800)),
+                color: AppColors.fg(color), fontSize: 11.sp, fontWeight: FontWeight.w800)),
       );
 
   Widget _okBox(String text) => Container(
         margin: EdgeInsets.only(bottom: 8.h),
         padding: EdgeInsets.all(14.r),
         decoration: BoxDecoration(
-          color: const Color(0xFFEAF6E5),
+          color: AppColors.bg(const Color(0xFFEAF6E5)),
           borderRadius: BorderRadius.circular(16.r),
         ),
         child: Row(children: [
-          const Icon(Icons.check_circle_rounded, color: _green),
+          Icon(Icons.check_circle_rounded, color: AppColors.fg(_green)),
           SizedBox(width: 8.w),
           Expanded(
             child: Text(text,
                 style: TextStyle(
-                    color: const Color(0xFF2F6B1E),
+                    color: AppColors.fg(const Color(0xFF2F6B1E)),
                     fontWeight: FontWeight.w700,
                     fontSize: 12.5.sp)),
           ),

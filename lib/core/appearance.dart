@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,10 +35,24 @@ class AppearanceSettings extends ChangeNotifier {
     if (_darkMode == value) return;
     _darkMode = value;
     notifyListeners();
+    _rebuildEverything();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_darkKey, value);
     } catch (_) {}
+  }
+
+  /// الصفحات بتاخد ألوانها من AppColors وقت البناء، فلما الوضع يتغير
+  /// بنعيد بناء كل الشاشات المفتوحة (من غير ما نفقد مكانك في التطبيق).
+  void _rebuildEverything() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      void rebuild(Element element) {
+        element.markNeedsBuild();
+        element.visitChildren(rebuild);
+      }
+
+      WidgetsBinding.instance.rootElement?.visitChildren(rebuild);
+    });
   }
 
   Future<void> setTextScale(double value) async {
@@ -51,42 +66,17 @@ class AppearanceSettings extends ChangeNotifier {
   }
 }
 
-/// فلتر "الوضع الليلي": بيقلب الفاتح لغامق والغامق لفاتح مع الحفاظ على
-/// الألوان نفسها (البنفسجي يفضل بنفسجي، والأخضر أخضر).
-/// بيتطبق على التطبيق كله مرة واحدة، فكل الشاشات بتتغير من غير تعديل كل شاشة.
-/// الأبيض بيبقى رمادي غامق مريح للعين (مش أسود خالص).
-const ColorFilter nightModeFilter = ColorFilter.matrix(<double>[
-  0.517, -1.287, -0.130, 0, 251,
-  -0.383, -0.387, -0.130, 0, 251,
-  -0.383, -1.287, 0.770, 0, 251,
-  0, 0, 0, 1, 0,
-]);
-
-/// عكس الفلتر للصور (اللوجو والصور) علشان تفضل بألوانها الطبيعية في الوضع الليلي.
-const ColorFilter _imageRestoreFilter = ColorFilter.matrix(<double>[
-  0.574, -1.430, -0.144, 0, 255,
-  -0.426, -0.430, -0.144, 0, 255,
-  -0.426, -1.430, 0.856, 0, 255,
-  0, 0, 0, 1, 0,
-]);
-
-/// غلاف للصور: في الوضع الليلي بيرجّع ألوان الصورة الأصلية.
+/// كان فيه فلتر بيقلب ألوان الصور في الوضع الليلي القديم. دلوقتي الوضع الليلي
+/// بقى ألوان حقيقية (AppColors)، فالصور بتفضل زي ما هي.
 class KeepImageColors extends StatelessWidget {
   final Widget child;
   const KeepImageColors({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: AppearanceSettings.instance,
-      builder: (_, __) => AppearanceSettings.instance.darkMode
-          ? ColorFiltered(colorFilter: _imageRestoreFilter, child: child)
-          : child,
-    );
-  }
+  Widget build(BuildContext context) => child;
 }
 
-/// بيطبّق المظهر (حجم الخط + الوضع الليلي) على التطبيق كله.
+/// بيطبّق حجم الخط على التطبيق كله (الوضع الليلي بقى عن طريق الثيم و AppColors).
 /// بيتنادى من builder بتاع MaterialApp.
 Widget applyAppearance(BuildContext context, Widget child) {
   final settings = AppearanceSettings.instance;
@@ -99,8 +89,7 @@ Widget applyAppearance(BuildContext context, Widget child) {
     ),
     child: child,
   );
-  if (!settings.darkMode) return scaled;
-  return ColorFiltered(colorFilter: nightModeFilter, child: scaled);
+  return scaled;
 }
 
 /// زرار "المظهر" (الوضع الليلي وحجم الخط) — بيتحط في أعلى الصفحات.
@@ -113,7 +102,7 @@ class AppearanceButton extends StatelessWidget {
     return IconButton(
       tooltip: 'المظهر وحجم الخط',
       onPressed: () => showAppearanceSheet(context),
-      icon: Icon(Icons.text_fields_rounded, color: color),
+      icon: Icon(Icons.text_fields_rounded, color: AppColors.fg(color)),
     );
   }
 }
@@ -137,18 +126,18 @@ Future<void> showAppearanceSheet(BuildContext context) {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'المظهر',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF302942)),
+                      color: AppColors.fg(Color(0xFF302942))),
                 ),
                 const SizedBox(height: 14),
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF6F5FA),
+                    color: AppColors.bg(const Color(0xFFF6F5FA)),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: SwitchListTile(
@@ -159,7 +148,7 @@ Future<void> showAppearanceSheet(BuildContext context) {
                       s.darkMode
                           ? Icons.dark_mode_rounded
                           : Icons.light_mode_rounded,
-                      color: const Color(0xFF7552C8),
+                      color: AppColors.fg(const Color(0xFF7552C8)),
                     ),
                     title: const Text('الوضع الليلي',
                         style: TextStyle(fontWeight: FontWeight.w700)),
@@ -167,11 +156,11 @@ Future<void> showAppearanceSheet(BuildContext context) {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text('حجم الخط',
+                Text('حجم الخط',
                     style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF302942))),
+                        color: AppColors.fg(Color(0xFF302942)))),
                 const SizedBox(height: 8),
                 SegmentedButton<double>(
                   expandedInsets: EdgeInsets.zero,
@@ -189,13 +178,13 @@ Future<void> showAppearanceSheet(BuildContext context) {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1ECFA),
+                    color: AppColors.bg(const Color(0xFFF1ECFA)),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Text(
+                  child: Text(
                     'مثال: كده هيبان الكلام في التطبيق.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14, color: Color(0xFF302942)),
+                    style: TextStyle(fontSize: 14, color: AppColors.fg(Color(0xFF302942))),
                   ),
                 ),
               ],

@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'dart:math' as math;
 
 import 'package:absence_management/data/models/student_model.dart';
@@ -107,10 +108,10 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
-        backgroundColor: _purple,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.bg(_purple),
+        foregroundColor: AppColors.fg(Colors.white),
         centerTitle: true,
         title: const Text('نقاطي'),
       ),
@@ -162,10 +163,10 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
         ),
         child: Column(children: [
           Text('مجموع نقاطك',
-              style: TextStyle(color: Colors.white70, fontSize: 12.sp)),
+              style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 12.sp)),
           Text('$total',
               style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.fg(Colors.white),
                   fontSize: 40.sp,
                   fontWeight: FontWeight.w900)),
           SizedBox(height: 10.h),
@@ -182,18 +183,18 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
           margin: EdgeInsets.symmetric(horizontal: 3.w),
           padding: EdgeInsets.symmetric(vertical: 8.h),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(.15),
+            color: AppColors.bg(Colors.white.withOpacity(.15)),
             borderRadius: BorderRadius.circular(13.r),
           ),
           child: Column(children: [
             Text(value,
                 style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.fg(Colors.white),
                     fontWeight: FontWeight.w900,
                     fontSize: 16.sp)),
             Text(label,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white70, fontSize: 10.5.sp)),
+                style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 10.5.sp)),
           ]),
         ),
       );
@@ -202,16 +203,16 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
         padding: EdgeInsets.only(bottom: 9.h),
         child: Text(text,
             style: TextStyle(
-                fontSize: 15.sp, fontWeight: FontWeight.w900, color: _ink)),
+                fontSize: 15.sp, fontWeight: FontWeight.w900, color: AppColors.fg(_ink))),
       );
 
   Widget _note(String text) => Container(
         padding: EdgeInsets.all(14.r),
         decoration: BoxDecoration(
-            color: Colors.white, borderRadius: BorderRadius.circular(14.r)),
+            color: AppColors.bg(Colors.white), borderRadius: BorderRadius.circular(14.r)),
         child: Text(text,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black54, fontSize: 12.5.sp)),
+            style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 12.5.sp)),
       );
 
   /// رسم أعمدة بسيط لآخر 6 شهور.
@@ -223,9 +224,9 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
       height: 190.h,
       padding: EdgeInsets.fromLTRB(10.w, 14.h, 10.w, 8.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -239,7 +240,7 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
                       style: TextStyle(
                           fontSize: 11.sp,
                           fontWeight: FontWeight.w800,
-                          color: values[i] < 0 ? _red : _ink)),
+                          color: AppColors.fg(values[i] < 0 ? _red : _ink))),
                   SizedBox(height: 4.h),
                   TweenAnimationBuilder<double>(
                     tween: Tween(begin: 0, end: math.max(0, values[i]) / maxV),
@@ -262,7 +263,7 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
                   ),
                   SizedBox(height: 6.h),
                   Text(_monthName(months[i]),
-                      style: TextStyle(fontSize: 10.sp, color: Colors.black54)),
+                      style: TextStyle(fontSize: 10.sp, color: AppColors.fg(Colors.black54))),
                 ],
               ),
             ),
@@ -277,12 +278,12 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
       decoration: BoxDecoration(
-        color: color.withOpacity(.10),
+        color: AppColors.bg(color.withOpacity(.10)),
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Text('$card × $count',
           style: TextStyle(
-              color: color, fontWeight: FontWeight.w800, fontSize: 12.sp)),
+              color: AppColors.fg(color), fontWeight: FontWeight.w800, fontSize: 12.sp)),
     );
   }
 
@@ -291,9 +292,9 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
     return Container(
       margin: EdgeInsets.only(bottom: 8.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -301,9 +302,9 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
           initiallyExpanded: initiallyExpanded,
           title: Text('${_monthName(month)} ${month.substring(0, 4)}',
               style: TextStyle(
-                  fontWeight: FontWeight.w800, fontSize: 14.sp, color: _ink)),
+                  fontWeight: FontWeight.w800, fontSize: 14.sp, color: AppColors.fg(_ink))),
           subtitle: Text('${dates.length} يوم • $points نقطة',
-              style: TextStyle(fontSize: 11.5.sp, color: Colors.black54)),
+              style: TextStyle(fontSize: 11.5.sp, color: AppColors.fg(Colors.black54))),
           childrenPadding: EdgeInsets.fromLTRB(14.w, 0, 14.w, 10.h),
           children: [
             for (final d in dates) _dayRow(d),
@@ -330,7 +331,7 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
             width: 92.w,
             child: Text(label,
                 style: TextStyle(
-                    fontSize: 12.sp, fontWeight: FontWeight.w700, color: _ink)),
+                    fontSize: 12.sp, fontWeight: FontWeight.w700, color: AppColors.fg(_ink))),
           ),
           Expanded(
             child: Wrap(spacing: 4.w, runSpacing: 4.h, children: [
@@ -339,17 +340,17 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
                   padding:
                       EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
                   decoration: BoxDecoration(
-                    color: StudentModel.isWarningOption(c)
+                    color: AppColors.bg(StudentModel.isWarningOption(c)
                         ? const Color(0xFFFDECEC)
-                        : const Color(0xFFF1ECFA),
+                        : const Color(0xFFF1ECFA)),
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: Text(c,
                       style: TextStyle(
                           fontSize: 10.5.sp,
-                          color: StudentModel.isWarningOption(c)
+                          color: AppColors.fg(StudentModel.isWarningOption(c)
                               ? _red
-                              : _purple)),
+                              : _purple))),
                 ),
             ]),
           ),
@@ -357,7 +358,7 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
               style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 13.sp,
-                  color: pts < 0 ? _red : const Color(0xFF548B2A))),
+                  color: AppColors.fg(pts < 0 ? _red : const Color(0xFF548B2A)))),
         ],
       ),
     );

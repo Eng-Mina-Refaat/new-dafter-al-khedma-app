@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'dart:async';
 
@@ -205,7 +206,7 @@ class _LaunchPageState extends State<LaunchPage>
                         'دفتر الخدمة',
                         style: TextStyle(
                           fontSize: 34.sp,
-                          color: Colors.white,
+                          color: AppColors.fg(Colors.white),
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -214,7 +215,7 @@ class _LaunchPageState extends State<LaunchPage>
                         _greeting,
                         style: TextStyle(
                           fontSize: 17.sp,
-                          color: Colors.white,
+                          color: AppColors.fg(Colors.white),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -227,7 +228,7 @@ class _LaunchPageState extends State<LaunchPage>
                           style: TextStyle(
                             fontSize: 14.sp,
                             height: 1.6,
-                            color: Colors.white.withOpacity(.9),
+                            color: AppColors.fg(Colors.white.withOpacity(.9)),
                             fontWeight: FontWeight.w500,
                           ),
                         ),

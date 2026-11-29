@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/business_logic/Class_cubit/class_cubit.dart';
 import 'package:absence_management/core/saved_access.dart';
@@ -90,17 +91,17 @@ class _PreregisteredPageState extends State<PreregisteredPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: AuthColors.purple,
+      backgroundColor: AppColors.bg(AuthColors.purple),
       appBar: AppBar(
         centerTitle: true,
         backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.fg(Colors.white),
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text('تسجيل مسبق',
             style: TextStyle(
                 fontSize: 20.sp,
-                color: Colors.white,
+                color: AppColors.fg(Colors.white),
                 fontWeight: FontWeight.bold)),
       ),
       body: AuthBackground(
@@ -123,7 +124,7 @@ class _PreregisteredPageState extends State<PreregisteredPage> {
                           style: TextStyle(
                             fontSize: 25.sp,
                             fontWeight: FontWeight.w900,
-                            color: Colors.white,
+                            color: AppColors.fg(Colors.white),
                           ),
                         ),
                         SizedBox(height: 6.h),
@@ -133,7 +134,7 @@ class _PreregisteredPageState extends State<PreregisteredPage> {
                           style: TextStyle(
                             fontSize: 13.sp,
                             height: 1.6,
-                            color: Colors.white.withOpacity(.9),
+                            color: AppColors.fg(Colors.white.withOpacity(.9)),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -149,7 +150,7 @@ class _PreregisteredPageState extends State<PreregisteredPage> {
                             Container(
                               height: 130.h,
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF1ECFA),
+                                color: AppColors.bg(const Color(0xFFF1ECFA)),
                                 borderRadius: BorderRadius.circular(18.r),
                               ),
                               child: ClipRRect(
@@ -174,20 +175,20 @@ class _PreregisteredPageState extends State<PreregisteredPage> {
                                   _isHidden
                                       ? Icons.visibility_off_rounded
                                       : Icons.visibility_rounded,
-                                  color: Colors.grey,
+                                  color: AppColors.fg(Colors.grey),
                                 ),
                               ),
                             ),
                             SizedBox(height: 8.h),
                             Row(children: [
                               Icon(Icons.info_outline_rounded,
-                                  size: 14.sp, color: Colors.black38),
+                                  size: 14.sp, color: AppColors.fg(Colors.black38)),
                               SizedBox(width: 6.w),
                               Expanded(
                                 child: Text(
                                   'الكود اللي اتستخدم وقت إنشاء الفصل أو حساب الأمين.',
                                   style: TextStyle(
-                                      fontSize: 11.sp, color: Colors.black45),
+                                      fontSize: 11.sp, color: AppColors.fg(Colors.black45)),
                                 ),
                               ),
                             ]),

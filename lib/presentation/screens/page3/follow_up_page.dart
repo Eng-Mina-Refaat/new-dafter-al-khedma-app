@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/contact_actions.dart';
 import 'package:absence_management/data/models/followup_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -221,11 +222,11 @@ class _FollowUpPageState extends State<FollowUpPage> {
                   style: TextStyle(
                       fontSize: 17.sp,
                       fontWeight: FontWeight.w800,
-                      color: _ink)),
+                      color: AppColors.fg(_ink))),
               SizedBox(height: 2.h),
               Text(s.name,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13.sp, color: Colors.black54)),
+                  style: TextStyle(fontSize: 13.sp, color: AppColors.fg(Colors.black54))),
               SizedBox(height: 14.h),
               Row(
                 children: [
@@ -252,7 +253,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
                   labelText: 'ملاحظة (اختياري)',
                   hintText: 'مثال: كان عيان وهييجي الجمعة الجاية',
                   filled: true,
-                  fillColor: const Color(0xFFF6F5FA),
+                  fillColor: AppColors.bg(const Color(0xFFF6F5FA)),
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none),
@@ -261,7 +262,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
               SizedBox(height: 14.h),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: _purple,
+                  backgroundColor: AppColors.bg(_purple),
                   minimumSize: Size.fromHeight(48.h),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),
@@ -301,19 +302,19 @@ class _FollowUpPageState extends State<FollowUpPage> {
         duration: const Duration(milliseconds: 180),
         padding: EdgeInsets.symmetric(vertical: 12.h),
         decoration: BoxDecoration(
-          color: selected ? color.withOpacity(.14) : const Color(0xFFF6F5FA),
+          color: AppColors.bg(selected ? color.withOpacity(.14) : const Color(0xFFF6F5FA)),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-              color: selected ? color : Colors.transparent, width: 1.6),
+              color: AppColors.line(selected ? color : Colors.transparent), width: 1.6),
         ),
         child: Column(children: [
-          Icon(FollowUpRecord.iconOf(status), color: color, size: 24.sp),
+          Icon(FollowUpRecord.iconOf(status), color: AppColors.fg(color), size: 24.sp),
           SizedBox(height: 4.h),
           Text(FollowUpRecord.labelOf(status),
               style: TextStyle(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w800,
-                  color: selected ? color : _ink)),
+                  color: AppColors.fg(selected ? color : _ink))),
         ]),
       ),
     );
@@ -344,14 +345,14 @@ class _FollowUpPageState extends State<FollowUpPage> {
                   style: TextStyle(
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w800,
-                      color: _ink)),
+                      color: AppColors.fg(_ink))),
               SizedBox(height: 12.h),
               if (history.isEmpty)
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: 24.h),
                   child: Text('لسه مفيش أي افتقاد متسجّل للمخدوم ده.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.black54, fontSize: 13.sp)),
+                      style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 13.sp)),
                 )
               else
                 Flexible(
@@ -365,9 +366,9 @@ class _FollowUpPageState extends State<FollowUpPage> {
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
-                          backgroundColor: color.withOpacity(.14),
+                          backgroundColor: AppColors.bg(color.withOpacity(.14)),
                           child: Icon(FollowUpRecord.iconOf(r.status),
-                              color: color),
+                              color: AppColors.fg(color)),
                         ),
                         title: Text(FollowUpRecord.labelOf(r.status),
                             style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -385,7 +386,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
               SizedBox(height: 12.h),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: _purple,
+                  backgroundColor: AppColors.bg(_purple),
                   minimumSize: Size.fromHeight(46.h),
                 ),
                 onPressed: () {
@@ -447,7 +448,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
     final pendingCount = absentStudents.length - doneCount;
     final selectedDates = selectedMeetings.map(_formatDate).toList();
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
         centerTitle: true,
         title: const Text('قائمة الافتقاد'),
@@ -490,7 +491,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
                       Text(
                           'آخر $requiredMeetings اجتماعات ($meetingDay): ${selectedDates.join('  •  ')}',
                           style: TextStyle(
-                              color: Colors.black54, fontSize: 11.sp)),
+                              color: AppColors.fg(Colors.black54), fontSize: 11.sp)),
                       const SizedBox(height: 14),
                       Wrap(
                         spacing: 8,
@@ -518,7 +519,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
                                   icon: const Icon(Icons.close_rounded),
                                 ),
                           filled: true,
-                          fillColor: Colors.white,
+                          fillColor: AppColors.bg(Colors.white),
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(15),
                               borderSide: BorderSide.none),
@@ -563,14 +564,14 @@ class _FollowUpPageState extends State<FollowUpPage> {
             const SizedBox(height: 10),
             Text('متابعة المخدومين الغايبين',
                 style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.fg(Colors.white),
                     fontSize: 19.sp,
                     fontWeight: FontWeight.bold)),
             const SizedBox(height: 5),
             Text(
                 'اتصل أو ابعت واتساب، وبعدها سجّل الافتقاد — أمين الخدمة بيشوف مين اتفقد ومين لأ.',
                 style: TextStyle(
-                    color: Colors.white70, height: 1.5, fontSize: 12.sp)),
+                    color: AppColors.fg(Colors.white70), height: 1.5, fontSize: 12.sp)),
             const SizedBox(height: 16),
             Row(
               children: [
@@ -581,7 +582,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
                 _summaryValue('لسه', '$pending'),
                 const Spacer(),
                 Icon(Icons.person_search_rounded,
-                    color: Colors.white.withOpacity(.8), size: 34),
+                    color: AppColors.fg(Colors.white.withOpacity(.8)), size: 34),
               ],
             ),
             if (absentStudents.isNotEmpty) ...[
@@ -591,7 +592,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
                 child: LinearProgressIndicator(
                   value: done / absentStudents.length,
                   minHeight: 7,
-                  backgroundColor: Colors.white.withOpacity(.22),
+                  backgroundColor: AppColors.bg(Colors.white.withOpacity(.22)),
                   valueColor:
                       const AlwaysStoppedAnimation(Color(0xFFB8E986)),
                 ),
@@ -605,21 +606,21 @@ class _FollowUpPageState extends State<FollowUpPage> {
         label: Text(label),
         selected: filter == value,
         onSelected: (_) => setState(() => filter = value),
-        selectedColor: const Color(0xFFE6DCFA),
+        selectedColor: AppColors.bg(const Color(0xFFE6DCFA)),
         labelStyle: TextStyle(
             fontSize: 12.sp,
             fontWeight: FontWeight.w700,
-            color: filter == value ? _purple : _ink),
+            color: AppColors.fg(filter == value ? _purple : _ink)),
       );
 
   Widget _emptyBox() => Container(
         padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 18),
         decoration: BoxDecoration(
-            color: Colors.white, borderRadius: BorderRadius.circular(18)),
+            color: AppColors.bg(Colors.white), borderRadius: BorderRadius.circular(18)),
         child: Column(
           children: [
             Icon(Icons.check_circle_outline_rounded,
-                size: 42, color: Colors.green.shade600),
+                size: 42, color: AppColors.fg(Colors.green.shade600)),
             const SizedBox(height: 10),
             Text(
                 absentStudents.isEmpty
@@ -628,7 +629,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
                         ? 'كل الغايبين اتفقدوا 👏'
                         : 'مفيش نتايج.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.black54, height: 1.5)),
+                style: TextStyle(color: AppColors.fg(Colors.black54), height: 1.5)),
           ],
         ),
       );
@@ -645,10 +646,10 @@ class _FollowUpPageState extends State<FollowUpPage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-            color: followed ? const Color(0xFFCFE6C1) : const Color(0xFFECE8F4)),
+            color: AppColors.line(followed ? const Color(0xFFCFE6C1) : const Color(0xFFECE8F4))),
       ),
       child: Material(
         color: Colors.transparent,
@@ -662,17 +663,17 @@ class _FollowUpPageState extends State<FollowUpPage> {
               children: [
                 Row(children: [
                   CircleAvatar(
-                    backgroundColor: followed
+                    backgroundColor: AppColors.bg(followed
                         ? const Color(0xFFEAF6E5)
-                        : const Color(0xFFFFF0E8),
+                        : const Color(0xFFFFF0E8)),
                     child: followed
-                        ? const Icon(Icons.check_rounded, color: _green)
+                        ? Icon(Icons.check_rounded, color: AppColors.fg(_green))
                         : Text(
                             s.name.trim().isEmpty
                                 ? '?'
                                 : String.fromCharCode(s.name.trim().runes.first),
-                            style: const TextStyle(
-                                color: Color(0xFFB65A2B),
+                            style: TextStyle(
+                                color: AppColors.fg(Color(0xFFB65A2B)),
                                 fontWeight: FontWeight.bold)),
                   ),
                   const SizedBox(width: 10),
@@ -684,10 +685,10 @@ class _FollowUpPageState extends State<FollowUpPage> {
                             style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 14.5.sp,
-                                color: _ink)),
+                                color: AppColors.fg(_ink))),
                         Text(s.phone.isEmpty ? 'مفيش رقم متسجّل' : s.phone,
                             style: TextStyle(
-                                fontSize: 12.sp, color: Colors.black54)),
+                                fontSize: 12.sp, color: AppColors.fg(Colors.black54))),
                       ],
                     ),
                   ),
@@ -699,15 +700,15 @@ class _FollowUpPageState extends State<FollowUpPage> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                   decoration: BoxDecoration(
-                    color: r != null
+                    color: AppColors.bg(r != null
                         ? FollowUpRecord.colorOf(r.status).withOpacity(.10)
-                        : const Color(0xFFFFF4E0),
+                        : const Color(0xFFFFF4E0)),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: r != null
                       ? Row(children: [
                           Icon(FollowUpRecord.iconOf(r.status),
-                              size: 16, color: FollowUpRecord.colorOf(r.status)),
+                              size: 16, color: AppColors.fg(FollowUpRecord.colorOf(r.status))),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -717,19 +718,19 @@ class _FollowUpPageState extends State<FollowUpPage> {
                               style: TextStyle(
                                   fontSize: 11.5.sp,
                                   height: 1.45,
-                                  color: _ink),
+                                  color: AppColors.fg(_ink)),
                             ),
                           ),
                         ])
                       : Row(children: [
-                          const Icon(Icons.hourglass_top_rounded,
-                              size: 16, color: Color(0xFF9A5B00)),
+                          Icon(Icons.hourglass_top_rounded,
+                              size: 16, color: AppColors.fg(Color(0xFF9A5B00))),
                           const SizedBox(width: 6),
                           Text('لسه ماتفقدش',
                               style: TextStyle(
                                   fontSize: 11.5.sp,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF9A5B00))),
+                                  color: AppColors.fg(const Color(0xFF9A5B00)))),
                         ]),
                 ),
                 const SizedBox(height: 6),
@@ -755,7 +756,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
         child: TextButton.icon(
           onPressed: onTap,
           style: TextButton.styleFrom(
-            foregroundColor: color,
+            foregroundColor: AppColors.fg(color),
             padding: const EdgeInsets.symmetric(vertical: 6),
           ),
           icon: Icon(icon, size: 19),
@@ -786,15 +787,15 @@ class _FollowUpPageState extends State<FollowUpPage> {
   Widget _headerChip(IconData icon, String label) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(.16),
+          color: AppColors.bg(Colors.white.withOpacity(.16)),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: Colors.white, size: 14),
+          Icon(icon, color: AppColors.fg(Colors.white), size: 14),
           const SizedBox(width: 5),
           Text(label,
               style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.fg(Colors.white),
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w700)),
         ]),
@@ -805,10 +806,10 @@ class _FollowUpPageState extends State<FollowUpPage> {
         children: [
           Text(value,
               style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.fg(Colors.white),
                   fontWeight: FontWeight.w800,
                   fontSize: 23.sp)),
-          Text(label, style: TextStyle(color: Colors.white70, fontSize: 11.sp)),
+          Text(label, style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 11.sp)),
         ],
       );
 }

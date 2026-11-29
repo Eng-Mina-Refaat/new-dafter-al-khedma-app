@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class CustomButton extends StatelessWidget {
@@ -17,7 +18,7 @@ class CustomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: color,
+      color: AppColors.bg(color),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onPressed,
@@ -32,14 +33,14 @@ class CustomButton extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                color: Colors.white,
+                color: AppColors.fg(Colors.white),
                 size: 20,
               ),
               const SizedBox(width: 6),
               Text(
                 text,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: AppColors.fg(Colors.white),
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                 ),

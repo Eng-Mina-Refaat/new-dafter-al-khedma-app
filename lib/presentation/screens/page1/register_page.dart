@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/business_logic/user_cubit/user_state.dart';
 import 'package:absence_management/presentation/reusable_widget/auth_widgets.dart';
@@ -44,17 +45,17 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AuthColors.purple,
+      backgroundColor: AppColors.bg(AuthColors.purple),
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.fg(Colors.white),
         centerTitle: true,
-        title: const Text(
+        title: Text(
           'تسجيل مستخدم جديد',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: AppColors.fg(Colors.white), fontWeight: FontWeight.bold),
         ),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
@@ -71,7 +72,7 @@ class _RegisterPageState extends State<RegisterPage> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                   content: Text(state.errorMessage),
-                  backgroundColor: Colors.red),
+                  backgroundColor: AppColors.bg(Colors.red)),
             );
           } else if (state is UserSuccess) {
             Navigator.pop(context); // إغلاق مؤشر التحميل
@@ -172,7 +173,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 SizedBox(height: 8.h),
                 Text(
                   'كلمة المرور 8 أحرف على الأقل وتحتوي على حروف وأرقام.',
-                  style: TextStyle(fontSize: 11.sp, color: Colors.black45),
+                  style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45)),
                 ),
                 SizedBox(height: 20.h),
                 AuthButton(
@@ -193,7 +194,7 @@ class _RegisterPageState extends State<RegisterPage> {
               child: Text(
                 'عندي حساب بالفعل؟ تسجيل الدخول',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.fg(Colors.white),
                   fontWeight: FontWeight.w800,
                   fontSize: 13.sp,
                 ),
@@ -220,7 +221,7 @@ class _RegisterPageState extends State<RegisterPage> {
           _isPasswordVisible
               ? Icons.visibility_rounded
               : Icons.visibility_off_rounded,
-          color: Colors.grey,
+          color: AppColors.fg(Colors.grey),
         ),
         onPressed: () =>
             setState(() => _isPasswordVisible = !_isPasswordVisible),
@@ -239,7 +240,7 @@ class _RegisterPageState extends State<RegisterPage> {
           style: TextStyle(
             fontSize: 24.sp,
             fontWeight: FontWeight.w900,
-            color: Colors.white,
+            color: AppColors.fg(Colors.white),
           ),
           textAlign: TextAlign.center,
         ),
@@ -248,7 +249,7 @@ class _RegisterPageState extends State<RegisterPage> {
           'أدخل بياناتك وهيراجعها المسؤول قبل تفعيل الحساب',
           style: TextStyle(
             fontSize: 13.sp,
-            color: Colors.white.withOpacity(.9),
+            color: AppColors.fg(Colors.white.withOpacity(.9)),
             fontWeight: FontWeight.w600,
           ),
           textAlign: TextAlign.center,

@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'dart:async';
 import 'package:absence_management/business_logic/competition_cubit/competition_cubit.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -233,17 +234,17 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF7552C8),
+        backgroundColor: AppColors.bg(const Color(0xFF7552C8)),
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(widget.competition.title,
-                style: const TextStyle(color: Colors.white)),
+                style: TextStyle(color: AppColors.fg(Colors.white))),
             if (_hasTimer)
               Text(_formatTime(remainingTime),
-                  style: const TextStyle(color: Colors.white, fontSize: 18)),
+                  style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 18)),
           ],
         ),
         centerTitle: true,
@@ -276,9 +277,9 @@ class _CompetitionQuestionsPageState extends State<CompetitionQuestionsPage> {
                             correctAnswersStatus[index]
                                 ? Icons.check_circle
                                 : Icons.cancel,
-                            color: correctAnswersStatus[index]
+                            color: AppColors.fg(correctAnswersStatus[index]
                                 ? Colors.green
-                                : Colors.red,
+                                : Colors.red),
                           ),
                       ],
                     ),

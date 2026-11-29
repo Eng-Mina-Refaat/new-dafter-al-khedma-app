@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:absence_management/core/app_colors.dart';
 import 'dart:async';
 
 import 'package:absence_management/data/repo/student_repo.dart';
@@ -136,14 +137,14 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
     OutlineInputBorder border(Color color, [double width = 1.3]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(14.r),
-          borderSide: BorderSide(color: color, width: width),
+          borderSide: BorderSide(color: AppColors.line(color), width: width),
         );
     return InputDecoration(
       hintText: hint,
-      hintStyle: TextStyle(color: Colors.black38, fontSize: 13.sp),
+      hintStyle: TextStyle(color: AppColors.fg(Colors.black38), fontSize: 13.sp),
       filled: true,
-      fillColor: const Color(0xFFF4F1FB),
-      prefixIcon: Icon(icon, color: _purple, size: 22.sp),
+      fillColor: AppColors.bg(const Color(0xFFF4F1FB)),
+      prefixIcon: Icon(icon, color: AppColors.fg(_purple), size: 22.sp),
       suffixIcon: suffix,
       contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 15.h),
       enabledBorder: border(const Color(0xFFD9D0EE)),
@@ -152,7 +153,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
       errorBorder: border(Colors.red.shade400),
       focusedErrorBorder: border(Colors.red.shade400, 2),
       errorStyle:
-          TextStyle(color: Colors.red.shade600, fontWeight: FontWeight.bold),
+          TextStyle(color: AppColors.fg(Colors.red.shade600), fontWeight: FontWeight.bold),
     );
   }
 
@@ -160,7 +161,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
         padding: EdgeInsets.only(bottom: 6.h, right: 2.w),
         child: Text(text,
             style: TextStyle(
-                fontSize: 13.sp, fontWeight: FontWeight.w800, color: _ink)),
+                fontSize: 13.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
       );
 
   @override
@@ -216,7 +217,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
             height: 92.r,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white,
+              color: AppColors.bg(Colors.white),
               boxShadow: [
                 BoxShadow(
                     color: Colors.black.withOpacity(.18),
@@ -224,7 +225,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
                     offset: const Offset(0, 8)),
               ],
             ),
-            child: Icon(Icons.menu_book_rounded, color: _purple, size: 46.sp),
+            child: Icon(Icons.menu_book_rounded, color: AppColors.fg(_purple), size: 46.sp),
           ),
         ),
         SizedBox(height: 14.h),
@@ -233,13 +234,13 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
             Text('دفتر الخدمة',
                 style: TextStyle(
                     fontSize: 26.sp,
-                    color: Colors.white,
+                    color: AppColors.fg(Colors.white),
                     fontWeight: FontWeight.w900)),
             SizedBox(height: 4.h),
             Text('أهلاً بيك يا مخدوم، سجّل دخولك',
                 style: TextStyle(
                     fontSize: 13.sp,
-                    color: Colors.white.withOpacity(.9),
+                    color: AppColors.fg(Colors.white.withOpacity(.9)),
                     fontWeight: FontWeight.w600)),
           ]),
           .15,
@@ -248,7 +249,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
         SizedBox(height: 20.h),
         _reveal(
           Card(
-            color: Colors.white,
+            color: AppColors.bg(Colors.white),
             elevation: 8,
             shadowColor: Colors.black38,
             shape: RoundedRectangleBorder(
@@ -269,7 +270,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
                       autofillHints: const [AutofillHints.username],
                       onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
                       style: TextStyle(
-                          color: Colors.black,
+                          color: AppColors.fg(Colors.black),
                           fontWeight: FontWeight.bold,
                           fontSize: 15.sp),
                       decoration: _fieldDecoration(
@@ -287,7 +288,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
                       autofillHints: const [AutofillHints.password],
                       onFieldSubmitted: (_) => _login(),
                       style: TextStyle(
-                          color: Colors.black,
+                          color: AppColors.fg(Colors.black),
                           fontWeight: FontWeight.bold,
                           fontSize: 15.sp),
                       decoration: _fieldDecoration(
@@ -298,7 +299,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
                             _isPasswordVisible
                                 ? Icons.visibility_rounded
                                 : Icons.visibility_off_rounded,
-                            color: Colors.grey,
+                            color: AppColors.fg(Colors.grey),
                           ),
                           onPressed: () => setState(
                               () => _isPasswordVisible = !_isPasswordVisible),
@@ -311,8 +312,8 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _login,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: _green,
-                          foregroundColor: Colors.white,
+                          backgroundColor: AppColors.bg(_green),
+                          foregroundColor: AppColors.fg(Colors.white),
                           disabledBackgroundColor:
                               _green.withOpacity(.7),
                           disabledForegroundColor: Colors.white,
@@ -372,7 +373,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
       child: FadeTransition(
         opacity: fade,
         child: Container(
-          color: _purple,
+          color: AppColors.bg(_purple),
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -382,9 +383,9 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
                   child: Container(
                     width: 110.r,
                     height: 110.r,
-                    decoration: const BoxDecoration(
-                        color: Colors.white, shape: BoxShape.circle),
-                    child: Icon(Icons.check_rounded, color: _green, size: 70.sp),
+                    decoration: BoxDecoration(
+                        color: AppColors.bg(Colors.white), shape: BoxShape.circle),
+                    child: Icon(Icons.check_rounded, color: AppColors.fg(_green), size: 70.sp),
                   ),
                 ),
                 SizedBox(height: 22.h),
@@ -397,7 +398,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
                     child: Column(children: [
                       Text('أهلاً بيك',
                           style: TextStyle(
-                              color: Colors.white70,
+                              color: AppColors.fg(Colors.white70),
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w600)),
                       SizedBox(height: 4.h),
@@ -406,7 +407,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
                         child: Text(_welcomeName ?? '',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                                color: Colors.white,
+                                color: AppColors.fg(Colors.white),
                                 fontSize: 24.sp,
                                 fontWeight: FontWeight.w900)),
                       ),
@@ -428,7 +429,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
           "صنع بواسطة مينا رفعت سمير",
           style: TextStyle(
             fontSize: 13.sp,
-            color: Colors.white,
+            color: AppColors.fg(Colors.white),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -472,7 +473,7 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
       onTap: () => _launchURL(context, url, urlType),
       child: Icon(
         icon,
-        color: Colors.white,
+        color: AppColors.fg(Colors.white),
         size: 26.sp,
       ),
     );
@@ -548,12 +549,12 @@ class CustomTextField extends StatelessWidget {
       obscureText: obscureText,
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.center,
-      style: const TextStyle(
-        color: Colors.black,
+      style: TextStyle(
+        color: AppColors.fg(Colors.black),
         fontWeight: FontWeight.bold,
       ),
       decoration: InputDecoration(
-        fillColor: Colors.white,
+        fillColor: AppColors.bg(Colors.white),
         filled: true,
         hintText: hintText,
         border: OutlineInputBorder(
@@ -566,18 +567,18 @@ class CustomTextField extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF82ad2e), width: 2),
+          borderSide: BorderSide(color: AppColors.line(Color(0xFF82ad2e)), width: 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.red, width: 2),
+          borderSide: BorderSide(color: AppColors.line(Colors.red), width: 2),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.red, width: 2),
+          borderSide: BorderSide(color: AppColors.line(Colors.red), width: 2),
         ),
-        errorStyle: const TextStyle(
-          color: Colors.red,
+        errorStyle: TextStyle(
+          color: AppColors.fg(Colors.red),
           fontWeight: FontWeight.bold,
         ),
         contentPadding:
@@ -608,8 +609,8 @@ class CustomButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF82ad2e),
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.bg(const Color(0xFF82ad2e)),
+          foregroundColor: AppColors.fg(Colors.white),
           textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),

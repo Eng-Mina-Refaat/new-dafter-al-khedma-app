@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/audit_log_model.dart';
 import 'package:absence_management/data/repo/audit_repository.dart';
 import 'package:absence_management/presentation/screens/admin_pages/admin_ui.dart';
@@ -129,7 +130,7 @@ class _AuditLogPageState extends State<AuditLogPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.delete_outline_rounded, color: _red),
+        icon: Icon(Icons.delete_outline_rounded, color: AppColors.fg(_red)),
         title: Text(single ? 'مسح السجل' : 'مسح ${targets.length} سجلات'),
         content: Text(
           single
@@ -142,7 +143,7 @@ class _AuditLogPageState extends State<AuditLogPage> {
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: _red),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.bg(_red)),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('نعم، امسح'),
           ),
@@ -196,11 +197,11 @@ class _AuditLogPageState extends State<AuditLogPage> {
   Widget _infoChip(IconData icon, String label, Color color) => Container(
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
+          color: AppColors.bg(color.withValues(alpha: 0.1)),
           borderRadius: BorderRadius.circular(10.r),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 13.sp, color: color),
+          Icon(icon, size: 13.sp, color: AppColors.fg(color)),
           SizedBox(width: 4.w),
           Flexible(
             child: Text(label,
@@ -208,7 +209,7 @@ class _AuditLogPageState extends State<AuditLogPage> {
                 style: TextStyle(
                     fontSize: 11.sp,
                     fontWeight: FontWeight.w800,
-                    color: color)),
+                    color: AppColors.fg(color))),
           ),
         ]),
       );
@@ -222,7 +223,7 @@ class _AuditLogPageState extends State<AuditLogPage> {
     final isCardAction = log.action == AuditLogModel.actionUpdateAttendance;
 
     return Material(
-      color: isSelected ? const Color(0xFFF3EEFC) : Colors.white,
+      color: AppColors.bg(isSelected ? const Color(0xFFF3EEFC) : Colors.white),
       borderRadius: BorderRadius.circular(16.r),
       child: InkWell(
         borderRadius: BorderRadius.circular(16.r),
@@ -233,7 +234,7 @@ class _AuditLogPageState extends State<AuditLogPage> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
-              color: isSelected ? _purple : const Color(0xFFEDEAF3),
+              color: AppColors.line(isSelected ? _purple : const Color(0xFFEDEAF3)),
               width: isSelected ? 1.5 : 1,
             ),
           ),
@@ -248,7 +249,7 @@ class _AuditLogPageState extends State<AuditLogPage> {
                           ? Icons.check_circle_rounded
                           : Icons.radio_button_unchecked_rounded,
                       size: 20.sp,
-                      color: isSelected ? _purple : Colors.black26,
+                      color: AppColors.fg(isSelected ? _purple : Colors.black26),
                     ),
                     SizedBox(width: 8.w),
                   ],
@@ -256,7 +257,7 @@ class _AuditLogPageState extends State<AuditLogPage> {
                     padding:
                         EdgeInsets.symmetric(horizontal: 9.w, vertical: 4.h),
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.12),
+                      color: AppColors.bg(color.withValues(alpha: 0.12)),
                       borderRadius: BorderRadius.circular(9.r),
                     ),
                     child: Text(
@@ -264,17 +265,17 @@ class _AuditLogPageState extends State<AuditLogPage> {
                       style: TextStyle(
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w800,
-                        color: color,
+                        color: AppColors.fg(color),
                       ),
                     ),
                   ),
                   const Spacer(),
                   Icon(Icons.schedule_rounded,
-                      size: 12.sp, color: Colors.black38),
+                      size: 12.sp, color: AppColors.fg(Colors.black38)),
                   SizedBox(width: 3.w),
                   Text(
                     fmt.format(log.createdAt.toLocal()),
-                    style: TextStyle(fontSize: 10.5.sp, color: Colors.black45),
+                    style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(Colors.black45)),
                   ),
                   if (widget.canDelete && !_selecting)
                     SizedBox(
@@ -287,7 +288,7 @@ class _AuditLogPageState extends State<AuditLogPage> {
                         onPressed:
                             _deleting ? null : () => _confirmAndDelete([log]),
                         icon: Icon(Icons.delete_outline_rounded,
-                            size: 19.sp, color: Colors.black38),
+                            size: 19.sp, color: AppColors.fg(Colors.black38)),
                       ),
                     ),
                 ],
@@ -312,7 +313,7 @@ class _AuditLogPageState extends State<AuditLogPage> {
                 style: TextStyle(
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w600,
-                  color: _ink,
+                  color: AppColors.fg(_ink),
                   height: 1.5,
                 ),
               ),
@@ -320,7 +321,7 @@ class _AuditLogPageState extends State<AuditLogPage> {
                 SizedBox(height: 4.h),
                 Text(
                   'المخدوم: ${log.studentName!.trim()} — في فصل $classText',
-                  style: TextStyle(fontSize: 11.sp, color: Colors.black54),
+                  style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54)),
                 ),
               ],
               SizedBox(height: 8.h),
@@ -333,7 +334,7 @@ class _AuditLogPageState extends State<AuditLogPage> {
                       log.churchName!.isNotEmpty)
                     'الكنيسة: ${log.churchName}',
                 ].join('  •  '),
-                style: TextStyle(fontSize: 11.sp, color: Colors.black54),
+                style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54)),
               ),
             ],
           ),
@@ -348,15 +349,15 @@ class _AuditLogPageState extends State<AuditLogPage> {
     return Padding(
       padding: EdgeInsets.fromLTRB(4.w, 10.h, 4.w, 2.h),
       child: Row(children: [
-        Icon(Icons.church_rounded, size: 18.sp, color: _purple),
+        Icon(Icons.church_rounded, size: 18.sp, color: AppColors.fg(_purple)),
         SizedBox(width: 6.w),
         Expanded(
           child: Text(key,
               style: TextStyle(
-                  fontSize: 13.sp, fontWeight: FontWeight.w800, color: _ink)),
+                  fontSize: 13.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
         ),
         Text('${logs.length} عملية',
-            style: TextStyle(fontSize: 11.sp, color: Colors.black45)),
+            style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45))),
         if (widget.canDelete)
           TextButton(
             style: TextButton.styleFrom(
@@ -416,12 +417,12 @@ class _AuditLogPageState extends State<AuditLogPage> {
       child: DropdownButtonFormField<String?>(
         value: _meetingFilter,
         isExpanded: true,
-        decoration: const InputDecoration(
+        decoration: InputDecoration(
           labelText: 'الكنيسة / الاجتماع',
           border: OutlineInputBorder(),
           isDense: true,
           filled: true,
-          fillColor: Colors.white,
+          fillColor: AppColors.bg(Colors.white),
         ),
         items: [
           DropdownMenuItem<String?>(
@@ -497,20 +498,20 @@ class _AuditLogPageState extends State<AuditLogPage> {
     final fmt = DateFormat('yyyy/MM/dd  hh:mm a');
     final visible = _visibleLogs;
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: _appBar(),
       body: Column(
         children: [
           Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-            color: const Color(0xFFF1ECFA),
+            color: AppColors.bg(const Color(0xFFF1ECFA)),
             child: Row(children: [
-              Icon(Icons.auto_delete_outlined, size: 15.sp, color: const Color(0xFF7552C8)),
+              Icon(Icons.auto_delete_outlined, size: 15.sp, color: AppColors.fg(const Color(0xFF7552C8))),
               SizedBox(width: 6.w),
               Expanded(
                 child: Text('السجل بيتمسح تلقائي بعد 48 ساعة علشان المساحة.',
-                    style: TextStyle(fontSize: 10.5.sp, color: const Color(0xFF302942))),
+                    style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(const Color(0xFF302942)))),
               ),
             ]),
           ),
@@ -554,18 +555,18 @@ class _AuditLogPageState extends State<AuditLogPage> {
                   _loading ? '...' : '${visible.length} عملية',
                   style: TextStyle(
                       fontSize: 11.5.sp,
-                      color: Colors.black54,
+                      color: AppColors.fg(Colors.black54),
                       fontWeight: FontWeight.w700),
                 ),
                 const Spacer(),
                 if (widget.canDelete && !_selecting && visible.isNotEmpty)
                   Row(children: [
                     Icon(Icons.touch_app_rounded,
-                        size: 14.sp, color: Colors.black38),
+                        size: 14.sp, color: AppColors.fg(Colors.black38)),
                     SizedBox(width: 3.w),
                     Text('اضغط مطولًا لتحديد أكثر من سجل',
                         style:
-                            TextStyle(fontSize: 10.sp, color: Colors.black45)),
+                            TextStyle(fontSize: 10.sp, color: AppColors.fg(Colors.black45))),
                   ]),
               ],
             ),

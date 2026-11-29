@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_login_page.dart';
 import 'package:absence_management/presentation/screens/page1/login_page.dart';
@@ -54,7 +55,7 @@ class _FirstPageState extends State<FirstPage> {
                     'دفتر الخدمة',
                     style: TextStyle(
                       fontSize: 34.sp,
-                      color: Colors.white,
+                      color: AppColors.fg(Colors.white),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -64,7 +65,7 @@ class _FirstPageState extends State<FirstPage> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16.sp,
-                      color: Colors.white.withOpacity(0.92),
+                      color: AppColors.fg(Colors.white.withOpacity(0.92)),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -122,8 +123,8 @@ class _FirstPageState extends State<FirstPage> {
               icon: Icon(icon, size: 24.sp),
               label: Text(title),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF82ad2e),
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.bg(const Color(0xFF82ad2e)),
+                foregroundColor: AppColors.fg(Colors.white),
                 padding: padding,
                 shape: shape,
                 textStyle: textStyle,
@@ -134,8 +135,8 @@ class _FirstPageState extends State<FirstPage> {
               icon: Icon(icon, size: 24.sp),
               label: Text(title),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Colors.white, width: 2),
+                foregroundColor: AppColors.fg(Colors.white),
+                side: BorderSide(color: AppColors.line(Colors.white), width: 2),
                 padding: padding,
                 shape: shape,
                 textStyle: textStyle,

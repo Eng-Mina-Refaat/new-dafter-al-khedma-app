@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/business_logic/competition_cubit/competition_cubit.dart';
 import 'package:absence_management/data/models/competition_model.dart';
 import 'package:absence_management/presentation/screens/page4/add_competition_page.dart';
@@ -31,7 +32,7 @@ class _CompetitionPageState extends State<CompetitionPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+        icon: Icon(Icons.delete_outline_rounded, color: AppColors.fg(Colors.red)),
         title: const Text('حذف المسابقة'),
         content: Text('هل أنت متأكد من حذف مسابقة "${competition.title}"؟'),
         actions: [
@@ -40,7 +41,7 @@ class _CompetitionPageState extends State<CompetitionPage> {
             child: const Text('إلغاء'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.bg(Colors.red)),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('حذف'),
           ),
@@ -55,10 +56,10 @@ class _CompetitionPageState extends State<CompetitionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF82AD2E),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.bg(const Color(0xFF82AD2E)),
+        foregroundColor: AppColors.fg(Colors.white),
         onPressed: () {
           Navigator.of(context).push(
             MaterialPageRoute(
@@ -70,11 +71,11 @@ class _CompetitionPageState extends State<CompetitionPage> {
         label: Text('مسابقة جديدة', style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold)),
       ),
       appBar: AppBar(
-        backgroundColor: _purple,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.bg(_purple),
+        foregroundColor: AppColors.fg(Colors.white),
         centerTitle: true,
         title: Text('المسابقات',
-            style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold, color: Colors.white)),
+            style: TextStyle(fontSize: 20.sp, fontWeight: FontWeight.bold, color: AppColors.fg(Colors.white))),
         actions: [
           IconButton(
             tooltip: 'تحديث',
@@ -135,19 +136,19 @@ class _CompetitionPageState extends State<CompetitionPage> {
         Container(
           padding: EdgeInsets.all(10.r),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(.16),
+            color: AppColors.bg(Colors.white.withOpacity(.16)),
             borderRadius: BorderRadius.circular(14.r),
           ),
-          child: Icon(Icons.emoji_events_rounded, color: Colors.white, size: 26.sp),
+          child: Icon(Icons.emoji_events_rounded, color: AppColors.fg(Colors.white), size: 26.sp),
         ),
         SizedBox(width: 12.w),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('مسابقات الفصل',
-                style: TextStyle(color: Colors.white, fontSize: 17.sp, fontWeight: FontWeight.w800)),
+                style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 17.sp, fontWeight: FontWeight.w800)),
             SizedBox(height: 3.h),
             Text('${competitions.length} مسابقة • $questions سؤال',
-                style: TextStyle(color: Colors.white70, fontSize: 12.sp)),
+                style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 12.sp)),
           ]),
         ),
       ]),
@@ -158,11 +159,11 @@ class _CompetitionPageState extends State<CompetitionPage> {
         child: Padding(
           padding: EdgeInsets.all(24.r),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 52.sp, color: _purple.withOpacity(.4)),
+            Icon(icon, size: 52.sp, color: AppColors.fg(_purple.withOpacity(.4))),
             SizedBox(height: 12.h),
             Text(text,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black54, fontSize: 14.sp, height: 1.6, fontWeight: FontWeight.w600)),
+                style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 14.sp, height: 1.6, fontWeight: FontWeight.w600)),
           ]),
         ),
       );
@@ -171,9 +172,9 @@ class _CompetitionPageState extends State<CompetitionPage> {
     return Container(
       margin: EdgeInsets.only(bottom: 10.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
         boxShadow: [
           BoxShadow(color: Colors.black.withOpacity(.035), blurRadius: 12, offset: const Offset(0, 4)),
         ],
@@ -198,10 +199,10 @@ class _CompetitionPageState extends State<CompetitionPage> {
                 width: 48.r,
                 height: 48.r,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3E2),
+                  color: AppColors.bg(const Color(0xFFFFF3E2)),
                   borderRadius: BorderRadius.circular(15.r),
                 ),
-                child: Icon(Icons.quiz_rounded, color: _orange, size: 25.sp),
+                child: Icon(Icons.quiz_rounded, color: AppColors.fg(_orange), size: 25.sp),
               ),
               SizedBox(width: 12.w),
               Expanded(
@@ -209,7 +210,7 @@ class _CompetitionPageState extends State<CompetitionPage> {
                   Text(competition.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: _ink)),
+                      style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
                   SizedBox(height: 7.h),
                   Wrap(spacing: 6.w, runSpacing: 6.h, children: [
                     _pill(Icons.help_outline_rounded, '${competition.questions.length} سؤال', _purple),
@@ -224,7 +225,7 @@ class _CompetitionPageState extends State<CompetitionPage> {
               IconButton(
                 tooltip: 'حذف المسابقة',
                 onPressed: () => _delete(competition),
-                icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+                icon: Icon(Icons.delete_outline_rounded, color: AppColors.fg(Colors.red)),
               ),
             ]),
           ),
@@ -236,13 +237,13 @@ class _CompetitionPageState extends State<CompetitionPage> {
   Widget _pill(IconData icon, String label, Color color) => Container(
         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
         decoration: BoxDecoration(
-          color: color.withOpacity(.09),
+          color: AppColors.bg(color.withOpacity(.09)),
           borderRadius: BorderRadius.circular(10.r),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 13.sp, color: color),
+          Icon(icon, size: 13.sp, color: AppColors.fg(color)),
           SizedBox(width: 4.w),
-          Text(label, style: TextStyle(fontSize: 11.sp, color: color, fontWeight: FontWeight.w700)),
+          Text(label, style: TextStyle(fontSize: 11.sp, color: AppColors.fg(color), fontWeight: FontWeight.w700)),
         ]),
       );
 }

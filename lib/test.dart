@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -157,7 +158,7 @@ class _QuizCreatorPageState extends State<QuizCreatorPage> {
         SnackBar(
           content: Text(
               'تم حفظ المسابقة "${quiz.title}" بنجاح مع ${quiz.questions.length} أسئلة'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.bg(Colors.green),
         ),
       );
 
@@ -246,10 +247,10 @@ class _QuizCreatorPageState extends State<QuizCreatorPage> {
                                     optionIndex == question.correctAnswerIndex
                                         ? Icons.check_circle
                                         : Icons.circle_outlined,
-                                    color: optionIndex ==
+                                    color: AppColors.fg(optionIndex ==
                                             question.correctAnswerIndex
                                         ? Colors.green
-                                        : Colors.grey,
+                                        : Colors.grey),
                                     size: 16,
                                   ),
                                 ],
@@ -364,8 +365,8 @@ class _QuizCreatorPageState extends State<QuizCreatorPage> {
                   icon: const Icon(Icons.save),
                   label: const Text('حفظ المسابقة'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.bg(Colors.green),
+                    foregroundColor: AppColors.fg(Colors.white),
                   ),
                 ),
               ],

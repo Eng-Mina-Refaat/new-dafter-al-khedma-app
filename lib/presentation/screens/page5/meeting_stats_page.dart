@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/meeting_stats.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -76,7 +77,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
         title: const Text('إحصائيات الاجتماع'),
         actions: [
@@ -186,7 +187,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
       title: 'ترتيب الفصول والإنجازات',
       child: s.cardNames.isEmpty
           ? Text('لا توجد كروت معرّفة لفصول هذا الاجتماع بعد.',
-              style: TextStyle(fontSize: 12.sp, color: Colors.black54))
+              style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black54)))
           : Column(children: rows),
     );
   }
@@ -201,7 +202,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
     if (standing == null) {
       return Row(
         children: [
-          Icon(icon, color: color, size: 21.sp),
+          Icon(icon, color: AppColors.fg(color), size: 21.sp),
           SizedBox(width: 10.w),
           Expanded(
             child: Text(
@@ -210,7 +211,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
             ),
           ),
           Text('لا توجد بيانات كافية',
-              style: TextStyle(fontSize: 11.sp, color: Colors.black45)),
+              style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45))),
         ],
       );
     }
@@ -221,10 +222,10 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
           width: 34.w,
           height: 34.w,
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
+            color: AppColors.bg(color.withValues(alpha: 0.12)),
             borderRadius: BorderRadius.circular(10.r),
           ),
-          child: Icon(icon, color: color, size: 19.sp),
+          child: Icon(icon, color: AppColors.fg(color), size: 19.sp),
         ),
         SizedBox(width: 10.w),
         Expanded(
@@ -232,7 +233,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title,
-                  style: TextStyle(fontSize: 11.sp, color: Colors.black54)),
+                  style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54))),
               SizedBox(height: 2.h),
               Text(standing.label,
                   maxLines: 1,
@@ -240,18 +241,18 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
                   style: TextStyle(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w800,
-                      color: _ink)),
+                      color: AppColors.fg(_ink))),
               Text(standing.classModel.churchName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 10.sp, color: Colors.black45)),
+                  style: TextStyle(fontSize: 10.sp, color: AppColors.fg(Colors.black45))),
             ],
           ),
         ),
         SizedBox(width: 8.w),
         Text(valueText(standing),
             style: TextStyle(
-                fontSize: 12.sp, fontWeight: FontWeight.w800, color: color)),
+                fontSize: 12.sp, fontWeight: FontWeight.w800, color: AppColors.fg(color))),
       ],
     );
   }
@@ -398,7 +399,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
                   'لكل فصل: نقاط كل كارت من إجمالي النقاط الممكنة. '
                   'الإجمالي = المخدومين × أيام الاجتماع × نقاط الكارت.',
                   style: TextStyle(
-                      fontSize: 11.sp, color: Colors.black54, height: 1.5),
+                      fontSize: 11.sp, color: AppColors.fg(Colors.black54), height: 1.5),
                 ),
               ),
               TextButton.icon(
@@ -433,9 +434,9 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
     return Container(
       margin: EdgeInsets.only(bottom: 8.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF9FD),
+        color: AppColors.bg(const Color(0xFFFAF9FD)),
         borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
       ),
       clipBehavior: Clip.antiAlias,
       child: Theme(
@@ -447,16 +448,16 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
           childrenPadding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 12.h),
           leading: CircleAvatar(
             radius: 15,
-            backgroundColor: _purple.withValues(alpha: 0.12),
+            backgroundColor: AppColors.bg(_purple.withValues(alpha: 0.12)),
             child: Text('$rank',
                 style: TextStyle(
                     fontSize: 12.sp,
                     fontWeight: FontWeight.bold,
-                    color: _purple)),
+                    color: AppColors.fg(_purple))),
           ),
           title: Text(c.label,
               style: TextStyle(
-                  fontWeight: FontWeight.w800, fontSize: 14.sp, color: _ink)),
+                  fontWeight: FontWeight.w800, fontSize: 14.sp, color: AppColors.fg(_ink))),
           subtitle: Padding(
             padding: EdgeInsets.only(top: 4.h),
             child: Wrap(
@@ -478,7 +479,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
               Padding(
                 padding: EdgeInsets.all(8.r),
                 child: Text('لا توجد كروت لهذا الفصل',
-                    style: TextStyle(fontSize: 11.sp, color: Colors.black45)),
+                    style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45))),
               )
             else
               for (final r in rows) _cardRow(r),
@@ -489,13 +490,13 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
                     style: TextStyle(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w800,
-                        color: _ink)),
+                        color: AppColors.fg(_ink))),
                 const Spacer(),
                 Text(possible > 0 ? '$netPoints من $possible' : '$netPoints',
                     style: TextStyle(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w900,
-                        color: _amber)),
+                        color: AppColors.fg(_amber))),
               ],
             ),
           ],
@@ -537,7 +538,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
                     style: TextStyle(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w700,
-                        color: muted ? Colors.black38 : _ink)),
+                        color: AppColors.fg(muted ? Colors.black38 : _ink))),
               ),
               Text(
                   isWarning
@@ -545,13 +546,13 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
                       : '${r.count} من ${r.possibleCount} مرة',
                   style: TextStyle(
                       fontSize: 10.5.sp,
-                      color: muted ? Colors.black38 : Colors.black54)),
+                      color: AppColors.fg(muted ? Colors.black38 : Colors.black54))),
               SizedBox(width: 8.w),
               Container(
                 constraints: BoxConstraints(minWidth: 70.w),
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                 decoration: BoxDecoration(
-                  color: (muted ? Colors.black26 : color).withValues(alpha: 0.12),
+                  color: AppColors.bg((muted ? Colors.black26 : color).withValues(alpha: 0.12)),
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text('$pointsText نقطة',
@@ -560,7 +561,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
                     style: TextStyle(
                         fontSize: 10.5.sp,
                         fontWeight: FontWeight.w800,
-                        color: muted ? Colors.black38 : color)),
+                        color: AppColors.fg(muted ? Colors.black38 : color))),
               ),
             ],
           ),
@@ -571,7 +572,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
               child: LinearProgressIndicator(
                 value: ratio,
                 minHeight: 5.h,
-                backgroundColor: color.withValues(alpha: 0.08),
+                backgroundColor: AppColors.bg(color.withValues(alpha: 0.08)),
                 color: color,
               ),
             ),
@@ -664,29 +665,29 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
   Widget _pill(String label, Color color) => Container(
         padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
+          color: AppColors.bg(color.withValues(alpha: 0.1)),
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Text(label,
             style: TextStyle(
-                fontSize: 10.sp, fontWeight: FontWeight.w800, color: color)),
+                fontSize: 10.sp, fontWeight: FontWeight.w800, color: AppColors.fg(color))),
       );
 
   Widget _metric(String label, String value, IconData icon, Color color) {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, color: color, size: 22.sp),
+          Icon(icon, color: AppColors.fg(color), size: 22.sp),
           SizedBox(height: 6.h),
           Text(
             value,
             style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 16.sp,
-              color: color,
+              color: AppColors.fg(color),
             ),
           ),
-          Text(label, style: TextStyle(fontSize: 11.sp, color: Colors.black54)),
+          Text(label, style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54))),
         ],
       ),
     );
@@ -697,7 +698,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
       width: double.infinity,
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(18.r),
         boxShadow: [
           BoxShadow(
@@ -715,7 +716,7 @@ class _MeetingStatsPageState extends State<MeetingStatsPage> {
             style: TextStyle(
               fontSize: 15.sp,
               fontWeight: FontWeight.w800,
-              color: _ink,
+              color: AppColors.fg(_ink),
             ),
           ),
           SizedBox(height: 12.h),

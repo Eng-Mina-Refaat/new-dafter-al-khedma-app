@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:flutter/material.dart';
@@ -75,24 +76,24 @@ Future<ManageCardsResult?> showCardsEditorDialog(
         }
 
         return AlertDialog(
-          icon: const Icon(Icons.style_rounded, color: purple),
+          icon: Icon(Icons.style_rounded, color: AppColors.fg(purple)),
           title: Text(title, textAlign: TextAlign.center),
           content: SizedBox(
             width: double.maxFinite,
             child: ListView(
               shrinkWrap: true,
               children: [
-                const Text(
+                Text(
                   'عدّل نقاط كل كارت، أو احذف كارت مش مستخدم، أو ضيف كارت جديد. '
                   'كروت التحذير بتخصم النقاط. حذف الكارت مش بيمسح التسجيلات القديمة.',
-                  style: TextStyle(fontSize: 12, color: Colors.black54, height: 1.5),
+                  style: TextStyle(fontSize: 12, color: AppColors.fg(Colors.black54), height: 1.5),
                 ),
                 const SizedBox(height: 12),
                 if (rows.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 8),
                     child: Text('مفيش كروت. ضيف كارت واحد على الأقل.',
-                        style: TextStyle(color: red, fontWeight: FontWeight.bold)),
+                        style: TextStyle(color: AppColors.fg(red), fontWeight: FontWeight.bold)),
                   ),
                 ...rows.map((row) {
                   final isWarning = StudentModel.isWarningOption(row.name);
@@ -100,17 +101,17 @@ Future<ManageCardsResult?> showCardsEditorDialog(
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: isWarning ? const Color(0xFFFFF5F5) : const Color(0xFFF8F6FB),
+                      color: AppColors.bg(isWarning ? const Color(0xFFFFF5F5) : const Color(0xFFF8F6FB)),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
                         Icon(isWarning ? Icons.warning_amber_rounded : Icons.style_rounded,
-                            color: isWarning ? red : purple, size: 20),
+                            color: AppColors.fg(isWarning ? red : purple), size: 20),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(row.name,
-                              style: const TextStyle(fontWeight: FontWeight.bold, color: ink)),
+                              style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.fg(ink))),
                         ),
                         SizedBox(
                           width: 72,
@@ -120,7 +121,7 @@ Future<ManageCardsResult?> showCardsEditorDialog(
                             textAlign: TextAlign.center,
                             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                             style: TextStyle(
-                                fontWeight: FontWeight.bold, color: isWarning ? red : ink),
+                                fontWeight: FontWeight.bold, color: AppColors.fg(isWarning ? red : ink)),
                             decoration: InputDecoration(
                               isDense: true,
                               prefixText: isWarning ? '- ' : '+ ',
@@ -132,7 +133,7 @@ Future<ManageCardsResult?> showCardsEditorDialog(
                         IconButton(
                           tooltip: 'حذف الكارت',
                           visualDensity: VisualDensity.compact,
-                          icon: const Icon(Icons.delete_outline_rounded, color: red),
+                          icon: Icon(Icons.delete_outline_rounded, color: AppColors.fg(red)),
                           onPressed: () => setDialogState(() {
                             rows.remove(row);
                             removed.add(row.name);
@@ -146,18 +147,18 @@ Future<ManageCardsResult?> showCardsEditorDialog(
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text('هيتم حذف: ${removed.join('، ')}',
-                        style: const TextStyle(color: red, fontSize: 12)),
+                        style: TextStyle(color: AppColors.fg(red), fontSize: 12)),
                   ),
                 const Divider(height: 20),
-                const Text('إضافة كارت جديد',
-                    style: TextStyle(fontWeight: FontWeight.bold, color: ink)),
+                Text('إضافة كارت جديد',
+                    style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.fg(ink))),
                 const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
                       child: TextField(
                         controller: newName,
-                        style: const TextStyle(color: ink),
+                        style: TextStyle(color: AppColors.fg(ink)),
                         decoration: const InputDecoration(
                           isDense: true,
                           hintText: 'اسم الكارت',
@@ -173,22 +174,22 @@ Future<ManageCardsResult?> showCardsEditorDialog(
                         keyboardType: TextInputType.number,
                         textAlign: TextAlign.center,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                        style: const TextStyle(color: ink, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: AppColors.fg(ink), fontWeight: FontWeight.bold),
                         decoration: const InputDecoration(isDense: true, hintText: 'نقاط'),
                       ),
                     ),
                     IconButton.filled(
                       tooltip: 'إضافة',
-                      style: IconButton.styleFrom(backgroundColor: purple),
+                      style: IconButton.styleFrom(backgroundColor: AppColors.bg(purple)),
                       onPressed: addCard,
-                      icon: const Icon(Icons.add_rounded, color: Colors.white),
+                      icon: Icon(Icons.add_rounded, color: AppColors.fg(Colors.white)),
                     ),
                   ],
                 ),
                 if (error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(error!, style: const TextStyle(color: red, fontSize: 12)),
+                    child: Text(error!, style: TextStyle(color: AppColors.fg(red), fontSize: 12)),
                   ),
               ],
             ),

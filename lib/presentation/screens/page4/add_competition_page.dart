@@ -458,6 +458,7 @@
 
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/business_logic/competition_cubit/competition_cubit.dart';
 import 'package:absence_management/data/models/competition_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -520,14 +521,14 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
     return Container(
       margin: EdgeInsets.only(bottom: 8.r),
       decoration: BoxDecoration(
-        color: _selectedCorrectOption == index
+        color: AppColors.bg(_selectedCorrectOption == index
             ? const Color.fromARGB(31, 76, 175, 79)
-            : Colors.white,
+            : Colors.white),
         borderRadius: BorderRadius.circular(15),
         border: Border.all(
-          color: _selectedCorrectOption == index
+          color: AppColors.line(_selectedCorrectOption == index
               ? Colors.green
-              : Colors.grey.shade300,
+              : Colors.grey.shade300),
           width: 1.5.r,
         ),
         boxShadow: _selectedCorrectOption == index
@@ -558,23 +559,23 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
               decoration: InputDecoration(
                 labelText: 'الخيار ${index + 1}',
                 labelStyle: TextStyle(
-                  color: _selectedCorrectOption == index
+                  color: AppColors.fg(_selectedCorrectOption == index
                       ? Colors.green
-                      : Colors.grey,
+                      : Colors.grey),
                 ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 filled: false,
                 hintText: 'أدخل الخيار ${index + 1}',
-                hintStyle: const TextStyle(color: Colors.grey),
+                hintStyle: TextStyle(color: AppColors.fg(Colors.grey)),
                 contentPadding:
                     EdgeInsets.symmetric(horizontal: 9.r, vertical: 13.r),
               ),
               style: TextStyle(
-                color: _selectedCorrectOption == index
+                color: AppColors.fg(_selectedCorrectOption == index
                     ? Colors.green.shade700
-                    : Colors.black87,
+                    : Colors.black87),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -586,7 +587,7 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
                   ? Icons.check_circle
                   : Icons.radio_button_unchecked,
               color:
-                  _selectedCorrectOption == index ? Colors.green : Colors.grey,
+                  AppColors.fg(_selectedCorrectOption == index ? Colors.green : Colors.grey),
               size: 22.sp,
             ),
           ),
@@ -701,7 +702,7 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
           SnackBar(
             content: Text(
                 'تم حفظ المسابقة "${quiz.title}" بنجاح مع ${quiz.questions.length} أسئلة'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.bg(Colors.green),
           ),
         );
 
@@ -718,22 +719,22 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      labelStyle: const TextStyle(color: Colors.black54),
-      hintStyle: const TextStyle(color: Colors.black38),
-      prefixIcon: Icon(icon, color: _purple),
+      labelStyle: TextStyle(color: AppColors.fg(Colors.black54)),
+      hintStyle: TextStyle(color: AppColors.fg(Colors.black38)),
+      prefixIcon: Icon(icon, color: AppColors.fg(_purple)),
       filled: true,
-      fillColor: const Color(0xFFF8F7FB),
+      fillColor: AppColors.bg(const Color(0xFFF8F7FB)),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: const BorderSide(color: Color(0xFFE8E3F0)),
+        borderSide: BorderSide(color: AppColors.line(Color(0xFFE8E3F0))),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: const BorderSide(color: Color(0xFFE8E3F0)),
+        borderSide: BorderSide(color: AppColors.line(Color(0xFFE8E3F0))),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14.r),
-        borderSide: const BorderSide(color: _purple, width: 1.5),
+        borderSide: BorderSide(color: AppColors.line(_purple), width: 1.5),
       ),
     );
   }
@@ -743,9 +744,9 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
       margin: EdgeInsets.only(bottom: 14.h),
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(20.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
         boxShadow: [
           BoxShadow(color: Colors.black.withOpacity(.03), blurRadius: 12, offset: const Offset(0, 4)),
         ],
@@ -757,18 +758,18 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
             Container(
               padding: EdgeInsets.all(7.r),
               decoration: BoxDecoration(
-                color: _purple.withOpacity(.10),
+                color: AppColors.bg(_purple.withOpacity(.10)),
                 borderRadius: BorderRadius.circular(11.r),
               ),
-              child: Icon(icon, color: _purple, size: 18.sp),
+              child: Icon(icon, color: AppColors.fg(_purple), size: 18.sp),
             ),
             SizedBox(width: 9.w),
             Expanded(
               child: Text(title,
-                  style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: _ink)),
+                  style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w800, color: AppColors.fg(_ink))),
             ),
             if (trailing != null)
-              Text(trailing, style: TextStyle(fontSize: 12.sp, color: Colors.black45)),
+              Text(trailing, style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black45))),
           ]),
           SizedBox(height: 14.h),
           child,
@@ -780,12 +781,12 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
-        backgroundColor: _purple,
+        backgroundColor: AppColors.bg(_purple),
         title: Text(
           widget.competition != null ? 'تعديل المسابقة' : 'إنشاء مسابقة جديدة',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: AppColors.fg(Colors.white), fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.white),
@@ -802,7 +803,7 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
                 children: [
                   TextFormField(
                     controller: _quizTitleController,
-                    style: const TextStyle(color: _ink, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: AppColors.fg(_ink), fontWeight: FontWeight.w600),
                     decoration: _fieldDecoration('عنوان المسابقة', 'أدخل عنوان المسابقة هنا', Icons.title_rounded),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
@@ -816,7 +817,7 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
                     controller: _quizTimerController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    style: const TextStyle(color: _ink, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: AppColors.fg(_ink), fontWeight: FontWeight.w600),
                     decoration: _fieldDecoration('وقت المسابقة بالدقيقة', 'مثال: 10', Icons.timer_outlined),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
@@ -844,7 +845,7 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
                       margin: EdgeInsets.only(bottom: 10.h),
                       padding: EdgeInsets.all(12.r),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8F6FB),
+                        color: AppColors.bg(const Color(0xFFF8F6FB)),
                         borderRadius: BorderRadius.circular(15.r),
                       ),
                       child: Column(
@@ -855,19 +856,19 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
                             children: [
                               CircleAvatar(
                                 radius: 13.r,
-                                backgroundColor: _purple,
+                                backgroundColor: AppColors.bg(_purple),
                                 child: Text('${index + 1}',
-                                    style: TextStyle(color: Colors.white, fontSize: 11.sp, fontWeight: FontWeight.bold)),
+                                    style: TextStyle(color: AppColors.fg(Colors.white), fontSize: 11.sp, fontWeight: FontWeight.bold)),
                               ),
                               SizedBox(width: 9.w),
                               Expanded(
                                 child: Text(question.question,
-                                    style: TextStyle(fontWeight: FontWeight.w800, color: _ink, fontSize: 14.sp)),
+                                    style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.fg(_ink), fontSize: 14.sp)),
                               ),
                               IconButton(
                                 tooltip: 'حذف السؤال',
                                 visualDensity: VisualDensity.compact,
-                                icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+                                icon: Icon(Icons.delete_outline_rounded, color: AppColors.fg(Colors.red)),
                                 onPressed: () => setState(() => _questions.removeAt(index)),
                               ),
                             ],
@@ -879,12 +880,12 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
                               padding: EdgeInsets.only(bottom: 4.h),
                               child: Row(children: [
                                 Icon(correct ? Icons.check_circle_rounded : Icons.circle_outlined,
-                                    color: correct ? _green : Colors.black26, size: 16.sp),
+                                    color: AppColors.fg(correct ? _green : Colors.black26), size: 16.sp),
                                 SizedBox(width: 7.w),
                                 Expanded(
                                   child: Text(question.options[optionIndex],
                                       style: TextStyle(
-                                        color: correct ? _green : Colors.black87,
+                                        color: AppColors.fg(correct ? _green : Colors.black87),
                                         fontWeight: correct ? FontWeight.bold : FontWeight.normal,
                                         fontSize: 13.sp,
                                       )),
@@ -906,14 +907,14 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
                 children: [
                   TextFormField(
                     controller: _questionTextController,
-                    style: const TextStyle(color: _ink, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: AppColors.fg(_ink), fontWeight: FontWeight.w600),
                     decoration: _fieldDecoration('نص السؤال', 'أدخل نص السؤال هنا', Icons.help_outline_rounded),
                     maxLines: 2,
                     minLines: 1,
                   ),
                   SizedBox(height: 16.h),
                   Text('خيارات الإجابة (اختار الإجابة الصحيحة)',
-                      style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: Colors.black54)),
+                      style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: AppColors.fg(Colors.black54))),
                   SizedBox(height: 9.h),
                   ...List.generate(4, _buildOptionInput),
                   SizedBox(height: 8.h),
@@ -924,8 +925,8 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
                       icon: const Icon(Icons.add_rounded),
                       label: const Text('إضافة السؤال'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: _purple,
-                        side: const BorderSide(color: _purple, width: 1.3),
+                        foregroundColor: AppColors.fg(_purple),
+                        side: BorderSide(color: AppColors.line(_purple), width: 1.3),
                         padding: EdgeInsets.symmetric(vertical: 12.h),
                         textStyle: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
@@ -942,8 +943,8 @@ class _AddCompetitionPageState extends State<AddCompetitionPage> {
                 icon: const Icon(Icons.save_rounded),
                 label: const Text('حفظ المسابقة'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF82AD2E),
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.bg(const Color(0xFF82AD2E)),
+                  foregroundColor: AppColors.fg(Colors.white),
                   textStyle: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15.r)),
                 ),

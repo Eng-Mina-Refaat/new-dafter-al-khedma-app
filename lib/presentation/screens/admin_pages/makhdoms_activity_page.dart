@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/makhdom_activity_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
 import 'package:absence_management/data/repo/student_repo.dart';
@@ -259,13 +260,13 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
   Widget build(BuildContext context) {
     final visible = _visible;
     return Scaffold(
-      backgroundColor: AdminUi.background,
+      backgroundColor: AppColors.bg(AdminUi.background),
       appBar: AdminUi.appBar(context, 'المخدومين', actions: [
         AdminUi.tool(Icons.refresh_rounded, 'تحديث', _loading ? null : _load),
         PopupMenuButton<String>(
           tooltip: 'مسح التسجيلات',
           child: Material(
-            color: Colors.white.withOpacity(.16),
+            color: AppColors.bg(Colors.white.withOpacity(.16)),
             borderRadius: BorderRadius.circular(20),
             child: AdminUi.toolLabel(Icons.cleaning_services_rounded,
                 _autoClean ? 'مسح التسجيلات (تلقائي ✓)' : 'مسح التسجيلات'),
@@ -292,7 +293,7 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
           : _error != null
               ? Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(_error!, style: const TextStyle(color: Colors.black54)),
+                    Text(_error!, style: TextStyle(color: AppColors.fg(Colors.black54))),
                     const SizedBox(height: 10),
                     ElevatedButton(
                         onPressed: _load, child: const Text('إعادة المحاولة')),
@@ -377,17 +378,17 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
         widgets.add(Padding(
           padding: EdgeInsets.only(top: 8.h, bottom: 6.h),
           child: Row(children: [
-            Icon(Icons.church_rounded, size: 18.sp, color: AdminUi.purple),
+            Icon(Icons.church_rounded, size: 18.sp, color: AppColors.fg(AdminUi.purple)),
             SizedBox(width: 6.w),
             Expanded(
               child: Text(church,
                   style: TextStyle(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w900,
-                      color: AdminUi.purple)),
+                      color: AppColors.fg(AdminUi.purple))),
             ),
             Text('$count',
-                style: TextStyle(fontSize: 12.sp, color: Colors.black45)),
+                style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black45))),
           ]),
         ));
         lastChurch = church;
@@ -400,17 +401,17 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
         widgets.add(Padding(
           padding: EdgeInsets.only(bottom: 6.h, right: 6.w),
           child: Row(children: [
-            Icon(Icons.school_rounded, size: 15.sp, color: Colors.black45),
+            Icon(Icons.school_rounded, size: 15.sp, color: AppColors.fg(Colors.black45)),
             SizedBox(width: 5.w),
             Expanded(
               child: Text('اجتماع: $meeting',
                   style: TextStyle(
                       fontSize: 12.5.sp,
                       fontWeight: FontWeight.w800,
-                      color: AdminUi.ink)),
+                      color: AppColors.fg(AdminUi.ink))),
             ),
             Text('$count',
-                style: TextStyle(fontSize: 11.sp, color: Colors.black45)),
+                style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black45))),
           ]),
         ));
         lastMeeting = meeting;
@@ -425,10 +426,10 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
     return Padding(
       padding: EdgeInsets.only(top: 3.h),
       child: Row(children: [
-        Icon(icon, size: 14.sp, color: Colors.black38),
+        Icon(icon, size: 14.sp, color: AppColors.fg(Colors.black38)),
         SizedBox(width: 5.w),
         Text('$label: ',
-            style: TextStyle(fontSize: 11.5.sp, color: Colors.black45)),
+            style: TextStyle(fontSize: 11.5.sp, color: AppColors.fg(Colors.black45))),
         Expanded(
           child: Text(value,
               maxLines: 1,
@@ -436,7 +437,7 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
               style: TextStyle(
                   fontSize: 11.5.sp,
                   fontWeight: FontWeight.w700,
-                  color: AdminUi.ink)),
+                  color: AppColors.fg(AdminUi.ink))),
         ),
       ]),
     );
@@ -452,20 +453,20 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
       margin: EdgeInsets.only(bottom: 9.h),
       padding: EdgeInsets.fromLTRB(12.w, 12.h, 4.w, 12.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(17.r),
         border: Border.all(
-            color: m.blocked
+            color: AppColors.line(m.blocked
                 ? AdminUi.red.withOpacity(.35)
-                : const Color(0xFFECE8F4)),
+                : const Color(0xFFECE8F4))),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         CircleAvatar(
           radius: 20.r,
-          backgroundColor: statusColor.withOpacity(.12),
+          backgroundColor: AppColors.bg(statusColor.withOpacity(.12)),
           child: Text(m.name.trim().isEmpty ? '؟' : m.name.trim()[0],
               style: TextStyle(
-                  color: statusColor,
+                  color: AppColors.fg(statusColor),
                   fontWeight: FontWeight.bold,
                   fontSize: 15.sp)),
         ),
@@ -480,16 +481,16 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
                     style: TextStyle(
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w800,
-                        color: AdminUi.ink)),
+                        color: AppColors.fg(AdminUi.ink))),
               ),
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                 decoration: BoxDecoration(
-                    color: statusColor.withOpacity(.12),
+                    color: AppColors.bg(statusColor.withOpacity(.12)),
                     borderRadius: BorderRadius.circular(9.r)),
                 child: Text(statusText,
                     style: TextStyle(
-                        color: statusColor,
+                        color: AppColors.fg(statusColor),
                         fontSize: 10.5.sp,
                         fontWeight: FontWeight.w800)),
               ),
@@ -504,14 +505,14 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w700,
-                color: m.isRecentlyActive ? AdminUi.green : Colors.black45,
+                color: AppColors.fg(m.isRecentlyActive ? AdminUi.green : Colors.black45),
               ),
             ),
           ]),
         ),
         PopupMenuButton<String>(
           tooltip: 'خيارات',
-          icon: const Icon(Icons.more_vert_rounded, color: Colors.black45),
+          icon: Icon(Icons.more_vert_rounded, color: AppColors.fg(Colors.black45)),
           onSelected: (value) {
             switch (value) {
               case 'block':
@@ -526,34 +527,34 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
           },
           itemBuilder: (_) => [
             if (m.blocked)
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'allow',
                 child: ListTile(
                     leading: Icon(Icons.check_circle_outline_rounded,
-                        color: AdminUi.green),
+                        color: AppColors.fg(AdminUi.green)),
                     title: Text('سماح بالدخول'),
                     contentPadding: EdgeInsets.zero),
               )
             else
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'block',
                 child: ListTile(
-                    leading: Icon(Icons.block_rounded, color: AdminUi.orange),
+                    leading: Icon(Icons.block_rounded, color: AppColors.fg(AdminUi.orange)),
                     title: Text('إيقاف / رفض'),
                     contentPadding: EdgeInsets.zero),
               ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'remove',
               child: ListTile(
                   leading: Icon(Icons.playlist_remove_rounded,
-                      color: AdminUi.orange),
+                      color: AppColors.fg(AdminUi.orange)),
                   title: Text('مسح التسجيل'),
                   contentPadding: EdgeInsets.zero),
             ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'delete',
               child: ListTile(
-                  leading: Icon(Icons.delete_outline_rounded, color: AdminUi.red),
+                  leading: Icon(Icons.delete_outline_rounded, color: AppColors.fg(AdminUi.red)),
                   title: Text('حذف المخدوم نهائيًا'),
                   contentPadding: EdgeInsets.zero),
             ),

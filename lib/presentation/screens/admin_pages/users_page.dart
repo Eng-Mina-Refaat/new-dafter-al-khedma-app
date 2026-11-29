@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/user_model.dart';
 import 'package:absence_management/data/repo/user_repo.dart';
 import 'package:absence_management/presentation/screens/admin_pages/admin_ui.dart';
@@ -128,7 +129,7 @@ class _UsersPageState extends State<UsersPage> {
   Widget build(BuildContext context) {
     final visible = _visible;
     return Scaffold(
-      backgroundColor: AdminUi.background,
+      backgroundColor: AppColors.bg(AdminUi.background),
       appBar: AdminUi.appBar(context, 'المستخدمين', actions: [
         AdminUi.tool(Icons.refresh_rounded, 'تحديث القائمة', _loading ? null : _load),
       ]),
@@ -137,7 +138,7 @@ class _UsersPageState extends State<UsersPage> {
           : _error != null
               ? Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Text(_error!, style: const TextStyle(color: Colors.black54)),
+                    Text(_error!, style: TextStyle(color: AppColors.fg(Colors.black54))),
                     const SizedBox(height: 10),
                     ElevatedButton(onPressed: _load, child: const Text('إعادة المحاولة')),
                   ]),
@@ -206,16 +207,16 @@ class _UsersPageState extends State<UsersPage> {
       margin: EdgeInsets.only(bottom: 9.h),
       padding: EdgeInsets.fromLTRB(12.w, 12.h, 4.w, 12.h),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.bg(Colors.white),
         borderRadius: BorderRadius.circular(17.r),
-        border: Border.all(color: const Color(0xFFECE8F4)),
+        border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         CircleAvatar(
           radius: 20.r,
-          backgroundColor: color.withOpacity(.12),
+          backgroundColor: AppColors.bg(color.withOpacity(.12)),
           child: Text(user.name.trim().isEmpty ? '؟' : user.name.trim()[0],
-              style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 15.sp)),
+              style: TextStyle(color: AppColors.fg(color), fontWeight: FontWeight.bold, fontSize: 15.sp)),
         ),
         SizedBox(width: 10.w),
         Expanded(
@@ -225,39 +226,39 @@ class _UsersPageState extends State<UsersPage> {
                 child: Text(user.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AdminUi.ink)),
+                    style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColors.fg(AdminUi.ink))),
               ),
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-                decoration: BoxDecoration(color: color.withOpacity(.12), borderRadius: BorderRadius.circular(9.r)),
+                decoration: BoxDecoration(color: AppColors.bg(color.withOpacity(.12)), borderRadius: BorderRadius.circular(9.r)),
                 child: Text(AdminUi.statusLabel(user.status),
-                    style: TextStyle(color: color, fontSize: 10.5.sp, fontWeight: FontWeight.w800)),
+                    style: TextStyle(color: AppColors.fg(color), fontSize: 10.5.sp, fontWeight: FontWeight.w800)),
               ),
             ]),
             SizedBox(height: 4.h),
             Text(user.email,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12.sp, color: Colors.black54)),
+                style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black54))),
             if (user.phone.isNotEmpty)
-              Text(user.phone, style: TextStyle(fontSize: 12.sp, color: Colors.black54)),
+              Text(user.phone, style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black54))),
             Text('انضم ${AdminUi.formatDate(user.createdAt)}',
-                style: TextStyle(fontSize: 10.5.sp, color: Colors.black38)),
+                style: TextStyle(fontSize: 10.5.sp, color: AppColors.fg(Colors.black38))),
             Text(
               user.activityLabel,
               style: TextStyle(
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w700,
-                color: user.isRecentlyActive
+                color: AppColors.fg(user.isRecentlyActive
                     ? const Color(0xFF2E7D32)
-                    : Colors.black45,
+                    : Colors.black45),
               ),
             ),
           ]),
         ),
         PopupMenuButton<String>(
           tooltip: 'خيارات',
-          icon: const Icon(Icons.more_vert_rounded, color: Colors.black45),
+          icon: Icon(Icons.more_vert_rounded, color: AppColors.fg(Colors.black45)),
           onSelected: (value) {
             switch (value) {
               case 'call':
@@ -270,18 +271,18 @@ class _UsersPageState extends State<UsersPage> {
           },
           itemBuilder: (_) => [
             if (user.status != 'approved')
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'approved',
                 child: ListTile(
-                    leading: Icon(Icons.check_circle_outline_rounded, color: AdminUi.green),
+                    leading: Icon(Icons.check_circle_outline_rounded, color: AppColors.fg(AdminUi.green)),
                     title: Text('قبول'),
                     contentPadding: EdgeInsets.zero),
               ),
             if (user.status != 'rejected')
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'rejected',
                 child: ListTile(
-                    leading: Icon(Icons.block_rounded, color: AdminUi.orange),
+                    leading: Icon(Icons.block_rounded, color: AppColors.fg(AdminUi.orange)),
                     title: Text('إيقاف / رفض'),
                     contentPadding: EdgeInsets.zero),
               ),
@@ -293,10 +294,10 @@ class _UsersPageState extends State<UsersPage> {
                     title: Text('اتصال'),
                     contentPadding: EdgeInsets.zero),
               ),
-            const PopupMenuItem(
+            PopupMenuItem(
               value: 'delete',
               child: ListTile(
-                  leading: Icon(Icons.delete_outline_rounded, color: AdminUi.red),
+                  leading: Icon(Icons.delete_outline_rounded, color: AppColors.fg(AdminUi.red)),
                   title: Text('حذف'),
                   contentPadding: EdgeInsets.zero),
             ),

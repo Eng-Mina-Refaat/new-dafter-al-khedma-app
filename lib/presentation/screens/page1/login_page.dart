@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/business_logic/user_cubit/user_state.dart';
@@ -130,7 +131,7 @@ class _LoginPageState extends State<LoginPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('حدث خطأ غير متوقع: $e'),
-              backgroundColor: Colors.red,
+              backgroundColor: AppColors.bg(Colors.red),
             ),
           );
         }
@@ -138,9 +139,9 @@ class _LoginPageState extends State<LoginPage> {
     } else {
       // إظهار رسالة للمستخدم بأن البيانات غير صحيحة
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('يرجى التحقق من البيانات المدخلة'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.bg(Colors.red),
         ),
       );
     }
@@ -202,7 +203,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AuthColors.purple,
+      backgroundColor: AppColors.bg(AuthColors.purple),
       body: BlocListener<UserCubit, UserState>(
         listener: _handleUserState,
         child: AuthBackground(
@@ -250,7 +251,7 @@ class _LoginPageState extends State<LoginPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(userState.error),
-          backgroundColor: Colors.red, // لزيادة وضوح الخطأ
+          backgroundColor: AppColors.bg(Colors.red), // لزيادة وضوح الخطأ
         ),
       );
     }
@@ -269,7 +270,7 @@ class _LoginPageState extends State<LoginPage> {
               'دفتر الخدمة',
               style: TextStyle(
                 fontSize: 27.sp,
-                color: Colors.white,
+                color: AppColors.fg(Colors.white),
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -279,7 +280,7 @@ class _LoginPageState extends State<LoginPage> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13.sp,
-                color: Colors.white.withOpacity(.9),
+                color: AppColors.fg(Colors.white.withOpacity(.9)),
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -300,7 +301,7 @@ class _LoginPageState extends State<LoginPage> {
                   style: TextStyle(
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w800,
-                    color: AuthColors.ink,
+                    color: AppColors.fg(AuthColors.ink),
                   ),
                 ),
                 SizedBox(height: 16.h),
@@ -322,7 +323,7 @@ class _LoginPageState extends State<LoginPage> {
                       'نسيت كلمة المرور؟',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        color: AuthColors.purple,
+                        color: AppColors.fg(AuthColors.purple),
                         fontSize: 13.sp,
                       ),
                     ),
@@ -384,7 +385,7 @@ class _LoginPageState extends State<LoginPage> {
           _isPasswordVisible
               ? Icons.visibility_rounded
               : Icons.visibility_off_rounded,
-          color: Colors.grey,
+          color: AppColors.fg(Colors.grey),
         ),
         onPressed: () {
           if (mounted) {
@@ -400,7 +401,7 @@ class _LoginPageState extends State<LoginPage> {
       height: 130.h,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18.r),
-        color: const Color(0xFFF1ECFA),
+        color: AppColors.bg(const Color(0xFFF1ECFA)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18.r),
@@ -420,7 +421,7 @@ class _LoginPageState extends State<LoginPage> {
           "صنع بواسطة مينا رفعت سمير",
           style: TextStyle(
             fontSize: 13.sp,
-            color: Colors.white,
+            color: AppColors.fg(Colors.white),
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -464,7 +465,7 @@ class _LoginPageState extends State<LoginPage> {
       onTap: () => _launchURL(context, url, urlType),
       child: Icon(
         icon,
-        color: Colors.white,
+        color: AppColors.fg(Colors.white),
         size: 25.sp,
       ),
     );

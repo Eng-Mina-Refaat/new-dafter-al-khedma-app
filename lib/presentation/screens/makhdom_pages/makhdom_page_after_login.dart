@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -125,24 +126,24 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: Color(0xFFF6F5FA),
+      return Scaffold(
+        backgroundColor: AppColors.bg(Color(0xFFF6F5FA)),
         body: Center(child: CircularProgressIndicator(color: Color(0xFF7552C8))),
       );
     }
 
     if (_errorMessage != null) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF6F5FA),
+        backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
         body: Center(
           child: Padding(
             padding: EdgeInsets.all(24.r),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline_rounded, color: Colors.red, size: 42),
+                Icon(Icons.error_outline_rounded, color: AppColors.fg(Colors.red), size: 42),
                 SizedBox(height: 12.h),
-                Text(_errorMessage!, textAlign: TextAlign.center, style: TextStyle(color: Colors.black87, fontSize: 15.sp)),
+                Text(_errorMessage!, textAlign: TextAlign.center, style: TextStyle(color: AppColors.fg(Colors.black87), fontSize: 15.sp)),
                 SizedBox(height: 18.h),
                 ElevatedButton.icon(onPressed: _loadUserData, icon: const Icon(Icons.refresh_rounded), label: const Text('إعادة المحاولة')),
                 TextButton(onPressed: _logoutUser, child: const Text('تسجيل الخروج')),
@@ -158,7 +159,7 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
 
     // مفيش AppBar هنا: الصفحة دي هي الرئيسية للمخدوم فمفيش سهم رجوع.
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       body: RefreshIndicator(
         color: const Color(0xFF7552C8),
         onRefresh: _loadUserData,
@@ -181,7 +182,7 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                             style: TextStyle(
                                 fontSize: 16.sp,
                                 fontWeight: FontWeight.w900,
-                                color: const Color(0xFF302942))),
+                                color: AppColors.fg(const Color(0xFF302942)))),
                       ),
                       SizedBox(height: 10.h),
                       FadeSlideIn(
@@ -237,8 +238,8 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                           icon: const Icon(Icons.logout_rounded),
                           label: const Text('تسجيل الخروج'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFFC94B55),
-                            side: const BorderSide(color: Color(0xFFE9B7BC)),
+                            foregroundColor: AppColors.fg(const Color(0xFFC94B55)),
+                            side: BorderSide(color: AppColors.line(Color(0xFFE9B7BC))),
                             minimumSize: Size.fromHeight(48.h),
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(15.r)),
@@ -287,7 +288,7 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                 child: Text('حساب المخدوم',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.fg(Colors.white),
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w800)),
               ),
@@ -314,17 +315,17 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                 padding: EdgeInsets.all(4.r),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(.25),
+                  color: AppColors.bg(Colors.white.withOpacity(.25)),
                 ),
                 child: CircleAvatar(
                   radius: 38.r,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.bg(Colors.white),
                   child: Text(
                     initial,
                     style: TextStyle(
                         fontSize: 32.sp,
                         fontWeight: FontWeight.w900,
-                        color: const Color(0xFF7552C8)),
+                        color: AppColors.fg(const Color(0xFF7552C8))),
                   ),
                 ),
               ),
@@ -335,7 +336,7 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
               child: Text('أهلاً $name',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.fg(Colors.white),
                       fontSize: 21.sp,
                       fontWeight: FontWeight.w900)),
             ),
@@ -343,7 +344,7 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
             Text('من هنا تتابع بياناتك ونقاطك ومسابقات الفصل',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    color: Colors.white.withOpacity(.85), fontSize: 12.sp)),
+                    color: AppColors.fg(Colors.white.withOpacity(.85)), fontSize: 12.sp)),
             SizedBox(height: 16.h),
             FadeSlideIn(
               delay: const Duration(milliseconds: 220),
@@ -367,18 +368,18 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
   Widget _headerChip(IconData icon, String label, String value) => Container(
         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(.16),
+          color: AppColors.bg(Colors.white.withOpacity(.16)),
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: Colors.white.withOpacity(.22)),
+          border: Border.all(color: AppColors.line(Colors.white.withOpacity(.22))),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: Colors.white, size: 18.sp),
+          Icon(icon, color: AppColors.fg(Colors.white), size: 18.sp),
           SizedBox(width: 6.w),
           Text('$label: ',
-              style: TextStyle(color: Colors.white70, fontSize: 12.sp)),
+              style: TextStyle(color: AppColors.fg(Colors.white70), fontSize: 12.sp)),
           Text(value,
               style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.fg(Colors.white),
                   fontSize: 13.sp,
                   fontWeight: FontWeight.w900)),
         ]),
@@ -393,9 +394,9 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
   }) =>
       Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.bg(Colors.white),
           borderRadius: BorderRadius.circular(20.r),
-          border: Border.all(color: const Color(0xFFECE8F4)),
+          border: Border.all(color: AppColors.line(const Color(0xFFECE8F4))),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(.04),
@@ -423,7 +424,7 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                     ),
                     borderRadius: BorderRadius.circular(16.r),
                   ),
-                  child: Icon(icon, color: Colors.white, size: 27.sp),
+                  child: Icon(icon, color: AppColors.fg(Colors.white), size: 27.sp),
                 ),
                 SizedBox(width: 13.w),
                 Expanded(
@@ -434,15 +435,15 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                             style: TextStyle(
                                 fontSize: 15.5.sp,
                                 fontWeight: FontWeight.w900,
-                                color: const Color(0xFF302942))),
+                                color: AppColors.fg(const Color(0xFF302942)))),
                         SizedBox(height: 3.h),
                         Text(subtitle,
                             style: TextStyle(
-                                fontSize: 11.5.sp, color: Colors.black54)),
+                                fontSize: 11.5.sp, color: AppColors.fg(Colors.black54))),
                       ]),
                 ),
                 Icon(Icons.arrow_forward_ios_rounded,
-                    size: 16.sp, color: color),
+                    size: 16.sp, color: AppColors.fg(color)),
               ]),
             ),
           ),

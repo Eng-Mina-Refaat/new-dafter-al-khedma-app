@@ -103,4 +103,123 @@ class AppTheme {
           const ProgressIndicatorThemeData(color: primaryDark),
     );
   }
+
+  /// الثيم الليلي: خلفيات غامقة مريحة، والبنفسجي والأخضر زي ما هم.
+  /// الألوان المكتوبة جوه الصفحات بتتظبط عن طريق AppColors.
+  static ThemeData get dark {
+    const background = Color(0xFF15131B);
+    const card = Color(0xFF211E2A);
+    const field = Color(0xFF282433);
+    const line = Color(0xFF34303F);
+    const text = Color(0xFFECE8F6);
+    const lightPurple = Color(0xFFB9A3F0);
+
+    final scheme = ColorScheme.fromSeed(
+      seedColor: primary,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: lightPurple,
+      secondary: accent,
+      surface: card,
+      onSurface: text,
+      // خلفية الرسائل (Dialogs) والقوايم في Material 3
+      surfaceContainerHigh: card,
+      surfaceContainerHighest: field,
+      surfaceContainer: card,
+      surfaceContainerLow: card,
+    );
+
+    final roundedShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(14),
+    );
+
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      fontFamily: fontFamily,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: background,
+      canvasColor: card,
+      cardColor: card,
+      dividerTheme: const DividerThemeData(color: line, thickness: 1),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: card,
+        modalBackgroundColor: card,
+      ),
+      popupMenuTheme: const PopupMenuThemeData(color: card),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFF3B2C6B),
+        foregroundColor: Colors.white,
+        centerTitle: true,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(64, 48),
+          elevation: 0,
+          shape: roundedShape,
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: lightPurple,
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: accent,
+        foregroundColor: Colors.white,
+        shape: roundedShape,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: field,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: border(line),
+        enabledBorder: border(line),
+        focusedBorder: border(lightPurple, 2),
+        errorBorder: border(Colors.red.shade300),
+        focusedErrorBorder: border(Colors.red.shade300, 2),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFF2E2840),
+        contentTextStyle: const TextStyle(
+          fontFamily: fontFamily,
+          color: Colors.white,
+          fontSize: 15,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+      progressIndicatorTheme:
+          const ProgressIndicatorThemeData(color: lightPurple),
+    );
+  }
 }

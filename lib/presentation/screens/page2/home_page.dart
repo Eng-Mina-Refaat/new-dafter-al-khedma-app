@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/saved_access.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/business_logic/user_cubit/user_state.dart';
@@ -134,7 +135,7 @@ class _HomePageState extends State<HomePage> {
                     controller: nameController,
                     autofocus: !isEdit,
                     onChanged: (_) => setDialogState(() {}),
-                    style: const TextStyle(color: Colors.black87),
+                    style: TextStyle(color: AppColors.fg(Colors.black87)),
                     decoration: const InputDecoration(
                       labelText: 'اسم الكارت',
                       hintText: 'مثال: حضور، قداس، تحذير',
@@ -146,17 +147,17 @@ class _HomePageState extends State<HomePage> {
                     controller: pointsController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    style: const TextStyle(color: Colors.black87),
+                    style: TextStyle(color: AppColors.fg(Colors.black87)),
                     decoration: InputDecoration(
                       labelText: isWarning ? 'عدد النقاط المخصومة' : 'عدد النقاط',
                       helperText: isWarning
                           ? 'كارت التحذير بيخصم النقاط دي من المخدوم'
                           : 'النقاط اللي المخدوم بياخدها لما ياخد الكارت ده',
-                      helperStyle: const TextStyle(color: Colors.black54),
+                      helperStyle: TextStyle(color: AppColors.fg(Colors.black54)),
                       helperMaxLines: 2,
                       prefixIcon: Icon(
                         isWarning ? Icons.remove_circle_outline : Icons.stars_rounded,
-                        color: isWarning ? Colors.red : const Color(0xFFB7791F),
+                        color: AppColors.fg(isWarning ? Colors.red : const Color(0xFFB7791F)),
                       ),
                     ),
                   ),
@@ -337,12 +338,12 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F5FA),
+      backgroundColor: AppColors.bg(const Color(0xFFF6F5FA)),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF7552C8),
+        backgroundColor: AppColors.bg(const Color(0xFF7552C8)),
         centerTitle: true,
         title: Text('إضافة فصل',
-            style: TextStyle(fontSize: 22.sp, color: Colors.white)),
+            style: TextStyle(fontSize: 22.sp, color: AppColors.fg(Colors.white))),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(14.0.r),
@@ -370,9 +371,9 @@ class _HomePageState extends State<HomePage> {
                 controller: customMeetingController,
                 autofocus: true,
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                style: TextStyle(color: AppColors.fg(Colors.black), fontWeight: FontWeight.bold),
                 decoration: InputDecoration(
-                  fillColor: Colors.white,
+                  fillColor: AppColors.bg(Colors.white),
                   filled: true,
                   hintText: 'اكتب اسم الاجتماع (مثال: اجتماع الخريجين)',
                   prefixIcon: const Icon(Icons.edit_rounded),
@@ -424,8 +425,8 @@ class _HomePageState extends State<HomePage> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF82ad2e),
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.bg(const Color(0xFF82ad2e)),
+                      foregroundColor: AppColors.fg(Colors.white),
                       padding: EdgeInsets.symmetric(vertical: 10.0.r),
                     ),
                     onPressed: addClass,
@@ -443,11 +444,11 @@ class _HomePageState extends State<HomePage> {
       ValueChanged<String?> onChanged) {
     return DropdownButtonFormField<String>(
       style: TextStyle(
-          fontWeight: FontWeight.bold, color: Colors.black, fontSize: 14.sp),
+          fontWeight: FontWeight.bold, color: AppColors.fg(Colors.black), fontSize: 14.sp),
       hint: Text(
         label,
-        style: const TextStyle(
-          color: Colors.black,
+        style: TextStyle(
+          color: AppColors.fg(Colors.black),
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -460,14 +461,14 @@ class _HomePageState extends State<HomePage> {
           vertical: 15.r,
           horizontal: 13.r,
         ),
-        fillColor: Colors.white,
+        fillColor: AppColors.bg(Colors.white),
         filled: true,
         focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.white),
+          borderSide: BorderSide(color: AppColors.line(Colors.white)),
           borderRadius: BorderRadius.circular(11.r),
         ),
         border: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.white),
+          borderSide: BorderSide(color: AppColors.line(Colors.white)),
           borderRadius: BorderRadius.circular(11.r),
         ),
       ),
@@ -483,13 +484,13 @@ class _HomePageState extends State<HomePage> {
     return TextField(
       controller: controller,
       keyboardType: TextInputType.text,
-      style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+      style: TextStyle(color: AppColors.fg(Colors.black), fontWeight: FontWeight.bold),
       decoration: InputDecoration(
-        fillColor: Colors.white,
+        fillColor: AppColors.bg(Colors.white),
         filled: true,
         helperStyle: TextStyle(
           fontWeight: FontWeight.w600,
-          color: Colors.black54,
+          color: AppColors.fg(Colors.black54),
           fontSize: 11.sp,
           height: 1.4,
         ),
@@ -509,13 +510,13 @@ class _HomePageState extends State<HomePage> {
         width: double.infinity,
         padding: EdgeInsets.all(14.r),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.bg(Colors.white),
           borderRadius: BorderRadius.circular(13.r),
-          border: Border.all(color: const Color(0xFFE8E3F0)),
+          border: Border.all(color: AppColors.line(const Color(0xFFE8E3F0))),
         ),
         child: Text(
           'لسه مفيش كروت. اضغط "إضافة كروت الاجتماع" وحدد اسم الكارت وعدد نقاطه.',
-          style: TextStyle(color: Colors.black54, fontSize: 12.sp, height: 1.5),
+          style: TextStyle(color: AppColors.fg(Colors.black54), fontSize: 12.sp, height: 1.5),
         ),
       );
     }
@@ -529,39 +530,39 @@ class _HomePageState extends State<HomePage> {
         final value = cardPoints[option] ?? StudentModel.optionValue(option);
         final color = isWarning ? const Color(0xFFC94B55) : const Color(0xFF548B2A);
         return Card(
-          color: Colors.white,
+          color: AppColors.bg(Colors.white),
           elevation: 0,
           margin: EdgeInsets.only(bottom: 8.h),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(13.r),
-            side: const BorderSide(color: Color(0xFFE8E3F0)),
+            side: BorderSide(color: AppColors.line(Color(0xFFE8E3F0))),
           ),
           child: ListTile(
             leading: CircleAvatar(
-              backgroundColor: color.withOpacity(.12),
+              backgroundColor: AppColors.bg(color.withOpacity(.12)),
               child: Icon(
                 isWarning ? Icons.warning_amber_rounded : Icons.style_rounded,
-                color: color,
+                color: AppColors.fg(color),
               ),
             ),
             title: Text(option,
-                style: const TextStyle(
-                    color: Color(0xFF302942), fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    color: AppColors.fg(Color(0xFF302942)), fontWeight: FontWeight.bold)),
             subtitle: Text(
               isWarning ? 'يخصم ${value.abs()} نقطة' : '$value نقطة',
-              style: TextStyle(color: color, fontWeight: FontWeight.w600),
+              style: TextStyle(color: AppColors.fg(color), fontWeight: FontWeight.w600),
             ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
                   tooltip: 'تعديل',
-                  icon: const Icon(Icons.edit_rounded, color: Color(0xFF7552C8)),
+                  icon: Icon(Icons.edit_rounded, color: AppColors.fg(Color(0xFF7552C8))),
                   onPressed: () => _showInputDialog(editIndex: index),
                 ),
                 IconButton(
                   tooltip: 'حذف',
-                  icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+                  icon: Icon(Icons.delete_outline_rounded, color: AppColors.fg(Colors.red)),
                   onPressed: () => _removeItem(index),
                 ),
               ],
