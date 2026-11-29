@@ -50,21 +50,21 @@ class AppVersionReporter {
 
 /// شارة صغيرة بنسخة التطبيق (للأدمن): أخضر = محدّث، برتقاني = قديم.
 class AppVersionChip extends StatelessWidget {
-  final int build;
+  final int appBuild;
   final String version;
   final int latestBuild;
 
   const AppVersionChip({
     super.key,
-    required this.build,
+    required this.appBuild,
     required this.version,
     required this.latestBuild,
   });
 
   @override
   Widget build(BuildContext context) {
-    final upToDate = latestBuild > 0 && build >= latestBuild;
-    final unknown = build == 0;
+    final upToDate = latestBuild > 0 && appBuild >= latestBuild;
+    final unknown = appBuild == 0;
     final color = unknown
         ? const Color(0xFF9E9E9E)
         : upToDate
@@ -74,7 +74,7 @@ class AppVersionChip extends StatelessWidget {
         ? 'نسخة قديمة'
         : upToDate
             ? 'محدّث ${version.isEmpty ? '' : version}'
-            : 'نسخة ${version.isEmpty ? '$build' : version} — محتاج يحدّث';
+            : 'نسخة ${version.isEmpty ? '$appBuild' : version} — محتاج يحدّث';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(

@@ -531,7 +531,7 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
             Padding(
               padding: EdgeInsets.only(top: 5.h),
               child: AppVersionChip(
-                build: m.appBuild,
+                appBuild: m.appBuild,
                 version: m.appVersion,
                 latestBuild: _latestBuild,
               ),

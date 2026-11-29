@@ -280,7 +280,7 @@ class _UsersPageState extends State<UsersPage> {
               Padding(
                 padding: EdgeInsets.only(top: 5.h),
                 child: AppVersionChip(
-                  build: user.appBuild,
+                  appBuild: user.appBuild,
                   version: user.appVersion,
                   latestBuild: _latestBuild,
                 ),
