@@ -501,6 +501,19 @@ class _AuditLogPageState extends State<AuditLogPage> {
       appBar: _appBar(),
       body: Column(
         children: [
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+            color: const Color(0xFFF1ECFA),
+            child: Row(children: [
+              Icon(Icons.auto_delete_outlined, size: 15.sp, color: const Color(0xFF7552C8)),
+              SizedBox(width: 6.w),
+              Expanded(
+                child: Text('السجل بيتمسح تلقائي بعد 48 ساعة علشان المساحة.',
+                    style: TextStyle(fontSize: 10.5.sp, color: const Color(0xFF302942))),
+              ),
+            ]),
+          ),
           if (_isAdminView && !_loading && _logs.isNotEmpty) _meetingDropdown(),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,

@@ -853,68 +853,108 @@ class _ClassPageState extends State<ClassPage> {
 
   Widget _buildClassOverview(List<StudentModel> students, String date) {
     final warningCount = students.fold<int>(0, (sum, student) => sum + _calculateWarnings(student));
+    final totalPoints = students.fold<int>(0, (sum, student) => sum + student.points);
     final dateTime = DateTime.parse(date);
     final formattedDate = DateFormat('EEEE d MMMM yyyy', 'ar').format(dateTime);
     final registered = students.where((student) => _isPresent(student, date)).length;
-    final absent = students.length - registered;
+    final notRegistered = students.length - registered;
     final ratio = students.isEmpty ? 0.0 : registered / students.length;
+    final absentPercent = students.isEmpty ? 0 : 100 - (ratio * 100).round();
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(12.w, 12.h, 12.w, 8.h),
+      padding: EdgeInsets.fromLTRB(12.w, 14.h, 12.w, 8.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ملخص اليوم في كارت واحد: التاريخ + حاضر/غايب/النسبة + التحذيرات
           Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(15.w, 13.h, 15.w, 13.h),
+            padding: EdgeInsets.all(17.r),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [Color(0xFF7552C8), Color(0xFF5740A0)],
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
               ),
-              borderRadius: BorderRadius.circular(20.r),
-              boxShadow: [BoxShadow(color: const Color(0xFF7552C8).withOpacity(.17), blurRadius: 14, offset: const Offset(0, 6))],
+              borderRadius: BorderRadius.circular(22.r),
+              boxShadow: [BoxShadow(color: const Color(0xFF7552C8).withOpacity(.17), blurRadius: 16, offset: const Offset(0, 7))],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  Icon(Icons.event_rounded, color: Colors.white, size: 18.sp),
-                  SizedBox(width: 6.w),
-                  Expanded(
-                    child: Text(formattedDate,
-                        style: TextStyle(color: Colors.white, fontSize: 14.sp, fontWeight: FontWeight.w800)),
+                  Container(
+                    padding: EdgeInsets.all(10.r),
+                    decoration: BoxDecoration(color: Colors.white.withOpacity(.15), borderRadius: BorderRadius.circular(14.r)),
+                    child: Icon(Icons.groups_rounded, color: Colors.white, size: 25.sp),
                   ),
-                  if (_classInfo != null && _classInfo!.churchName.isNotEmpty)
-                    Flexible(
-                      child: Text(_classInfo!.churchName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: Colors.white70, fontSize: 10.5.sp)),
-                    ),
+                  SizedBox(width: 11.w),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('أهلاً بيك في فصل $_classTitle', style: TextStyle(color: Colors.white, fontSize: 17.sp, fontWeight: FontWeight.w800)),
+                    SizedBox(height: 3.h),
+                    Text(formattedDate, style: TextStyle(color: Colors.white70, fontSize: 11.sp)),
+                  ])),
                 ]),
-                SizedBox(height: 12.h),
+                // الكنيسة والاجتماع بس (اسم الفصل ويوم الاجتماع ظاهرين فوق بالفعل)
+                if (_classInfo != null &&
+                    (_classInfo!.churchName.isNotEmpty || _classInfo!.className.isNotEmpty)) ...[
+                  SizedBox(height: 12.h),
+                  Wrap(
+                    spacing: 6.w,
+                    runSpacing: 6.h,
+                    children: [
+                      if (_classInfo!.churchName.isNotEmpty)
+                        _headerChip(Icons.church_rounded, 'الكنيسة: ${_classInfo!.churchName}'),
+                      if (_classInfo!.className.isNotEmpty)
+                        _headerChip(Icons.groups_2_rounded, 'الاجتماع: ${_classInfo!.className}'),
+                    ],
+                  ),
+                ],
+                SizedBox(height: 17.h),
                 Row(children: [
-                  Expanded(child: _overviewMetric('حاضر', '$registered', Icons.check_circle_rounded)),
-                  Container(width: 1, height: 32.h, color: Colors.white24),
-                  Expanded(child: _overviewMetric('غايب', '$absent', Icons.cancel_rounded)),
-                  Container(width: 1, height: 32.h, color: Colors.white24),
-                  Expanded(child: _overviewMetric('الحضور', '${(ratio * 100).round()}%', Icons.pie_chart_rounded)),
-                  Container(width: 1, height: 32.h, color: Colors.white24),
-                  Expanded(child: _overviewMetric('تحذيرات', '$warningCount', Icons.warning_amber_rounded)),
+                  Expanded(child: _overviewMetric('المخدومين', '${students.length}', Icons.person_rounded)),
+                  Container(width: 1, height: 35.h, color: Colors.white24),
+                  Expanded(child: _overviewMetric('مجموع النقاط', '$totalPoints', Icons.stars_rounded)),
+                  Container(width: 1, height: 35.h, color: Colors.white24),
+                  Expanded(child: _overviewMetric('التحذيرات', '$warningCount', Icons.warning_amber_rounded)),
                 ]),
-                SizedBox(height: 10.h),
+              ],
+            ),
+          ),
+          SizedBox(height: 10.h),
+          Row(children: [
+            Expanded(child: _attendanceCountCard('الحاضرين', '$registered', const Color(0xFF548B2A), const Color(0xFFEAF6E5))),
+            SizedBox(width: 8.w),
+            Expanded(child: _attendanceCountCard('الغائبين', '$notRegistered', const Color(0xFFB4474F), const Color(0xFFFFF0F0))),
+          ]),
+          SizedBox(height: 10.h),
+          Container(
+            padding: EdgeInsets.all(12.r),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13.r), border: Border.all(color: const Color(0xFFECE8F4))),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('نسبة الحضور والغياب ${day ?? ''} ${dateTime.day}/${dateTime.month}',
+                    style: TextStyle(fontSize: 12.sp, color: const Color(0xFF302942), fontWeight: FontWeight.w700)),
+                SizedBox(height: 8.h),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20.r),
                   child: LinearProgressIndicator(
-                    value: ratio,
-                    minHeight: 7.h,
-                    backgroundColor: Colors.white.withOpacity(.22),
-                    color: const Color(0xFFB8E986),
+                    value: students.isEmpty ? 0.0 : ratio,
+                    minHeight: 10.h,
+                    backgroundColor: students.isEmpty ? const Color(0xFFF0EDF5) : const Color(0xFFF2C4C8),
+                    color: const Color(0xFF82AD2E),
                   ),
                 ),
+                SizedBox(height: 7.h),
+                Row(children: [
+                  Container(width: 8.w, height: 8.w, decoration: const BoxDecoration(color: Color(0xFF82AD2E), shape: BoxShape.circle)),
+                  SizedBox(width: 5.w),
+                  Text('حضور ${(ratio * 100).round()}%', style: TextStyle(fontSize: 12.sp, color: const Color(0xFF548B2A), fontWeight: FontWeight.w800)),
+                  const Spacer(),
+                  Container(width: 8.w, height: 8.w, decoration: const BoxDecoration(color: Color(0xFFE0939A), shape: BoxShape.circle)),
+                  SizedBox(width: 5.w),
+                  Text('غياب $absentPercent%', style: TextStyle(fontSize: 12.sp, color: const Color(0xFFB4474F), fontWeight: FontWeight.w800)),
+                ]),
               ],
             ),
           ),
@@ -1068,6 +1108,36 @@ class _ClassPageState extends State<ClassPage> {
       ),
     );
   }
+
+  Widget _attendanceCountCard(String title, String value, Color color, Color background) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(13.r),
+        border: Border.all(color: color.withOpacity(.13)),
+      ),
+      child: Row(children: [
+        Container(width: 8.w, height: 8.w, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        SizedBox(width: 7.w),
+        Expanded(child: Text(title, style: TextStyle(color: color, fontSize: 11.sp, fontWeight: FontWeight.w700))),
+        Text(value, style: TextStyle(color: color, fontSize: 16.sp, fontWeight: FontWeight.w900)),
+      ]),
+    );
+  }
+
+  Widget _headerChip(IconData icon, String label) => Container(
+        padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 5.h),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(.15),
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, color: Colors.white, size: 13.sp),
+          SizedBox(width: 4.w),
+          Text(label, style: TextStyle(color: Colors.white, fontSize: 10.5.sp, fontWeight: FontWeight.w700)),
+        ]),
+      );
 
   Widget _buildAttendanceSearchBar() {
     return TextField(

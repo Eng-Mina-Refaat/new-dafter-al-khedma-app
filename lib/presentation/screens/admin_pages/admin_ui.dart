@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/data/repo/notification_repository.dart';
@@ -103,10 +104,14 @@ class AdminUi {
           ),
         ],
       ),
-      actions: const [
+      actions: [
         // جرس إشعارات الأدمن (خادم جديد مستني الموافقة وغيره)
         NotificationBell(
-          audiences: [NotificationAudience.admins],
+          audiences: [
+            NotificationAudience.admins,
+            if (FirebaseAuth.instance.currentUser != null)
+              NotificationAudience.servant(FirebaseAuth.instance.currentUser!.uid),
+          ],
           color: Colors.white,
         ),
       ],

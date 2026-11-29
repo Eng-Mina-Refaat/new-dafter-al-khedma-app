@@ -181,6 +181,36 @@ class PushService {
     }
   }
 
+  /// حالة الإشعارات على الموبايل ده (لصفحة "اختبار الإشعارات").
+  Future<({bool allowed, int topics})> status() async {
+    var allowed = false;
+    var topics = 0;
+    try {
+      final settings =
+          await FirebaseMessaging.instance.getNotificationSettings();
+      allowed = settings.authorizationStatus ==
+              AuthorizationStatus.authorized ||
+          settings.authorizationStatus == AuthorizationStatus.provisional;
+      final prefs = await SharedPreferences.getInstance();
+      for (final g in prefs.getStringList(_groupsKey) ?? const <String>[]) {
+        topics += (prefs.getStringList('$_prefsPrefix$g') ?? const []).length;
+      }
+    } catch (_) {}
+    return (allowed: allowed, topics: topics);
+  }
+
+  /// يطلب الإذن تاني (لو المستخدم رفضه قبل كده بيفتح من إعدادات الموبايل).
+  Future<bool> requestPermissionAgain() async {
+    try {
+      final s = await FirebaseMessaging.instance.requestPermission(
+          alert: true, badge: true, sound: true);
+      return s.authorizationStatus == AuthorizationStatus.authorized ||
+          s.authorizationStatus == AuthorizationStatus.provisional;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// للخادم لما يخرج من الفصل (من غير تسجيل خروج كامل).
   Future<void> clearGroup(String group) => setAudiences(group, const []);
 }

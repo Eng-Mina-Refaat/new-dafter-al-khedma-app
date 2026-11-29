@@ -439,7 +439,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
           Text('عدد الفصول: ${classes.length}',
               style: TextStyle(color: Colors.white, fontSize: 13.sp, fontWeight: FontWeight.w700)),
           SizedBox(height: 4.h),
-          Text('اضغط على الفصل علشان تفتحه، و ⋮ جنبه فيها الكروت والأكواد والتصفير والحذف.',
+          Text('اضغط على الفصل علشان تفتحه، وتحت كل فصل زراير الكروت والأكواد والتصفير والحذف.',
               style: TextStyle(color: Colors.white70, fontSize: 11.sp, height: 1.5)),
         ],
       ),
@@ -673,37 +673,6 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                       ],
                     ),
                   ),
-                  // إدارة الفصل في قائمة واحدة واضحة بدل 5 زراير
-                  PopupMenuButton<String>(
-                    tooltip: 'إدارة الفصل',
-                    icon: const Icon(Icons.more_vert_rounded, color: _ink),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
-                    onSelected: (value) {
-                      switch (value) {
-                        case 'open':
-                          _openClass(classItem);
-                        case 'cards':
-                          _manageCards(classItem);
-                        case 'reset':
-                          _resetClassPoints(classItem);
-                        case 'code':
-                          updateClassCode(classItem);
-                        case 'admin':
-                          updateAdminCode(classItem);
-                        case 'delete':
-                          deleteClass(classItem.id);
-                      }
-                    },
-                    itemBuilder: (_) => [
-                      _menuItem('open', Icons.open_in_new_rounded, 'فتح تفاصيل الفصل', _purple),
-                      _menuItem('cards', Icons.style_rounded, 'الكروت والنقاط', const Color(0xFFB7791F)),
-                      _menuItem('code', Icons.vpn_key_rounded, 'تغيير كود الفصل', const Color(0xFF3D7BD9)),
-                      _menuItem('admin', Icons.admin_panel_settings_rounded, 'تغيير كود الأمين', _purple),
-                      _menuItem('reset', Icons.restart_alt_rounded, 'تصفير نقاط الفصل', Colors.orange.shade800),
-                      const PopupMenuDivider(),
-                      _menuItem('delete', Icons.delete_outline_rounded, 'حذف الفصل', _red),
-                    ],
-                  ),
                   IconButton(
                     tooltip: isExpanded ? 'إخفاء المخدومين' : 'عرض المخدومين',
                     onPressed: () => _toggleExpanded(classItem.id),
@@ -760,6 +729,28 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                 ),
               );
             },
+          ),
+          // إدارة الفصل: زراير تحت الفصل (زي الأول)
+          const Divider(height: 1, color: Color(0xFFF0EDF5)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+            child: Wrap(
+              alignment: WrapAlignment.spaceEvenly,
+              spacing: 4.w,
+              runSpacing: 4.h,
+              children: [
+                _actionButton(Icons.style_rounded, 'الكروت والنقاط', const Color(0xFFB7791F),
+                    () => _manageCards(classItem)),
+                _actionButton(Icons.restart_alt_rounded, 'تصفير النقاط', Colors.orange.shade800,
+                    () => _resetClassPoints(classItem)),
+                _actionButton(Icons.vpn_key_rounded, 'كود الفصل', const Color(0xFF3D7BD9),
+                    () => updateClassCode(classItem)),
+                _actionButton(Icons.admin_panel_settings_rounded, 'كود الأمين', _purple,
+                    () => updateAdminCode(classItem)),
+                _actionButton(Icons.delete_outline_rounded, 'حذف', _red,
+                    () => deleteClass(classItem.id)),
+              ],
+            ),
           ),
         ],
       ),
@@ -845,13 +836,15 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
         ),
       );
 
-  PopupMenuItem<String> _menuItem(String value, IconData icon, String label, Color color) =>
-      PopupMenuItem<String>(
-        value: value,
-        child: Row(children: [
-          Icon(icon, color: color, size: 20.sp),
-          SizedBox(width: 10.w),
-          Text(label, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w700, color: color == _red ? _red : _ink)),
-        ]),
+  Widget _actionButton(IconData icon, String label, Color color, VoidCallback onTap) =>
+      TextButton.icon(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          foregroundColor: color,
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+        ),
+        icon: Icon(icon, size: 17.sp),
+        label: Text(label, style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold)),
       );
 }

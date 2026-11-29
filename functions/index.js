@@ -58,6 +58,8 @@ exports.sendPushOnNotification = onDocumentWritten(
     }
 
     if (IN_APP_ONLY.has(String(data.type || ""))) return;
+    // إشعار التجربة: بنستنى 15 ثانية علشان المستخدم يلحق يقفل التطبيق
+    if (data.type === "test") await new Promise((r) => setTimeout(r, 15000));
 
     const audience = String(data.audience || "");
     if (!AUDIENCE_RE.test(audience)) {
@@ -252,8 +254,17 @@ exports.monthlyBirthdays = onSchedule(
         const meetingName = String(c.className || "").trim();
         const church = String(c.churchName || "").trim();
 
-        // 1) تذكير المخدومين يوم الاجتماع
+        // 1) تذكير يوم الاجتماع: للمخدومين وللخدام
         if (isMeetingDay) {
+          await createOnce(`meeting_srv_${classDoc.id}_${dayKey}`, {
+            audience: `class:${classDoc.id}`,
+            type: "meeting_reminder",
+            title: `النهارده اجتماع ${className || meetingName || "الفصل"} 🙏`,
+            body: "ربنا يبارك خدمتك النهارده.\n" +
+              "متنساش تسجّل الحضور والكروت، وتفتقد الغايبين من «قائمة الافتقاد».",
+            expiresAt: inMs(24),
+            classId: classDoc.id,
+          });
           await createOnce(`meeting_${classDoc.id}_${dayKey}`, {
             audience: `class_students:${classDoc.id}`,
             type: "meeting_reminder",
@@ -309,6 +320,44 @@ exports.monthlyBirthdays = onSchedule(
       } catch (error) {
         logger.error("فشل المهام اليومية للفصل", { classId: classDoc.id, error: error.message });
       }
+    }
+  }
+);
+
+/**
+ * تنظيف كل ساعة (توفير مساحة):
+ * - سجل العمليات (audit_logs): بيتمسح بعد 48 ساعة.
+ * - الإشعارات اللي معاد حذفها (expiresAt) عدّى.
+ */
+exports.hourlyCleanup = onSchedule(
+  { schedule: "every 60 minutes", timeZone: "Africa/Cairo" },
+  async () => {
+    const db = getFirestore();
+    const now = Date.now();
+
+    const deleteQuery = async (query) => {
+      let total = 0;
+      for (let round = 0; round < 20; round++) {
+        const snap = await query.limit(400).get();
+        if (snap.empty) break;
+        const batch = db.batch();
+        snap.docs.forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+        total += snap.size;
+        if (snap.size < 400) break;
+      }
+      return total;
+    };
+
+    try {
+      const cutoff = new Date(now - 48 * 60 * 60 * 1000).toISOString();
+      const logs = await deleteQuery(
+        db.collection("audit_logs").where("createdAt", "<", cutoff));
+      const notifs = await deleteQuery(
+        db.collection("notifications").where("expiresAt", "<", Timestamp.fromMillis(now)));
+      if (logs || notifs) logger.info("تنظيف", { auditLogs: logs, notifications: notifs });
+    } catch (error) {
+      logger.error("فشل التنظيف", { error: error.message });
     }
   }
 );

@@ -19,10 +19,10 @@ class LaunchPage extends StatefulWidget {
   const LaunchPage({super.key});
 
   /// أقل مدة للشاشة لو المستخدم مسجّل دخول.
-  static const Duration loggedInDuration = Duration(milliseconds: 1200);
+  static const Duration loggedInDuration = Duration(milliseconds: 600);
 
   /// مدة الشاشة لو المستخدم مش مسجّل دخول.
-  static const Duration guestDuration = Duration(milliseconds: 2600);
+  static const Duration guestDuration = Duration(milliseconds: 1500);
 
   @override
   State<LaunchPage> createState() => _LaunchPageState();
@@ -32,7 +32,7 @@ class _LaunchPageState extends State<LaunchPage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1100),
+    duration: const Duration(milliseconds: 650),
   )..forward();
 
   late final Animation<double> _logoScale = CurvedAnimation(
@@ -115,7 +115,7 @@ class _LaunchPageState extends State<LaunchPage>
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 450),
+        transitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (_, __, ___) => target,
         transitionsBuilder: (_, animation, __, child) =>
             FadeTransition(opacity: animation, child: child),

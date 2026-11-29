@@ -171,6 +171,10 @@ service cloud.firestore {
                 && (request.resource.data.audience.matches('^servant:.*')
                     || request.resource.data.audience == 'class:' + request.resource.data.classId)
                 && id.matches('^comp_done_.*_' + request.auth.uid + '$'))
+            // إشعار تجربة لنفسه بس
+            || (request.resource.data.type == 'test'
+                && (request.resource.data.audience == 'student:' + request.auth.uid
+                    || request.resource.data.audience == 'servant:' + request.auth.uid))
             // خادم جديد سجّل -> إشعار واحد بس للأدمنز
             || (request.resource.data.type == 'new_servant'
                 && request.resource.data.audience == 'admins'

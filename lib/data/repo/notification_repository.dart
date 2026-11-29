@@ -39,6 +39,7 @@ class NotificationTypes {
   static const String accountApproved = 'account_approved';
   static const String meetingReminder = 'meeting_reminder';
   static const String birthdayGreeting = 'birthday_greeting';
+  static const String test = 'test';
 
   /// بعد قد إيه الإشعار يتمسح لوحده. null = مايتمسحش تلقائيًا
   /// (زي طلبات الخدام الجداد اللي لازم الأدمن ياخد فيها قرار).
@@ -51,6 +52,7 @@ class NotificationTypes {
         accountApproved => const Duration(days: 7),
         meetingReminder => const Duration(hours: 24),
         birthdayGreeting => const Duration(days: 3),
+        test => const Duration(hours: 1),
         _ => null,
       };
 
@@ -66,6 +68,7 @@ class NotificationTypes {
         accountApproved => 'حسابك',
         meetingReminder => 'الاجتماع',
         birthdayGreeting => 'عيد ميلادك',
+        test => 'تجربة',
         _ => 'إشعار',
       };
 }

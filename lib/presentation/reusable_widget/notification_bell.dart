@@ -83,8 +83,13 @@ class _NotificationBellState extends State<NotificationBell> {
   }
 
   Future<void> _open(List<AppNotification> items) async {
+    // جمهور خاص بالمستخدم ده بس (لإشعار التجربة)
+    String? personal;
+    for (final a in widget.audiences) {
+      if (a.startsWith('student:') || a.startsWith('servant:')) personal = a;
+    }
     await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => NotificationsPage(items: items),
+      builder: (_) => NotificationsPage(items: items, testAudience: personal),
     ));
     await _loadLocal();
   }
@@ -151,7 +156,10 @@ class _NotificationBellState extends State<NotificationBell> {
 class NotificationsPage extends StatefulWidget {
   final List<AppNotification> items;
 
-  const NotificationsPage({super.key, required this.items});
+  /// جمهور المستخدم نفسه (student:uid أو servant:uid) لإشعار التجربة.
+  final String? testAudience;
+
+  const NotificationsPage({super.key, required this.items, this.testAudience});
 
   @override
   State<NotificationsPage> createState() => _NotificationsPageState();
@@ -270,6 +278,112 @@ class _NotificationsPageState extends State<NotificationsPage> {
       ));
   }
 
+  /// اختبار الإشعارات: الإذن + إشعار تجربة بيوصل بعد 15 ثانية (اقفل التطبيق وشوف).
+  Future<void> _testSheet() async {
+    final status = await PushService.instance.status();
+    if (!mounted) return;
+    var allowed = status.allowed;
+    var sent = false;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('اختبار الإشعارات',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 17.sp,
+                        fontWeight: FontWeight.w800,
+                        color: _ink)),
+                SizedBox(height: 12.h),
+                _statusRow(
+                  allowed,
+                  allowed
+                      ? 'الإشعارات مسموحة على الموبايل ده'
+                      : 'الإشعارات مقفولة — اسمح بيها',
+                  action: allowed
+                      ? null
+                      : TextButton(
+                          onPressed: () async {
+                            final ok =
+                                await PushService.instance.requestPermissionAgain();
+                            setSheet(() => allowed = ok);
+                          },
+                          child: const Text('اسمح'),
+                        ),
+                ),
+                _statusRow(status.topics > 0,
+                    status.topics > 0
+                        ? 'الموبايل مشترك في ${status.topics} قناة إشعارات'
+                        : 'لسه مش مشترك — افتح صفحتك الرئيسية مرة'),
+                SizedBox(height: 12.h),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _purple,
+                    minimumSize: Size.fromHeight(46.h),
+                  ),
+                  onPressed: widget.testAudience == null || sent
+                      ? null
+                      : () async {
+                          await _repo.send(
+                            audience: widget.testAudience!,
+                            type: NotificationTypes.test,
+                            title: '🔔 تجربة الإشعارات',
+                            body: 'لو الإشعار ده ظهرلك والتطبيق مقفول، يبقى كله شغال تمام ✅',
+                            id: 'test_${widget.testAudience!.replaceAll(':', '_')}_${DateTime.now().millisecondsSinceEpoch}',
+                          );
+                          setSheet(() => sent = true);
+                        },
+                  icon: const Icon(Icons.send_rounded),
+                  label: Text(sent
+                      ? 'اتبعت — اقفل التطبيق دلوقتي واستنى 15 ثانية'
+                      : 'ابعتلي إشعار تجربة'),
+                ),
+                SizedBox(height: 12.h),
+                Container(
+                  padding: EdgeInsets.all(12.r),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF4E0),
+                    borderRadius: BorderRadius.circular(14.r),
+                  ),
+                  child: Text(
+                    'لو الإشعار مابيوصلش والتطبيق مقفول (خصوصًا موبايلات شاومي/ريلمي/أوبو/فيفو/هواوي):\n'
+                    '• إعدادات الموبايل ← التطبيقات ← دفتر الخدمة ← فعّل «التشغيل التلقائي / Autostart».\n'
+                    '• البطارية ← خليها «بدون قيود / No restrictions».\n'
+                    '• ماتقفلش التطبيق بالسحب من قائمة التطبيقات المفتوحة.',
+                    style: TextStyle(fontSize: 11.5.sp, height: 1.6, color: const Color(0xFF6B4A00)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _statusRow(bool ok, String text, {Widget? action}) => Padding(
+        padding: EdgeInsets.symmetric(vertical: 4.h),
+        child: Row(children: [
+          Icon(ok ? Icons.check_circle_rounded : Icons.error_rounded,
+              color: ok ? const Color(0xFF548B2A) : const Color(0xFFC94B55)),
+          SizedBox(width: 8.w),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 13.sp, color: _ink))),
+          if (action != null) action,
+        ]),
+      );
+
   Future<void> _deleteAll() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -316,6 +430,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
         centerTitle: true,
         title: Text(_items.isEmpty ? 'الإشعارات' : 'الإشعارات (${_items.length})'),
         actions: [
+          IconButton(
+            tooltip: 'اختبار الإشعارات',
+            onPressed: _testSheet,
+            icon: const Icon(Icons.settings_suggest_rounded),
+          ),
           if (_items.isNotEmpty)
             IconButton(
               tooltip: 'مسح الكل',
