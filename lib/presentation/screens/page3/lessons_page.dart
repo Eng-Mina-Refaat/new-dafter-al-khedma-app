@@ -264,8 +264,8 @@ class _LessonsPageState extends State<LessonsPage> {
                       Container(
                         padding: EdgeInsets.all(16.r),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF1E8C8C), Color(0xFF4FB3A9)],
+                          gradient: LinearGradient(
+                            colors: AppColors.grad([Color(0xFF1E8C8C), Color(0xFF4FB3A9)]),
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                           ),

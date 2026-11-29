@@ -25,8 +25,18 @@ setGlobalOptions({
 });
 
 // الجماهير المسموح بيها بس (أي حاجة تانية بتتجاهل).
-const AUDIENCE_RE =
-  /^(admins|student:[A-Za-z0-9]{1,128}|servant:[A-Za-z0-9]{1,128}|class_students:[A-Za-z0-9_-]{1,128}|class:[A-Za-z0-9_-]{1,128})$/;
+// معرّفات الفصول عربي وفيها مسافات وأقواس، فبنقبل أي معرّف ونشفّره في اسم الـ Topic.
+const AUDIENCE_RE = /^(admins|(student|servant|class_students|class):.{1,300})$/s;
+
+// لازم تبقى نفس PushService.topicFor في التطبيق بالظبط.
+const encodeTopicPart = (value) => encodeURIComponent(value)
+  .replace(/!/g, "%21").replace(/\*/g, "%2A").replace(/'/g, "%27")
+  .replace(/\(/g, "%28").replace(/\)/g, "%29");
+const topicFor = (audience) => {
+  const i = audience.indexOf(":");
+  if (i < 0) return encodeTopicPart(audience);
+  return `${audience.slice(0, i)}_${encodeTopicPart(audience.slice(i + 1))}`;
+};
 
 // أنواع بتفضل جوه التطبيق بس (من غير إشعار على الموبايل) علشان ماتبقاش إزعاج.
 const IN_APP_ONLY = new Set(["competition_started"]);
@@ -76,7 +86,7 @@ exports.sendPushOnNotification = onDocumentWritten(
     const body = clip(data.body, 500);
     if (!title && !body) return;
 
-    const topic = audience.replace(/[^a-zA-Z0-9\-_.~%]/g, "_");
+    const topic = topicFor(audience);
     try {
       await getMessaging().send({
         topic,
@@ -278,6 +288,45 @@ exports.monthlyBirthdays = onSchedule(
         }
 
         const students = await classDoc.ref.collection("students").get();
+
+        // 4) رسالة افتقاد للمخدوم الغايب آخر اجتماعين ورا بعض.
+        //    بتتبعت من يوم لـ 3 أيام بعد الاجتماع، بس لو الخدام سجّلوا حضور
+        //    الاجتماعين (علشان مانبعتش "وحشتنا" لحد لو الفصل ماسجلش أصلًا).
+        const daysSince = (today.weekday - meetingWeekday + 7) % 7;
+        if (daysSince >= 1 && daysSince <= 3) {
+          const dateKey = (offsetDays) => {
+            const d = new Date(Date.UTC(today.year, today.month - 1, today.day - offsetDays));
+            return d.toISOString().slice(0, 10);
+          };
+          const lastKey = dateKey(daysSince);
+          const prevKey = dateKey(daysSince + 7);
+          const isPresent = (options) => !!options && Object.entries(options).some(([card, v]) =>
+            v === true && !card.includes("تحذير") && card !== "عيد الميلاد" && card !== "عيد ميلاد");
+          const recorded = (key) => students.docs.some((s) => {
+            const att = (s.data() || {}).attendance || {};
+            return att[key] && Object.values(att[key]).some((v) => v === true);
+          });
+          if (recorded(lastKey) && recorded(prevKey)) {
+            for (const s of students.docs) {
+              const data = s.data() || {};
+              const att = data.attendance || {};
+              if (isPresent(att[lastKey]) || isPresent(att[prevKey])) continue;
+              const first = String(data.name || "").trim().split(/\s+/)[0] || "";
+              await createOnce(`miss_${s.id}_${lastKey}`, {
+                audience: `student:${s.id}`,
+                type: "absence_followup",
+                title: `وحشتنا يا ${first} 💜`,
+                body: `بقالنا اجتماعين مش شايفينك في ${className ? `فصل ${className}` : "الاجتماع"}.\n` +
+                  `إحنا مستنيينك ${String(c.meetingDay || "الجمعة").trim()} الجاية إن شاء الله! ` +
+                  "ولو فيه أي حاجة مضايقاك كلّم خادم فصلك 🙏",
+                expiresAt: inMs(7 * 24),
+                classId: classDoc.id,
+                studentId: s.id,
+              });
+            }
+          }
+        }
+
         const monthPeople = [];
         for (const s of students.docs) {
           const data = s.data() || {};

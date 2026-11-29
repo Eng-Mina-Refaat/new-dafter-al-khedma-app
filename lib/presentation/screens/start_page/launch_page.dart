@@ -153,11 +153,11 @@ class _LaunchPageState extends State<LaunchPage>
     return Scaffold(
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFB892FF), Color(0xFFA97FFB), Color(0xFF8B5CF0)],
+            colors: AppColors.grad([Color(0xFFB892FF), Color(0xFFA97FFB), Color(0xFF8B5CF0)]),
           ),
         ),
         child: SafeArea(

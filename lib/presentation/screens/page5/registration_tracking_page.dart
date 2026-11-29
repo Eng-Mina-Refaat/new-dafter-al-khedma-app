@@ -188,8 +188,8 @@ class _RegistrationTrackingPageState extends State<RegistrationTrackingPage> {
     return Container(
       padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [_purple, Color(0xFF5740A0)],
+        gradient: LinearGradient(
+          colors: AppColors.grad([_purple, Color(0xFF5740A0)]),
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),

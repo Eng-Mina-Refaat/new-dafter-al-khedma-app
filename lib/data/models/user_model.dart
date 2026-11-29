@@ -12,6 +12,10 @@ class UserModel {
 
   final String status; // 'pending', 'approved', 'rejected'
 
+  /// رقم واسم نسخة التطبيق اللي على موبايله (0 = نسخة قديمة قبل المتابعة).
+  final int appBuild;
+  final String appVersion;
+
   UserModel({
     required this.id,
     required this.name,
@@ -22,6 +26,8 @@ class UserModel {
     this.status = 'pending',
     this.lastActiveAt,
     this.isAdmin = false,
+    this.appBuild = 0,
+    this.appVersion = '',
   });
 
   // ✅ إنشاء نسخة معدلة من الكائن
@@ -45,6 +51,8 @@ class UserModel {
       lastActiveAt: clearLastActive ? null : (lastActiveAt ?? this.lastActiveAt),
       isDeleted: isDeleted,
       isAdmin: isAdmin,
+      appBuild: appBuild,
+      appVersion: appVersion,
     );
   }
 
@@ -81,6 +89,8 @@ class UserModel {
           DateTime.parse(map['createdAt'] ?? DateTime.now().toIso8601String()),
       status: map['status'] ?? 'pending',
       lastActiveAt: lastActive,
+      appBuild: (map['appBuild'] as num?)?.toInt() ?? 0,
+      appVersion: map['appVersion']?.toString() ?? '',
     );
   }
 

@@ -94,7 +94,7 @@ service cloud.firestore {
       allow update: if isAdmin()
                     || (signedIn() && request.auth.uid == uid
                         && request.resource.data.diff(resource.data)
-                             .affectedKeys().hasOnly(['lastActiveAt']));
+                             .affectedKeys().hasOnly(['lastActiveAt', 'appBuild', 'appVersion', 'appVersionAt']));
       allow delete: if isAdmin();
     }
 

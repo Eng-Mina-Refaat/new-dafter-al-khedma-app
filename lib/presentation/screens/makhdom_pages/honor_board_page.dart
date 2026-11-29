@@ -82,8 +82,8 @@ class _HonorBoardPageState extends State<HonorBoardPage> {
                   Container(
                     padding: EdgeInsets.all(18.r),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFFD4A017), Color(0xFFF2C94C)],
+                      gradient: LinearGradient(
+                        colors: AppColors.grad([Color(0xFFD4A017), Color(0xFFF2C94C)]),
                         begin: Alignment.topRight,
                         end: Alignment.bottomLeft,
                       ),

@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_version_reporter.dart';
 import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
@@ -56,7 +57,9 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
           return;
         } else {
           // تحديث "آخر نشاط" من غير ما نعدّه تسجيل دخول جديد.
-          _repo.recordMakhdomLogin(_userData!, countAsLogin: false);
+          await _repo.recordMakhdomLogin(_userData!, countAsLogin: false);
+          // الأدمن يعرف المخدوم ده على أنهي نسخة من التطبيق
+          AppVersionReporter.report();
         }
       } else {
         _errorMessage = 'المستخدم غير مسجل دخول';
@@ -263,8 +266,8 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6A47BD), Color(0xFF9679D5)],
+        gradient: LinearGradient(
+          colors: AppColors.grad([Color(0xFF6A47BD), Color(0xFF9679D5)]),
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
@@ -418,7 +421,7 @@ class _MakhdomPageAfterLoginState extends State<MakhdomPageAfterLogin> {
                   height: 52.r,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [color.withOpacity(.95), color.withOpacity(.70)],
+                      colors: AppColors.grad([color.withOpacity(.95), color.withOpacity(.70)]),
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                     ),

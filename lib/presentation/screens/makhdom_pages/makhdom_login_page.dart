@@ -171,11 +171,11 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
       body: Stack(
         children: [
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
-                colors: [Color(0xFFB892FF), Color(0xFFA97FFB), Color(0xFF7552C8)],
+                colors: AppColors.grad([Color(0xFFB892FF), Color(0xFFA97FFB), Color(0xFF7552C8)]),
               ),
             ),
             child: SafeArea(

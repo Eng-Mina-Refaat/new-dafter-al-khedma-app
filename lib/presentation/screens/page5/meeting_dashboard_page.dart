@@ -324,8 +324,8 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6A47BD), Color(0xFF9679D5)],
+        gradient: LinearGradient(
+          colors: AppColors.grad([Color(0xFF6A47BD), Color(0xFF9679D5)]),
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),

@@ -60,15 +60,15 @@ class _AuthBackgroundState extends State<AuthBackground>
     return Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
+          colors: AppColors.grad([
             AuthColors.purpleLight,
             AuthColors.purpleMid,
             AuthColors.purple,
-          ],
+          ]),
         ),
       ),
       child: Stack(
@@ -372,8 +372,8 @@ class _AuthButtonState extends State<AuthButton> {
             borderRadius: radius,
             gradient: widget.outlined
                 ? null
-                : const LinearGradient(
-                    colors: [AuthColors.green, AuthColors.greenDark],
+                : LinearGradient(
+                    colors: AppColors.grad([AuthColors.green, AuthColors.greenDark]),
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
                   ),

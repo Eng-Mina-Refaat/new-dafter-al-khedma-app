@@ -154,8 +154,8 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
       Container(
         padding: EdgeInsets.all(18.r),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF6A47BD), Color(0xFF9679D5)],
+          gradient: LinearGradient(
+            colors: AppColors.grad([Color(0xFF6A47BD), Color(0xFF9679D5)]),
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),
@@ -251,9 +251,9 @@ class _PointsHistoryPageState extends State<PointsHistoryPage> {
                       margin: EdgeInsets.symmetric(horizontal: 7.w),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: i == months.length - 1
+                          colors: AppColors.grad(i == months.length - 1
                               ? const [Color(0xFF82AD2E), Color(0xFFA8CF5A)]
-                              : const [Color(0xFF7552C8), Color(0xFFA48BE0)],
+                              : const [Color(0xFF7552C8), Color(0xFFA48BE0)]),
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                         ),

@@ -363,8 +363,8 @@ class _MeetingServantsPageState extends State<MeetingServantsPage> {
           Container(
             padding: EdgeInsets.all(16.r),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [_purple, Color(0xFF5740A0)],
+              gradient: LinearGradient(
+                colors: AppColors.grad([_purple, Color(0xFF5740A0)]),
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
               ),

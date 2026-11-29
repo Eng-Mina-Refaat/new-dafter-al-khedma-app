@@ -259,8 +259,8 @@ class _AllClassesPageState extends State<AllClassesPage> {
   Widget _globalSearchButton() {
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF7552C8), Color(0xFF9B7BE0)],
+        gradient: LinearGradient(
+          colors: AppColors.grad([Color(0xFF7552C8), Color(0xFF9B7BE0)]),
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),

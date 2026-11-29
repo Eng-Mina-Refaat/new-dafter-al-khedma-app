@@ -269,8 +269,8 @@ class AdminUi {
     return Container(
       padding: EdgeInsets.all(16.r),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [purple, purpleDark],
+        gradient: LinearGradient(
+          colors: AppColors.grad([purple, purpleDark]),
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),

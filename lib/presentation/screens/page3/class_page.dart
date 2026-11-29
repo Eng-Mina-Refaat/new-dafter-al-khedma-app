@@ -871,8 +871,8 @@ class _ClassPageState extends State<ClassPage> {
             width: double.infinity,
             padding: EdgeInsets.all(17.r),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF7552C8), Color(0xFF5740A0)],
+              gradient: LinearGradient(
+                colors: AppColors.grad([Color(0xFF7552C8), Color(0xFF5740A0)]),
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
               ),

@@ -35,9 +35,21 @@ class PushService {
   bool _initialized = false;
   bool _permissionAsked = false;
 
-  /// اسم الـ Topic المقابل للجمهور (FCM بيقبل حروف وأرقام و - _ . ~ % بس).
-  static String topicFor(String audience) =>
-      audience.replaceAll(RegExp(r'[^a-zA-Z0-9\-_.~%]'), '_');
+  /// اسم الـ Topic المقابل للجمهور. FCM بيقبل حروف إنجليزي وأرقام و - _ . ~ % بس،
+  /// ومعرّفات الفصول عربي (زي "الكنيسة - اعدادي (بنات)")، فبنشفّرها بـ %
+  /// (نفس الطريقة بالظبط في functions/index.js) علشان كل فصل ياخد Topic خاص بيه.
+  static String topicFor(String audience) {
+    final i = audience.indexOf(':');
+    if (i < 0) return _encode(audience);
+    return '${audience.substring(0, i)}_${_encode(audience.substring(i + 1))}';
+  }
+
+  static String _encode(String value) => Uri.encodeComponent(value)
+      .replaceAll('!', '%21')
+      .replaceAll('*', '%2A')
+      .replaceAll("'", '%27')
+      .replaceAll('(', '%28')
+      .replaceAll(')', '%29');
 
   /// بيتنادى مرة واحدة في main بعد Firebase.initializeApp.
   Future<void> init() async {

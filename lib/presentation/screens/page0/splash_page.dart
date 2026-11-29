@@ -1,3 +1,4 @@
+import 'package:absence_management/core/app_version_reporter.dart';
 import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/core/saved_access.dart';
@@ -29,6 +30,8 @@ class _SplashPageState extends State<SplashPage> {
   void initState() {
     super.initState();
     context.read<UserCubit>().monitorUserStatus();
+    // الأدمن يعرف الخادم ده على أنهي نسخة من التطبيق
+    AppVersionReporter.report();
     _restoreSavedAccess();
   }
 
@@ -80,11 +83,11 @@ class _SplashPageState extends State<SplashPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
-            colors: [Color(0xFFB892FF), Color(0xFFA97FFB), Color(0xFF7552C8)],
+            colors: AppColors.grad([Color(0xFFB892FF), Color(0xFFA97FFB), Color(0xFF7552C8)]),
           ),
         ),
         child: BlocListener<UserCubit, UserState>(

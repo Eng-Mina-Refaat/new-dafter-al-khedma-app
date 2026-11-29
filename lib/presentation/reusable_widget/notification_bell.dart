@@ -215,6 +215,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
           (Icons.verified_user_rounded, const Color(0xFF548B2A)),
         NotificationTypes.meetingReminder =>
           (Icons.church_rounded, const Color(0xFF7552C8)),
+        NotificationTypes.absenceFollowup =>
+          (Icons.favorite_rounded, const Color(0xFFD9558B)),
         NotificationTypes.birthdayGreeting =>
           (Icons.celebration_rounded, const Color(0xFFE0663B)),
         _ => (Icons.notifications_rounded, const Color(0xFF7552C8)),

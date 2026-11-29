@@ -172,8 +172,8 @@ class _CompetitionsForMakhdomPageState
                 Container(
                   padding: EdgeInsets.all(18.r),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF7552C8), Color(0xFF9679D5)],
+                    gradient: LinearGradient(
+                      colors: AppColors.grad([Color(0xFF7552C8), Color(0xFF9679D5)]),
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                     ),

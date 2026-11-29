@@ -127,8 +127,8 @@ class _BirthdaysPageState extends State<BirthdaysPage> {
   Widget _header(int count, DateTime celebration) => Container(
         padding: EdgeInsets.all(16.r),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFFE0663B), Color(0xFFF2A65A)],
+          gradient: LinearGradient(
+            colors: AppColors.grad([Color(0xFFE0663B), Color(0xFFF2A65A)]),
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),

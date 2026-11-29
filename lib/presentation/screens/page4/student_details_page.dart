@@ -388,8 +388,8 @@ class _StudentDetailsPageState extends State<StudentDetailsPage> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppTheme.primary, AppTheme.primaryDark],
+                    gradient: LinearGradient(
+                      colors: AppColors.grad([AppTheme.primary, AppTheme.primaryDark]),
                       begin: Alignment.topRight,
                       end: Alignment.bottomLeft,
                     ),

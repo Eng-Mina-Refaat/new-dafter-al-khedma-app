@@ -1,0 +1,198 @@
+// ═══════════════════════════════════════════════════════════════════════
+//  دفتر الخدمة — قواعد Firestore (نسخة مدموجة 2026-11-30)
+//  • أدمن    : مستند admins/{uid} فيه isAdmin == true و active != false
+//  • خادم    : مستند users/{uid} حالته approved ومش محذوف
+//  • مخدوم   : إيميل الحساب {كود}@makhdom.com وموجود في فصل
+//  • أي حد تاني (أو حد مش مسجّل دخول): ولا حاجة غير app_config
+//  النسخة القديمة محفوظة في firestore.rules.backup-2026-11-30
+// ═══════════════════════════════════════════════════════════════════════
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───────────── دوال مساعدة ─────────────
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMakhdomAccount() {
+      return signedIn()
+          && request.auth.token.email is string
+          && request.auth.token.email.matches('^[0-9]+@makhdom[.]com$');
+    }
+
+    function adminDoc() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return signedIn()
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && adminDoc().data.get('isAdmin', false) == true
+          && adminDoc().data.get('active', true) != false;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isApprovedServant() {
+      return signedIn()
+          && !isMakhdomAccount()
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && userDoc().data.get('status', '') == 'approved'
+          && userDoc().data.get('isDeleted', false) != true;
+    }
+
+    // خادم موافق عليه أو أدمن
+    function isStaff() {
+      return isApprovedServant() || isAdmin();
+    }
+
+    // المخدوم ده تبع الفصل ده؟
+    function isStudentOf(classId) {
+      return isMakhdomAccount()
+          && classId is string
+          && exists(/databases/$(database)/documents/classes/$(classId)/students/$(request.auth.uid));
+    }
+
+    // ───────────── بيانات التحديث (إجبار التحديث) ─────────────
+    // لازم تتقري قبل تسجيل الدخول، والأدمن بس اللي يغيّرها
+    match /app_config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ───────────── الأدمن ─────────────
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys().hasOnly(['lastActiveAt']);
+      allow create, delete: if false; // من الـ Console بس
+    }
+
+    // ───────────── الخدام (حسابات التطبيق) ─────────────
+    match /users/{uid} {
+      // تسجيل خادم جديد: لازم يبدأ "في انتظار الموافقة"
+      allow create: if signedIn()
+                    && request.auth.uid == uid
+                    && !isMakhdomAccount()
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.get('isDeleted', false) == false;
+      allow read: if (signedIn() && request.auth.uid == uid) || isStaff();
+      // الخادم يحدّث وقت آخر نشاط بس — الموافقة/الإيقاف/الحذف للأدمن
+      allow update: if isAdmin()
+                    || (signedIn() && request.auth.uid == uid
+                        && request.resource.data.diff(resource.data)
+                             .affectedKeys().hasOnly(['lastActiveAt', 'appBuild', 'appVersion', 'appVersionAt']));
+      allow delete: if isAdmin();
+    }
+
+    // ───────────── الفصول وكل اللي تحتها ─────────────
+    // الخدام والأدمن: قراءة وكتابة كاملة (زي النهارده) — بما فيها الأرشيف والمسابقات.
+    match /classes/{classId}/{document=**} {
+      allow read, write: if isStaff();
+    }
+
+    match /classes/{classId} {
+      allow read, write: if isStaff();
+      // المخدوم بيقرا بيانات الفصول (أول دخول لحساب قديم بيدوّر على فصله)
+      allow read: if isMakhdomAccount();
+
+      match /students/{studentId} {
+        // المخدوم يقرا مستنده هو بس
+        allow read: if isMakhdomAccount() && request.auth.uid == studentId;
+      }
+
+      // لوحة الشرف (أسماء ونقاط أعلى 5 + الشارات) — مخدومين الفصل يقروها
+      match /public/{docId} {
+        allow read: if isStudentOf(classId);
+      }
+
+      // تسجيلات الافتقاد: للخدام والأدمن بس (متغطية بالقاعدة اللي فوق)
+
+      match /competitions/{competitionId} {
+        allow read: if isStudentOf(classId);
+
+        match /results/{resultId} {
+          allow read: if isStudentOf(classId);
+          // نتيجة المخدوم: مستند واحد باسم الـ UID بتاعه
+          allow create, update: if isStudentOf(classId)
+                                && resultId == request.auth.uid
+                                && request.resource.data.userId == request.auth.uid;
+        }
+      }
+    }
+
+    // البحث عن كود مخدوم في كل الفصول (توليد كود جديد / البحث العام)
+    match /{path=**}/students/{studentId} {
+      allow read: if isStaff();
+    }
+
+    // ───────────── فهرس دخول المخدوم ─────────────
+    match /student_lookup/{uid} {
+      allow read, create, update: if (signedIn() && request.auth.uid == uid) || isStaff();
+      allow delete: if isStaff();
+    }
+
+    // ───────────── نشاط المخدومين ─────────────
+    match /makhdom_activity/{uid} {
+      allow read, write: if (isMakhdomAccount() && request.auth.uid == uid) || isStaff();
+    }
+
+    // ───────────── الإشعارات ─────────────
+    function validNotification() {
+      let d = request.resource.data;
+      return d.senderUid == request.auth.uid
+          && d.audience is string
+          && d.title is string && d.title.size() <= 200
+          && d.body is string && d.body.size() <= 1000;
+    }
+
+    match /notifications/{id} {
+      allow read: if signedIn();
+      // "اتشاف": أي حد مسجّل يقدر يعلّم الإشعار إنه اتشاف (الحقلين دول بس)
+      allow update: if signedIn()
+                    && request.resource.data.diff(resource.data)
+                         .affectedKeys().hasOnly(['seenAt', 'seenBy']);
+      allow create, update: if signedIn() && validNotification() && (
+            isStaff()
+            // المخدوم بدأ مسابقة -> إشعار لخدام فصله بس
+            || (isStudentOf(request.resource.data.get('classId', ''))
+                && request.resource.data.type == 'competition_started'
+                && request.resource.data.audience == 'class:' + request.resource.data.classId
+                && id.matches('^comp_started_.*_' + request.auth.uid + '$'))
+            // المخدوم خلّص مسابقة -> إشعار للخادم صاحبها أو لخدام فصله
+            || (isStudentOf(request.resource.data.get('classId', ''))
+                && request.resource.data.type == 'competition_finished'
+                && (request.resource.data.audience.matches('^servant:.*')
+                    || request.resource.data.audience == 'class:' + request.resource.data.classId)
+                && id.matches('^comp_done_.*_' + request.auth.uid + '$'))
+            // إشعار تجربة لنفسه بس
+            || (request.resource.data.type == 'test'
+                && (request.resource.data.audience == 'student:' + request.auth.uid
+                    || request.resource.data.audience == 'servant:' + request.auth.uid))
+            // خادم جديد سجّل -> إشعار واحد بس للأدمنز
+            || (request.resource.data.type == 'new_servant'
+                && request.resource.data.audience == 'admins'
+                && id == 'new_servant_' + request.auth.uid)
+          );
+      // الحذف: الخدام والأدمن، والمخدوم يمسح الإشعارات الخاصة بيه هو بس
+      allow delete: if isStaff()
+                    || (signedIn() && resource.data.audience == 'student:' + request.auth.uid);
+    }
+
+    // ───────────── سجل العمليات ─────────────
+    match /audit_logs/{id} {
+      allow read, write: if isStaff();
+    }
+
+    // ───────────── خدام الاجتماع ─────────────
+    match /meetings/{document=**} {
+      allow read, write: if isStaff();
+    }
+
+    // أي مجموعة تانية: ممنوعة (القاعدة الافتراضية في Firestore)
+  }
+}

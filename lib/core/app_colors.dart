@@ -16,11 +16,11 @@ class AppColors {
   static bool get dark => AppearanceSettings.instance.darkMode;
 
   // ألوان الوضع الليلي الأساسية
-  static const Color nightBackground = Color(0xFF15131B);
-  static const Color nightCard = Color(0xFF211E2A);
-  static const Color nightField = Color(0xFF282433);
-  static const Color nightLine = Color(0xFF34303F);
-  static const Color nightText = Color(0xFFECE8F6);
+  static const Color nightBackground = Color(0xFF16131F);
+  static const Color nightCard = Color(0xFF221E2D);
+  static const Color nightField = Color(0xFF2A2536);
+  static const Color nightLine = Color(0xFF3A3448);
+  static const Color nightText = Color(0xFFEDE9F7);
 
   static final Map<int, Color> _bgCache = {};
   static final Map<int, Color> _fgCache = {};
@@ -33,7 +33,7 @@ class AppColors {
     if (c == null || !dark) return c;
     if (c.a < .9) return c; // طبقة شفافة فوق لون (زي الأبيض الشفاف على البنفسجي)
     return _bgCache.putIfAbsent(c.toARGB32(), () {
-      if (_lum(c) < .62) return c; // لون قوي (زرار/هيدر): يفضل زي ما هو
+      if (_lum(c) < .62) return _calm(c); // لون قوي (زرار/هيدر): نفس اللون بس أهدى
       final hsl = HSLColor.fromColor(c);
       if (hsl.saturation < .12 || hsl.lightness > .985) {
         // أبيض/رمادي فاتح: الأبيض الصافي = كارت، والرمادي الفاتح = خلفية الصفحة
@@ -42,7 +42,7 @@ class AppColors {
       // لون فاتح ملوّن (شيبس، خلفيات حالة): نسخة غامقة من نفس اللون
       return hsl
           .withSaturation((hsl.saturation * .45).clamp(.12, .38))
-          .withLightness(.19)
+          .withLightness(.21)
           .toColor()
           .withValues(alpha: c.a);
     });
@@ -79,6 +79,25 @@ class AppColors {
           .withLightness(.27)
           .toColor();
     });
+  }
+
+  /// الألوان القوية (البنفسجي، الأخضر، الأحمر...) في الليلي: نفس اللون بس أغمق
+  /// شوية علشان ماتزغللش العين على الخلفية الغامقة.
+  static final Map<int, Color> _calmCache = {};
+  static Color _calm(Color c) => _calmCache.putIfAbsent(c.toARGB32(), () {
+        final hsl = HSLColor.fromColor(c);
+        if (hsl.lightness < .3) return c; // غامق أصلًا
+        return hsl
+            .withLightness(hsl.lightness * .8)
+            .withSaturation(hsl.saturation * .92)
+            .toColor()
+            .withValues(alpha: c.a);
+      });
+
+  /// ألوان التدرج (هيدرات الصفحات): نفس الألوان بس أهدى في الليلي.
+  static List<Color> grad(List<Color> colors) {
+    if (!dark) return colors;
+    return [for (final c in colors) bg(c) ?? c];
   }
 
   /// زي [line] بس بيقبل null (للفواصل Divider).

@@ -82,7 +82,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 RegisterSuccessMessage(
               message:
                   'تم تسجيل البيانات بنجاح. حسابك قيد المراجعة وفي انتظار موافقة المسؤول',
-              backgroundColor: Colors.green,
+              backgroundColor: AppColors.bg(Colors.green),
             );
 
             // الانتقال إلى صفحة تسجيل الدخول مع إرسال بيانات Snackbar

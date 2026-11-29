@@ -17,6 +17,10 @@ class MakhdomActivity {
   /// true = الأدمن أوقفه/رفضه ومش هيقدر يدخل.
   final bool blocked;
 
+  /// رقم واسم نسخة التطبيق اللي على موبايله (0 = نسخة قديمة قبل المتابعة).
+  final int appBuild;
+  final String appVersion;
+
   const MakhdomActivity({
     required this.id,
     required this.code,
@@ -31,6 +35,8 @@ class MakhdomActivity {
     this.firstLoginAt,
     this.loginCount = 0,
     this.blocked = false,
+    this.appBuild = 0,
+    this.appVersion = '',
   });
 
   /// نشط = دخل في آخر 7 أيام.
@@ -75,6 +81,8 @@ class MakhdomActivity {
       firstLoginAt: parse(map['firstLoginAt']),
       loginCount: (map['loginCount'] as num?)?.toInt() ?? 0,
       blocked: map['blocked'] == true,
+      appBuild: (map['appBuild'] as num?)?.toInt() ?? 0,
+      appVersion: map['appVersion']?.toString() ?? '',
     );
   }
 }

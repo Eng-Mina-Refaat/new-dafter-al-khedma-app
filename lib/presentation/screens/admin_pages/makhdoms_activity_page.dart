@@ -1,3 +1,5 @@
+import 'package:absence_management/core/app_version_reporter.dart';
+import 'package:absence_management/core/app_update.dart';
 import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/makhdom_activity_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -23,7 +25,13 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
   bool _loading = true;
   String? _error;
   String _search = '';
-  String _filter = 'all'; // all | active | inactive | blocked
+  String _filter = 'all'; // all | active | inactive | blocked | updated | outdated
+
+  /// رقم أحدث نسخة (من «إصدار التطبيق») علشان نعرف مين حدّث.
+  int _latestBuild = 0;
+
+  bool _isUpdated(MakhdomActivity m) =>
+      _latestBuild > 0 ? m.appBuild >= _latestBuild : m.appBuild > 0;
 
   /// مسح تلقائي لتسجيلات المخدومين اللي مدخلوش من أكتر من 24 ساعة.
   static const String _autoCleanKey = 'makhdom_activity_auto_clean';
@@ -127,6 +135,9 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
     });
     try {
       var items = await _repo.fetchMakhdomActivity();
+      try {
+        _latestBuild = (await AppUpdate.load())?.latestBuild ?? 0;
+      } catch (_) {}
       if (_autoClean) {
         // مسح تلقائي: اللي مدخلوش من أكتر من 24 ساعة (غير الموقوفين).
         final stale = items
@@ -167,6 +178,8 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
         'active' => _items.where((m) => !m.blocked && m.isRecentlyActive).length,
         'inactive' =>
           _items.where((m) => !m.blocked && !m.isRecentlyActive).length,
+        'updated' => _items.where(_isUpdated).length,
+        'outdated' => _items.where((m) => !_isUpdated(m)).length,
         _ => _items.where((m) => m.blocked).length,
       };
 
@@ -177,6 +190,8 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
         'all' => true,
         'active' => !m.blocked && m.isRecentlyActive,
         'inactive' => !m.blocked && !m.isRecentlyActive,
+        'updated' => _isUpdated(m),
+        'outdated' => !_isUpdated(m),
         _ => m.blocked,
       };
       final okQuery = q.isEmpty ||
@@ -312,6 +327,7 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
                           (label: 'نشط', value: '${_count('active')}'),
                           (label: 'غير نشط', value: '${_count('inactive')}'),
                           (label: 'موقوف', value: '${_count('blocked')}'),
+                          (label: 'محدّثين', value: '${_count('updated')}'),
                         ],
                       ),
                       SizedBox(height: 12.h),
@@ -328,13 +344,17 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
                             'all',
                             'active',
                             'inactive',
-                            'blocked'
+                            'blocked',
+                            'updated',
+                            'outdated',
                           ]) ...[
                             AdminUi.filterChip(
                               switch (f) {
                                 'all' => 'الكل',
                                 'active' => 'نشطين (آخر 7 أيام)',
                                 'inactive' => 'غير نشطين',
+                                'updated' => 'حدّثوا التطبيق',
+                                'outdated' => 'محتاجين يحدّثوا (${_count('outdated')})',
                                 _ => 'موقوفين',
                               },
                               _filter == f,
@@ -506,6 +526,14 @@ class _MakhdomsActivityPageState extends State<MakhdomsActivityPage> {
                 fontSize: 11.sp,
                 fontWeight: FontWeight.w700,
                 color: AppColors.fg(m.isRecentlyActive ? AdminUi.green : Colors.black45),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.only(top: 5.h),
+              child: AppVersionChip(
+                build: m.appBuild,
+                version: m.appVersion,
+                latestBuild: _latestBuild,
               ),
             ),
           ]),

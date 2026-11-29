@@ -539,8 +539,8 @@ class _FollowUpPageState extends State<FollowUpPage> {
   Widget _header(int done, int pending) => Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [Color(0xFF7552C8), Color(0xFF9679D5)],
+          gradient: LinearGradient(
+            colors: AppColors.grad([Color(0xFF7552C8), Color(0xFF9679D5)]),
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ),

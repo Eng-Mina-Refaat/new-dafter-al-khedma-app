@@ -1,3 +1,5 @@
+import 'package:absence_management/core/app_version_reporter.dart';
+import 'package:absence_management/core/app_update.dart';
 import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/user_model.dart';
 import 'package:absence_management/data/repo/user_repo.dart';
@@ -21,7 +23,13 @@ class _UsersPageState extends State<UsersPage> {
   bool _loading = true;
   String? _error;
   String _search = '';
-  String _filter = 'all'; // all | approved | pending | rejected
+  String _filter = 'all'; // all | approved | pending | rejected | updated | outdated
+
+  /// رقم أحدث نسخة (من «إصدار التطبيق») علشان نعرف مين حدّث.
+  int _latestBuild = 0;
+
+  bool _isUpdated(UserModel u) =>
+      _latestBuild > 0 ? u.appBuild >= _latestBuild : u.appBuild > 0;
 
   @override
   void initState() {
@@ -42,6 +50,9 @@ class _UsersPageState extends State<UsersPage> {
     });
     try {
       final users = await _repo.fetchUsers();
+      try {
+        _latestBuild = (await AppUpdate.load())?.latestBuild ?? 0;
+      } catch (_) {}
       users.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       if (mounted) setState(() => _users = users);
     } catch (e) {
@@ -59,6 +70,8 @@ class _UsersPageState extends State<UsersPage> {
         'active' => u.isRecentlyActive,
         'inactive' => !u.isRecentlyActive,
         'pending' => u.status != 'approved' && u.status != 'rejected',
+        'updated' => u.status == 'approved' && _isUpdated(u),
+        'outdated' => u.status == 'approved' && !_isUpdated(u),
         _ => u.status == _filter,
       };
       final matchesQuery = query.isEmpty ||
@@ -84,6 +97,10 @@ class _UsersPageState extends State<UsersPage> {
         'pending' => _users
             .where((u) => u.status != 'approved' && u.status != 'rejected')
             .length,
+        'updated' =>
+          _users.where((u) => u.status == 'approved' && _isUpdated(u)).length,
+        'outdated' =>
+          _users.where((u) => u.status == 'approved' && !_isUpdated(u)).length,
         _ => _users.where((u) => u.status == status).length,
       };
 
@@ -156,6 +173,7 @@ class _UsersPageState extends State<UsersPage> {
                           (label: 'نشط', value: '${_count('active')}'),
                           (label: 'غير نشط', value: '${_count('inactive')}'),
                           (label: 'انتظار', value: '${_count('pending')}'),
+                          (label: 'محدّثين', value: '${_count('updated')}'),
                         ],
                       ),
                       SizedBox(height: 12.h),
@@ -175,12 +193,16 @@ class _UsersPageState extends State<UsersPage> {
                             'approved',
                             'pending',
                             'rejected',
+                            'updated',
+                            'outdated',
                           ]) ...[
                             AdminUi.filterChip(
                               switch (f) {
                                 'all' => 'الكل',
                                 'active' => 'نشطين',
                                 'inactive' => 'غير نشطين',
+                                'updated' => 'حدّثوا التطبيق',
+                                'outdated' => 'محتاجين يحدّثوا (${_count('outdated')})',
                                 _ => AdminUi.statusLabel(f),
                               },
                               _filter == f,
@@ -254,6 +276,15 @@ class _UsersPageState extends State<UsersPage> {
                     : Colors.black45),
               ),
             ),
+            if (user.status == 'approved')
+              Padding(
+                padding: EdgeInsets.only(top: 5.h),
+                child: AppVersionChip(
+                  build: user.appBuild,
+                  version: user.appVersion,
+                  latestBuild: _latestBuild,
+                ),
+              ),
           ]),
         ),
         PopupMenuButton<String>(

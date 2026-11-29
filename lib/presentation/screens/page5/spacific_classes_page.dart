@@ -402,8 +402,8 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
     return Container(
       padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [_purple, _purpleDark],
+        gradient: LinearGradient(
+          colors: AppColors.grad([_purple, _purpleDark]),
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),

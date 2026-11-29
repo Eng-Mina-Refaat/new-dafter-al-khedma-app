@@ -40,6 +40,7 @@ class NotificationTypes {
   static const String meetingReminder = 'meeting_reminder';
   static const String birthdayGreeting = 'birthday_greeting';
   static const String test = 'test';
+  static const String absenceFollowup = 'absence_followup';
 
   /// بعد قد إيه الإشعار يتمسح لوحده. null = مايتمسحش تلقائيًا
   /// (زي طلبات الخدام الجداد اللي لازم الأدمن ياخد فيها قرار).
@@ -53,6 +54,7 @@ class NotificationTypes {
         meetingReminder => const Duration(hours: 24),
         birthdayGreeting => const Duration(days: 3),
         test => const Duration(hours: 1),
+        absenceFollowup => const Duration(days: 7),
         _ => null,
       };
 
@@ -69,6 +71,7 @@ class NotificationTypes {
         meetingReminder => 'الاجتماع',
         birthdayGreeting => 'عيد ميلادك',
         test => 'تجربة',
+        absenceFollowup => 'وحشتنا',
         _ => 'إشعار',
       };
 }

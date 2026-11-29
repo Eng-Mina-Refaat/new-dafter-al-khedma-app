@@ -125,8 +125,8 @@ class _CompetitionPageState extends State<CompetitionPage> {
     return Container(
       padding: EdgeInsets.all(18.r),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [_purple, Color(0xFF9679D5)],
+        gradient: LinearGradient(
+          colors: AppColors.grad([_purple, Color(0xFF9679D5)]),
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
         ),
