@@ -1,4 +1,5 @@
 import 'package:absence_management/data/models/class_model.dart';
+import 'package:absence_management/data/repo/access_repository.dart';
 import 'package:absence_management/data/repo/meeting_repository.dart';
 import 'package:absence_management/data/repo/student_repo.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -40,6 +41,12 @@ class ClassRepository {
       await MeetingRepository(firestore: firestore)
           .updateAdminCode(oldAdminCode, newAdminCode);
     } catch (_) {}
+
+    // سجل الاجتماع وأمناءه وصلاحيات فصوله بتنتقل للكود الجديد
+    try {
+      await AccessRepository(firestore: firestore)
+          .migrateMeetingCode(oldAdminCode, newAdminCode);
+    } catch (_) {}
   }
 
   Future<void> updateClassCode(
@@ -48,6 +55,12 @@ class ClassRepository {
         .collection('classes')
         .doc(classModel.id)
         .update({'classCode': newClassCode});
+    // سجل أكواد الفصول (علشان طلبات الانضمام ومنع التكرار)
+    final access = AccessRepository(firestore: firestore);
+    await access.removeClassCode(classModel.classCode);
+    try {
+      await access.registerClassCode(newClassCode, classModel.id, classModel.adminCode);
+    } catch (_) {}
   }
 
   /// تعديل نقاط الكروت بس (حقل cardPoints) من غير ما يلمس أي بيانات تانية.

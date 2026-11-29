@@ -9,6 +9,7 @@ import 'package:absence_management/data/models/audit_log_model.dart';
 import 'package:absence_management/data/models/makhdom_activity_model.dart';
 import 'package:absence_management/data/repo/audit_repository.dart';
 import 'package:absence_management/data/repo/notification_repository.dart';
+import 'package:absence_management/data/repo/access_repository.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -240,6 +241,10 @@ class StudentRepository {
     final batch = _firestore.batch();
     batch.set(toRef, data);
     batch.delete(fromRef);
+    batch.set(_firestore.collection('student_lookup').doc(student.id), {
+      'classId': toClassId,
+      'studentId': student.id,
+    }, SetOptions(merge: true));
     batch.update(_firestore.collection('classes').doc(fromClassId), {
       'studentsCount': FieldValue.increment(-1),
     });
@@ -344,6 +349,24 @@ class StudentRepository {
     );
   }
 
+  /// فهرس دخول المخدومين: student_lookup/{uid} = فصله.
+  Future<void> _writeLookups(List<String> uids, String classId) async {
+    for (var i = 0; i < uids.length; i += 400) {
+      try {
+        final batch = _firestore.batch();
+        for (final uid in uids.skip(i).take(400)) {
+          batch.set(_firestore.collection('student_lookup').doc(uid), {
+            'classId': classId,
+            'studentId': uid,
+          }, SetOptions(merge: true));
+        }
+        await batch.commit();
+      } catch (_) {
+        // مش لازم يوقف الإضافة — المخدوم هيتسجل فهرسه أول ما يدخل
+      }
+    }
+  }
+
   Future<String> _generateUniqueCode() async {
     String generateRandomCode() {
       Random random = Random();
@@ -353,14 +376,22 @@ class StudentRepository {
 
     String code;
     bool exists;
+    var attempts = 0;
     do {
       code = generateRandomCode();
-      var query = await _firestore
-          .collectionGroup('students')
-          .where('code', isEqualTo: code)
-          .get();
-      exists = query.docs.isNotEmpty;
-    } while (exists);
+      attempts++;
+      try {
+        var query = await _firestore
+            .collectionGroup('students')
+            .where('code', isEqualTo: code)
+            .get();
+        exists = query.docs.isNotEmpty;
+      } catch (_) {
+        // القواعد الجديدة مابتسمحش للخادم يدوّر في كل الفصول.
+        // مفيش مشكلة: لو الكود مستخدم، إنشاء الحساب هيفشل ونجرب كود تاني.
+        exists = false;
+      }
+    } while (exists && attempts < 20);
 
     return code;
   }
@@ -372,17 +403,27 @@ class StudentRepository {
       // إنشاء Batch لإضافة جميع المخدومين دفعة واحدة
       WriteBatch batch = _firestore.batch();
       int addedCount = 0;
+      final lookups = <String>[];
 
       for (var student in students) {
         try {
           // توليد كود فريد لكل مخدوم
+          // إنشاء حساب لكل مخدوم (في جلسة منفصلة، فالخادم بيفضل مسجّل دخول).
+          // لو الكود طلع مستخدم قبل كده، بنجرب كود تاني.
           String code = await _generateUniqueCode();
-
-          // إنشاء حساب لكل مخدوم (في جلسة منفصلة، فالخادم بيفضل مسجّل دخول)
-          String userId = await SecondaryAuth.createAccount(
-            "$code@makhdom.com",
-            '123456',
-          );
+          String? createdId;
+          for (var attempt = 0; attempt < 5 && createdId == null; attempt++) {
+            try {
+              createdId = await SecondaryAuth.createAccount(
+                "$code@makhdom.com",
+                '123456',
+              );
+            } on FirebaseAuthException catch (e) {
+              if (e.code != 'email-already-in-use' || attempt == 4) rethrow;
+              code = await _generateUniqueCode();
+            }
+          }
+          String userId = createdId!;
 
           // تحديث بيانات الطالب
           StudentModel newStudent = student.copyWith(code: code, id: userId, classId: classId);
@@ -396,6 +437,7 @@ class StudentRepository {
 
           // إضافة المخدوم إلى Batch
           batch.set(studentRef, newStudent.toMap(), SetOptions(merge: true));
+          lookups.add(userId);
           addedCount++;
         } catch (e) {
           print("⚠️ خطأ أثناء إضافة المخدوم ${student.name}: $e");
@@ -404,6 +446,9 @@ class StudentRepository {
 
       // تنفيذ جميع العمليات دفعة واحدة
       await batch.commit();
+
+      // فهرس دخول المخدوم (المخدوم بيلاقي فصله منه أول ما يسجل دخول)
+      await _writeLookups(lookups, classId);
 
       // تحديث عدد المخدومين في الفصل
       await _firestore.collection('classes').doc(classId).update({
@@ -622,6 +667,12 @@ class StudentRepository {
 
     // حذف مستند الفصل
     await _firestore.collection('classes').doc(classId).delete();
+    // صلاحيات الخدام على الفصل وكوده
+    await AccessRepository(firestore: _firestore).removeClassAccess(
+      classId,
+      adminCode: classData['adminCode']?.toString().trim() ?? '',
+      classCode: classData['classCode']?.toString() ?? '',
+    );
 
     await _audit.log(
       action: AuditLogModel.actionDeleteClass,

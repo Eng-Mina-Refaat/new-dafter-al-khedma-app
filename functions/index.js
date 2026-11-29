@@ -142,6 +142,9 @@ exports.syncServantAuthAccount = onDocumentWritten(
     try {
       // 1) حذف
       if (isDeleted && !wasDeleted) {
+        // الخادم اتحذف: نشيل صلاحياته على الفصول والاجتماعات
+        await removeAllGrants(uid).catch((e) =>
+          logger.warn("تعذر مسح صلاحيات الخادم", { uid, error: e.message }));
         const record = await auth.getUser(uid).catch(() => null);
         if (!record) return; // اتحذف قبل كده
         if (String(record.email || "").toLowerCase().endsWith("@makhdom.com")) return;
@@ -192,6 +195,201 @@ exports.syncServantAuthAccount = onDocumentWritten(
     } catch (error) {
       if (error.code === "auth/user-not-found") return;
       logger.error("فشل مزامنة حساب الخادم", { uid, error: error.message });
+    }
+  }
+);
+
+/**
+ * صلاحيات الخدام: طلب الانضمام بالكود.
+ *
+ * الخادم بيكتب مستند في access_requests/{uid}__{code} فيه الكود بس
+ * (status = "new"). الدالة دي بتدوّر على الكود في الفصول (بصلاحيات السيرفر،
+ * لأن الخادم نفسه مابيقدرش يقرا فصول مش بتاعته):
+ *   - كود فصل      -> طلب خادم فصل، بيروح لأمناء الاجتماع (ولو مفيش: للأدمن)
+ *   - كود أمين     -> طلب أمانة اجتماع، بيروح للأدمن
+ *   - legacy=true  -> الكود كان محفوظ على موبايل الخادم من النسخة القديمة
+ *                     (يعني كان شغال بيه فعلًا): الصلاحية بتتسجل تلقائي،
+ *                     للحسابات القديمة بس وفي فترة النقل بس.
+ * الإعدادات (اختياري) في app_config/access:
+ *   legacyOpen (bool), legacyUntil (ISO), legacyAccountsBefore (ISO)
+ */
+const LEGACY_DEFAULTS = {
+  legacyUntil: "2027-02-01T00:00:00Z",
+  legacyAccountsBefore: "2026-12-08T00:00:00Z",
+};
+
+function classShortName(c) {
+  const year = String(c.classYear || "").replace("سنة", "").trim();
+  const base = year || String(c.className || "").trim();
+  const gender = String(c.classGender || "").trim();
+  return [base, gender].filter((p) => p).join(" ");
+}
+
+function toIso(value) {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  if (typeof value.toDate === "function") return value.toDate().toISOString();
+  if (value instanceof Date) return value.toISOString();
+  return "";
+}
+
+async function legacyAllowed(db, user) {
+  const cfgDoc = await db.doc("app_config/access").get();
+  const cfg = { ...LEGACY_DEFAULTS, ...(cfgDoc.exists ? cfgDoc.data() : {}) };
+  if (cfg.legacyOpen === false) return false;
+  const now = new Date().toISOString();
+  if (now >= toIso(cfg.legacyUntil)) return false;
+  const created = toIso(user.createdAt);
+  if (!created) return false;
+  return created < toIso(cfg.legacyAccountsBefore);
+}
+
+async function removeAllGrants(uid) {
+  const db = getFirestore();
+  for (const col of ["class_grants", "meeting_grants"]) {
+    const snap = await db.collection(col).where("uid", "==", uid).get();
+    const batch = db.batch();
+    snap.docs.forEach((d) => batch.delete(d.ref));
+    if (!snap.empty) await batch.commit();
+  }
+}
+
+exports.processAccessRequest = onDocumentWritten(
+  "access_requests/{id}",
+  async (event) => {
+    const after = event.data?.after;
+    if (!after || !after.exists) return;
+    const d = after.data();
+    if (d.status !== "new") return;
+
+    const db = getFirestore();
+    const ref = after.ref;
+    const nowIso = () => new Date().toISOString();
+    const finish = (fields) => ref.update({ ...fields, updatedAt: nowIso() });
+
+    const uid = String(d.uid || "");
+    const code = String(d.code || "").trim();
+    if (!uid || !event.params.id.startsWith(`${uid}__`) || !code || code.length > 100) {
+      return finish({ status: "invalid", reason: "bad_request" });
+    }
+
+    try {
+      const userSnap = await db.doc(`users/${uid}`).get();
+      const user = userSnap.exists ? userSnap.data() : null;
+      if (!user || user.status !== "approved" || user.isDeleted === true) {
+        return finish({ status: "invalid", reason: "account" });
+      }
+
+      // كود فصل ولا كود أمين اجتماع؟
+      let kind = "class";
+      let cls = null;
+      let q = await db.collection("classes").where("classCode", "==", code).limit(1).get();
+      if (!q.empty) {
+        cls = q.docs[0];
+      } else {
+        q = await db.collection("classes").where("adminCode", "==", code).limit(1).get();
+        if (!q.empty) {
+          cls = q.docs[0];
+          kind = "meeting";
+        }
+      }
+      if (!cls) return finish({ status: "invalid", reason: "code" });
+
+      const c = cls.data();
+      const adminCode = String(c.adminCode || "").trim();
+      if (!adminCode || adminCode.includes("/")) {
+        return finish({ status: "invalid", reason: "no_meeting" });
+      }
+      const meetingSnap = await db.doc(`church_meetings/${adminCode}`).get();
+      const m = meetingSnap.exists ? meetingSnap.data() : {};
+      const info = {
+        kind,
+        adminCode,
+        churchId: String(m.churchId || c.churchId || ""),
+        churchName: String(m.churchName || c.churchName || ""),
+        meetingName: String(m.name || c.className || ""),
+        classId: kind === "class" ? cls.id : "",
+        classLabel: kind === "class" ? classShortName(c) : "",
+        servantName: String(user.name || d.servantName || ""),
+        servantPhone: String(user.phone || d.servantPhone || ""),
+        servantChurchId: String(user.homeChurchId || ""),
+      };
+
+      const grantRef = kind === "class"
+        ? db.doc(`class_grants/${cls.id}__${uid}`)
+        : db.doc(`meeting_grants/${adminCode}__${uid}`);
+      if ((await grantRef.get()).exists) {
+        return finish({ ...info, status: "already" });
+      }
+
+      // الخادم كان شغال بالكود ده في النسخة القديمة
+      if (d.legacy === true && await legacyAllowed(db, user)) {
+        const grant = {
+          uid,
+          adminCode,
+          churchId: info.churchId,
+          servantName: info.servantName,
+          servantPhone: info.servantPhone,
+          source: "legacy",
+          grantedBy: "system",
+          grantedByName: "تلقائي (كان شغال قبل التحديث)",
+          createdAt: nowIso(),
+        };
+        if (kind === "class") {
+          Object.assign(grant, {
+            classId: cls.id,
+            classLabel: info.classLabel,
+            meetingName: info.meetingName,
+            churchName: info.churchName,
+          });
+        } else {
+          Object.assign(grant, { meetingName: info.meetingName, churchName: info.churchName });
+        }
+        await grantRef.set(grant);
+        if (!user.homeChurchId && info.churchId) {
+          await userSnap.ref.update({ homeChurchId: info.churchId });
+        }
+        return finish({ ...info, status: "approved", decidedByName: "تلقائي" });
+      }
+
+      await finish({ ...info, status: "pending" });
+
+      // إشعار لأمناء الاجتماع (طلبات الفصول) أو للأدمن
+      const audiences = [];
+      if (kind === "class") {
+        const admins = await db.collection("meeting_grants")
+          .where("adminCode", "==", adminCode).get();
+        admins.forEach((g) => {
+          const a = String(g.data().uid || "");
+          if (a && a !== uid) audiences.push(`servant:${a}`);
+        });
+      }
+      if (!audiences.length) audiences.push("admins");
+
+      const now = new Date();
+      const title = kind === "class"
+        ? `🙋 طلب انضمام لفصل ${info.classLabel || info.meetingName}`
+        : `🙋 طلب أمانة اجتماع ${info.meetingName}`;
+      const where = [info.meetingName, info.churchName].filter((p) => p).join(" — ");
+      const body = `${info.servantName}${info.servantPhone ? ` (${info.servantPhone})` : ""}` +
+        `${where ? `\n${where}` : ""}\nافتح «طلبات الانضمام» علشان تقبل أو ترفض.`;
+      const batch = db.batch();
+      audiences.forEach((audience, i) => {
+        batch.set(db.collection("notifications").doc(`accessreq_${now.getTime()}_${uid}_${i}`), {
+          audience,
+          type: "access_request",
+          title,
+          body,
+          classId: info.classId || null,
+          createdAt: now.toISOString(),
+          expiresAt: Timestamp.fromDate(new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)),
+          senderUid: "system",
+        });
+      });
+      await batch.commit();
+    } catch (error) {
+      logger.error("فشل معالجة طلب الانضمام", { id: event.params.id, error: error.message });
+      await finish({ status: "invalid", reason: "error" }).catch(() => {});
     }
   }
 );

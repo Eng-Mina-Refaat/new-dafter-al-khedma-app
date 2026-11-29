@@ -1,5 +1,7 @@
 import 'package:absence_management/core/app_colors.dart';
-import 'package:absence_management/core/saved_access.dart';
+import 'package:absence_management/data/models/access_models.dart';
+import 'package:absence_management/data/repo/access_repository.dart';
+import 'package:absence_management/data/repo/class_repository.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/business_logic/user_cubit/user_state.dart';
 import 'package:absence_management/data/models/class_model.dart';
@@ -8,11 +10,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:absence_management/business_logic/Class_cubit/class_cubit.dart';
-import 'package:absence_management/presentation/screens/page3/class_page.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+/// إضافة فصل جديد جوه اجتماع (أمين الاجتماع أو الأدمن).
+/// الكنيسة والاجتماع بيتملوا لوحدهم من [meeting] ومابيتغيروش.
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final ChurchMeeting meeting;
+  const HomePage({super.key, required this.meeting});
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -89,6 +93,16 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     context.read<UserCubit>().loadCurrentUser();
+    final m = widget.meeting;
+    churchNameController.text = m.churchName;
+    adminCodeController.text = m.adminCode;
+    if (classNames.contains(m.name.trim())) {
+      selectedClassName = m.name.trim();
+    } else {
+      selectedClassName = otherMeetingOption;
+      customMeetingController.text = m.name.trim();
+    }
+    if (daysOfWeek.contains(m.meetingDay)) selectedDay = m.meetingDay;
   }
 
   void clearFields() {
@@ -243,8 +257,9 @@ class _HomePageState extends State<HomePage> {
           churchName: churchName,
           className: meetingName,
           classYear: classYearValue,
-          classCode: classCodeController.text,
-          adminCode: adminCodeController.text,
+          classCode: classCodeController.text.trim(),
+          adminCode: widget.meeting.adminCode,
+          churchId: widget.meeting.churchId,
           createdBy: createdByValue,
           meetingDay: selectedDay ?? 'الجمعة',
           attendanceOptions: List<String>.from(userInputs),
@@ -257,8 +272,9 @@ class _HomePageState extends State<HomePage> {
         );
 
         final classCubit = context.read<ClassCubit>();
+        final access = AccessRepository();
         final exists = await classCubit.checkClassExists(classModel.id);
-        final codeExists = await classCubit.isCodeExists(classModel.classCode);
+        final codeExists = await access.isClassCodeTaken(classModel.classCode);
 
         if (!mounted) return;
 
@@ -268,21 +284,18 @@ class _HomePageState extends State<HomePage> {
         } else if (codeExists) {
           _showErrorDialog('الكود مستخدم', 'الكود مستخدم مسبقًا يجب تغييره.');
         } else {
-          await classCubit.addClass(classModel);
-          await SavedAccess.save(
-              SavedAccessType.classCode, classModel.classCode);
+          await ClassRepository().addClass(classModel);
+          try {
+            await access.registerClassCode(
+                classModel.classCode, classModel.id, classModel.adminCode);
+          } catch (_) {}
           clearFields();
-
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('تمت الإضافة بنجاح')),
+              const SnackBar(
+                  content: Text('تمت إضافة الفصل ✅ — ضيف خدامه من «الصلاحيات»')),
             );
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => ClassPage(classId: classModel.id),
-              ),
-              (route) => false,
-            );
+            Navigator.of(context).pop(true);
           }
         }
       } else {
@@ -350,37 +363,7 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildTextField(
-              churchNameController,
-              'مثال: الاباء الرسل بالجيزة',
-              1,
-              'ادخل اسم الكنيسة والبلد',
-            ),
-            SizedBox(height: 15.h),
-            _buildDropdown(
-                'اسم الاجتماع',
-                selectedClassName,
-                [...classNames, otherMeetingOption],
-                (val) => setState(() {
-                      selectedClassName = val;
-                      selectedClassYear = null;
-                    })),
-            if (selectedClassName == otherMeetingOption) ...[
-              SizedBox(height: 10.h),
-              TextField(
-                controller: customMeetingController,
-                autofocus: true,
-                onChanged: (_) => setState(() {}),
-                style: TextStyle(color: AppColors.fg(Colors.black), fontWeight: FontWeight.bold),
-                decoration: InputDecoration(
-                  fillColor: AppColors.bg(Colors.white),
-                  filled: true,
-                  hintText: 'اكتب اسم الاجتماع (مثال: اجتماع الخريجين)',
-                  prefixIcon: const Icon(Icons.edit_rounded),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(11.r)),
-                ),
-              ),
-            ],
+            _meetingInfoCard(),
             SizedBox(height: 15.h),
             _buildDropdown(
                 'سنة الفصل (اختياري)',
@@ -401,16 +384,9 @@ class _HomePageState extends State<HomePage> {
             SizedBox(height: 15.h),
             _buildTextField(
               classCodeController,
-              'الكود ده عباره عن الرقم اللي هتستخدمه بعدين لما تيجي تدخل الابلكيشن من جديد بدل ما تسجل جديد ',
+              'خدام الفصل بيكتبوا الكود ده علشان يبعتوا طلب انضمام، وأمين الاجتماع بيوافق.',
               2,
               'كود الفصل',
-            ),
-            SizedBox(height: 15.h),
-            _buildTextField(
-              adminCodeController,
-              'الكود ده اللي من خلاله امين الاجتماع يقدر يشوف ويتابع كل فصول الاجتماع',
-              2,
-              'كود امين الاجتماع',
             ),
             SizedBox(height: 15.h),
             ElevatedButton(
@@ -437,6 +413,33 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
       ),
+    );
+  }
+
+  /// الكنيسة والاجتماع (ثابتين — الفصل بيتضاف جوه الاجتماع ده).
+  Widget _meetingInfoCard() {
+    final m = widget.meeting;
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(14.r),
+      decoration: BoxDecoration(
+        color: AppColors.bg(const Color(0xFFEFE9FB)),
+        borderRadius: BorderRadius.circular(13.r),
+      ),
+      child: Row(children: [
+        Icon(Icons.account_tree_rounded, color: AppColors.fg(const Color(0xFF7552C8))),
+        SizedBox(width: 10.w),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('اجتماع ${m.name}',
+                style: TextStyle(
+                    fontWeight: FontWeight.w800, fontSize: 15.sp, color: AppColors.fg(const Color(0xFF302942)))),
+            SizedBox(height: 3.h),
+            Text(m.churchName,
+                style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black54))),
+          ]),
+        ),
+      ]),
     );
   }
 

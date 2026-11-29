@@ -1,9 +1,13 @@
 // ═══════════════════════════════════════════════════════════════════════
-//  دفتر الخدمة — قواعد Firestore (نسخة مدموجة 2026-11-30)
-//  • أدمن    : مستند admins/{uid} فيه isAdmin == true و active != false
-//  • خادم    : مستند users/{uid} حالته approved ومش محذوف
-//  • مخدوم   : إيميل الحساب {كود}@makhdom.com وموجود في فصل
-//  • أي حد تاني (أو حد مش مسجّل دخول): ولا حاجة غير app_config
+//  دفتر الخدمة — قواعد Firestore (فصل الكنايس والاجتماعات والفصول)
+//  ⚠️ ماتنشرهاش غير بعد:
+//     1) الأدمن يعمل «تجهيز البيانات القديمة» و«مراجعة البيانات»
+//     2) أغلب الخدام والمخدومين يحدّثوا للنسخة الجديدة
+//  الأدوار:
+//   • أدمن        : admins/{uid} فيه isAdmin == true و active != false — كل حاجة
+//   • أمين اجتماع : meeting_grants/{adminCode}__{uid} — كل فصول الاجتماع
+//   • خادم فصل    : class_grants/{classId}__{uid} — الفصل ده بس
+//   • مخدوم       : {كود}@makhdom.com — فصله وبياناته هو بس
 //  النسخة القديمة محفوظة في firestore.rules.backup-2026-11-30
 // ═══════════════════════════════════════════════════════════════════════
 rules_version = '2';
@@ -15,49 +19,77 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function me() {
+      return request.auth.uid;
+    }
+
+    function docPath(col, id) {
+      return /databases/$(database)/documents/$(col)/$(id);
+    }
+
     function isMakhdomAccount() {
       return signedIn()
           && request.auth.token.email is string
           && request.auth.token.email.matches('^[0-9]+@makhdom[.]com$');
     }
 
-    function adminDoc() {
-      return get(/databases/$(database)/documents/admins/$(request.auth.uid));
-    }
-
     function isAdmin() {
       return signedIn()
-          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-          && adminDoc().data.get('isAdmin', false) == true
-          && adminDoc().data.get('active', true) != false;
-    }
-
-    function userDoc() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+          && exists(docPath('admins', me()))
+          && get(docPath('admins', me())).data.get('isAdmin', false) == true
+          && get(docPath('admins', me())).data.get('active', true) != false;
     }
 
     function isApprovedServant() {
       return signedIn()
           && !isMakhdomAccount()
-          && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-          && userDoc().data.get('status', '') == 'approved'
-          && userDoc().data.get('isDeleted', false) != true;
+          && exists(docPath('users', me()))
+          && get(docPath('users', me())).data.get('status', '') == 'approved'
+          && get(docPath('users', me())).data.get('isDeleted', false) != true;
     }
 
-    // خادم موافق عليه أو أدمن
     function isStaff() {
       return isApprovedServant() || isAdmin();
+    }
+
+    // أمين الاجتماع ده (كود الاجتماع = كود أمين الاجتماع)
+    function isMeetingAdmin(code) {
+      return code is string && code.size() > 0
+          && isApprovedServant()
+          && exists(docPath('meeting_grants', code + '__' + me()));
+    }
+
+    // خادم على الفصل ده
+    function hasClassGrant(classId) {
+      return isApprovedServant()
+          && exists(docPath('class_grants', classId + '__' + me()));
+    }
+
+    function classAdminCode(classId) {
+      return get(docPath('classes', classId)).data.get('adminCode', '');
+    }
+
+    // يقدر يشوف/يعدّل بيانات الفصل ده؟
+    function canClass(classId) {
+      return isAdmin() || hasClassGrant(classId) || isMeetingAdmin(classAdminCode(classId));
     }
 
     // المخدوم ده تبع الفصل ده؟
     function isStudentOf(classId) {
       return isMakhdomAccount()
           && classId is string
-          && exists(/databases/$(database)/documents/classes/$(classId)/students/$(request.auth.uid));
+          && exists(/databases/$(database)/documents/classes/$(classId)/students/$(me()));
     }
 
-    // ───────────── بيانات التحديث (إجبار التحديث) ─────────────
-    // لازم تتقري قبل تسجيل الدخول، والأدمن بس اللي يغيّرها
+    // الخادم [uid] من نفس كنيسة الاجتماع [code]؟ (خادم جديد مالوش كنيسة = مسموح)
+    function sameChurch(uid, code) {
+      let home = get(docPath('users', uid)).data.get('homeChurchId', '');
+      return home == ''
+          || !exists(docPath('church_meetings', code))
+          || get(docPath('church_meetings', code)).data.get('churchId', '') == home;
+    }
+
+    // ───────────── إعدادات التطبيق (إجبار التحديث) ─────────────
     match /app_config/{docId} {
       allow read: if true;
       allow write: if isAdmin();
@@ -65,134 +97,241 @@ service cloud.firestore {
 
     // ───────────── الأدمن ─────────────
     match /admins/{uid} {
-      allow read: if signedIn() && request.auth.uid == uid;
-      allow update: if signedIn() && request.auth.uid == uid
+      allow read: if signedIn() && me() == uid;
+      allow update: if signedIn() && me() == uid
                     && request.resource.data.diff(resource.data)
                          .affectedKeys().hasOnly(['lastActiveAt']);
       allow create, delete: if false; // من الـ Console بس
     }
 
-    // ───────────── الخدام (حسابات التطبيق) ─────────────
+    // ───────────── الخدام ─────────────
     match /users/{uid} {
-      // تسجيل خادم جديد: لازم يبدأ "في انتظار الموافقة"
-      allow create: if signedIn()
-                    && request.auth.uid == uid
+      allow create: if signedIn() && me() == uid
                     && !isMakhdomAccount()
                     && request.resource.data.status == 'pending'
-                    && request.resource.data.get('isDeleted', false) == false;
-      allow read: if (signedIn() && request.auth.uid == uid) || isStaff();
-      // الخادم يحدّث وقت آخر نشاط بس — الموافقة/الإيقاف/الحذف للأدمن
+                    && request.resource.data.get('isDeleted', false) == false
+                    && !('homeChurchId' in request.resource.data);
+      allow get: if (signedIn() && me() == uid) || isStaff();
+      // البحث عن خادم برقم التليفون/الإيميل (علشان يتضاف لفصل)
+      allow list: if isAdmin() || (isApprovedServant() && request.query.limit <= 3);
       allow update: if isAdmin()
-                    || (signedIn() && request.auth.uid == uid
-                        && request.resource.data.diff(resource.data)
-                             .affectedKeys().hasOnly(['lastActiveAt', 'appBuild', 'appVersion', 'appVersionAt']));
+                    || (signedIn() && me() == uid
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                             .hasOnly(['lastActiveAt', 'appBuild', 'appVersion', 'appVersionAt']))
+                    // أول صلاحية للخادم بتحدد كنيسته (مرة واحدة)
+                    || (isApprovedServant()
+                        && resource.data.get('homeChurchId', '') == ''
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                             .hasOnly(['homeChurchId']));
       allow delete: if isAdmin();
     }
 
-    // ───────────── الفصول وكل اللي تحتها ─────────────
-    // الخدام والأدمن: قراءة وكتابة كاملة (زي النهارده) — بما فيها الأرشيف والمسابقات.
-    match /classes/{classId}/{document=**} {
-      allow read, write: if isStaff();
+    // ───────────── سجل الكنايس والاجتماعات ─────────────
+    match /churches/{churchId} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
     }
 
-    match /classes/{classId} {
-      allow read, write: if isStaff();
-      // المخدوم بيقرا بيانات الفصول (أول دخول لحساب قديم بيدوّر على فصله)
-      allow read: if isMakhdomAccount();
+    match /church_meetings/{code} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
 
-      match /students/{studentId} {
-        // المخدوم يقرا مستنده هو بس
-        allow read: if isMakhdomAccount() && request.auth.uid == studentId;
+    // ───────────── صلاحيات الخدام ─────────────
+    match /class_grants/{grantId} {
+      allow read: if isAdmin()
+                  || (signedIn() && resource.data.uid == me())
+                  || isMeetingAdmin(resource.data.adminCode);
+      allow create: if isAdmin()
+                    || (isMeetingAdmin(request.resource.data.adminCode)
+                        && grantId == request.resource.data.classId + '__' + request.resource.data.uid
+                        && classAdminCode(request.resource.data.classId) == request.resource.data.adminCode
+                        && sameChurch(request.resource.data.uid, request.resource.data.adminCode));
+      allow update: if isAdmin()
+                    || (isMeetingAdmin(resource.data.adminCode)
+                        && request.resource.data.adminCode == resource.data.adminCode
+                        && request.resource.data.classId == resource.data.classId
+                        && request.resource.data.uid == resource.data.uid);
+      allow delete: if isAdmin() || isMeetingAdmin(resource.data.adminCode);
+    }
+
+    match /meeting_grants/{grantId} {
+      allow read: if isAdmin()
+                  || (signedIn() && resource.data.uid == me())
+                  || isMeetingAdmin(resource.data.adminCode);
+      allow write: if isAdmin(); // تعيين الأمناء للأدمن بس
+    }
+
+    // طلبات الانضمام بالكود (Cloud Function هي اللي بتكمّلها)
+    match /access_requests/{requestId} {
+      allow get: if isAdmin()
+                 || (signedIn() && requestId.matches('^' + me() + '__.*'))
+                 || (resource != null && isMeetingAdmin(resource.data.get('adminCode', '')));
+      allow list: if isAdmin()
+                  || (signedIn() && resource.data.uid == me())
+                  || isMeetingAdmin(resource.data.adminCode);
+      allow create: if isApprovedServant()
+                    && requestId.matches('^' + me() + '__.+')
+                    && request.resource.data.uid == me()
+                    && request.resource.data.status == 'new'
+                    && request.resource.data.keys().hasOnly(
+                         ['uid', 'code', 'legacy', 'status', 'servantName', 'servantPhone',
+                          'createdAt', 'updatedAt']);
+      allow update: if isAdmin()
+                    || (isMeetingAdmin(resource.data.adminCode)
+                        && resource.data.kind == 'class'
+                        && request.resource.data.status in ['approved', 'rejected']
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                             .hasOnly(['status', 'decidedBy', 'decidedByName', 'updatedAt']));
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == me());
+    }
+
+    // سجل أكواد الفصول (منع التكرار)
+    match /class_codes/{code} {
+      allow get: if isStaff();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() || isMeetingAdmin(request.resource.data.adminCode);
+      allow delete: if isAdmin() || isMeetingAdmin(resource.data.adminCode);
+    }
+
+    // ───────────── الفصول وكل اللي تحتها ─────────────
+    match /classes/{classId} {
+      allow get: if isAdmin()
+                 || (isStaff() && (resource == null
+                     || hasClassGrant(classId)
+                     || isMeetingAdmin(resource.data.get('adminCode', ''))))
+                 || isStudentOf(classId);
+      // قايمة فصول الاجتماع (استعلام بكود الأمين) — للأدمن وأمين الاجتماع
+      allow list: if isAdmin() || isMeetingAdmin(resource.data.adminCode);
+      // فصل جديد: الأدمن، أو أمين الاجتماع جوه اجتماعه
+      allow create: if isAdmin() || isMeetingAdmin(request.resource.data.adminCode);
+      // خدام الفصل مايقدروش ينقلوه لاجتماع تاني
+      allow update: if isAdmin()
+                    || ((hasClassGrant(classId) || isMeetingAdmin(resource.data.get('adminCode', '')))
+                        && request.resource.data.get('adminCode', '') == resource.data.get('adminCode', ''));
+      allow delete: if isAdmin() || isMeetingAdmin(resource.data.get('adminCode', ''));
+
+      // كل اللي تحت الفصل: المخدومين، المسابقات، الافتقاد، الدروس، الأرشيف...
+      match /{document=**} {
+        allow read, write: if canClass(classId);
       }
 
-      // لوحة الشرف (أسماء ونقاط أعلى 5 + الشارات) — مخدومين الفصل يقروها
+      // المخدوم يقرا مستنده هو بس
+      match /students/{studentId} {
+        allow read: if isMakhdomAccount() && me() == studentId;
+      }
+
+      // لوحة الشرف
       match /public/{docId} {
         allow read: if isStudentOf(classId);
       }
-
-      // تسجيلات الافتقاد: للخدام والأدمن بس (متغطية بالقاعدة اللي فوق)
 
       match /competitions/{competitionId} {
         allow read: if isStudentOf(classId);
 
         match /results/{resultId} {
           allow read: if isStudentOf(classId);
-          // نتيجة المخدوم: مستند واحد باسم الـ UID بتاعه
           allow create, update: if isStudentOf(classId)
-                                && resultId == request.auth.uid
-                                && request.resource.data.userId == request.auth.uid;
+                                && resultId == me()
+                                && request.resource.data.userId == me();
         }
       }
     }
 
-    // البحث عن كود مخدوم في كل الفصول (توليد كود جديد / البحث العام)
+    // البحث في كل المخدومين: للأدمن بس
     match /{path=**}/students/{studentId} {
-      allow read: if isStaff();
+      allow read: if isAdmin();
     }
 
     // ───────────── فهرس دخول المخدوم ─────────────
     match /student_lookup/{uid} {
-      allow read, create, update: if (signedIn() && request.auth.uid == uid) || isStaff();
+      allow read, create, update: if (signedIn() && me() == uid) || isStaff();
       allow delete: if isStaff();
     }
 
     // ───────────── نشاط المخدومين ─────────────
     match /makhdom_activity/{uid} {
-      allow read, write: if (isMakhdomAccount() && request.auth.uid == uid) || isStaff();
+      allow read, create, update: if (isMakhdomAccount() && me() == uid) || isAdmin();
+      allow delete: if isStaff();
     }
 
     // ───────────── الإشعارات ─────────────
+    function audienceId(aud, prefix) {
+      return aud.replace('^' + prefix + ':', '');
+    }
+
+    function canSeeNotification(d) {
+      let aud = d.audience;
+      return aud == 'servant:' + me()
+          || aud == 'student:' + me()
+          || (aud == 'admins' && isAdmin())
+          || (aud.matches('^class:.+') && canClass(audienceId(aud, 'class')))
+          || (aud.matches('^class_students:.+')
+              && (isStudentOf(audienceId(aud, 'class_students'))
+                  || canClass(audienceId(aud, 'class_students'))));
+    }
+
     function validNotification() {
       let d = request.resource.data;
-      return d.senderUid == request.auth.uid
+      return d.senderUid == me()
           && d.audience is string
           && d.title is string && d.title.size() <= 200
           && d.body is string && d.body.size() <= 1000;
     }
 
     match /notifications/{id} {
-      allow read: if signedIn();
-      // "اتشاف": أي حد مسجّل يقدر يعلّم الإشعار إنه اتشاف (الحقلين دول بس)
+      allow get: if signedIn() && (resource == null || canSeeNotification(resource.data));
+      allow list: if signedIn() && canSeeNotification(resource.data);
+      // "اتشاف" عند كل خدام الفصل
       allow update: if signedIn()
+                    && canSeeNotification(resource.data)
                     && request.resource.data.diff(resource.data)
                          .affectedKeys().hasOnly(['seenAt', 'seenBy']);
       allow create, update: if signedIn() && validNotification() && (
             isStaff()
-            // المخدوم بدأ مسابقة -> إشعار لخدام فصله بس
             || (isStudentOf(request.resource.data.get('classId', ''))
                 && request.resource.data.type == 'competition_started'
                 && request.resource.data.audience == 'class:' + request.resource.data.classId
-                && id.matches('^comp_started_.*_' + request.auth.uid + '$'))
-            // المخدوم خلّص مسابقة -> إشعار للخادم صاحبها أو لخدام فصله
+                && id.matches('^comp_started_.*_' + me() + '$'))
             || (isStudentOf(request.resource.data.get('classId', ''))
                 && request.resource.data.type == 'competition_finished'
                 && (request.resource.data.audience.matches('^servant:.*')
                     || request.resource.data.audience == 'class:' + request.resource.data.classId)
-                && id.matches('^comp_done_.*_' + request.auth.uid + '$'))
-            // إشعار تجربة لنفسه بس
+                && id.matches('^comp_done_.*_' + me() + '$'))
             || (request.resource.data.type == 'test'
-                && (request.resource.data.audience == 'student:' + request.auth.uid
-                    || request.resource.data.audience == 'servant:' + request.auth.uid))
-            // خادم جديد سجّل -> إشعار واحد بس للأدمنز
+                && (request.resource.data.audience == 'student:' + me()
+                    || request.resource.data.audience == 'servant:' + me()))
             || (request.resource.data.type == 'new_servant'
                 && request.resource.data.audience == 'admins'
-                && id == 'new_servant_' + request.auth.uid)
+                && id == 'new_servant_' + me())
           );
-      // الحذف: الخدام والأدمن، والمخدوم يمسح الإشعارات الخاصة بيه هو بس
-      allow delete: if isStaff()
-                    || (signedIn() && resource.data.audience == 'student:' + request.auth.uid);
+      allow delete: if isAdmin()
+                    || (isStaff() && canSeeNotification(resource.data))
+                    || (signedIn() && resource.data.audience == 'student:' + me());
     }
 
     // ───────────── سجل العمليات ─────────────
     match /audit_logs/{id} {
-      allow read, write: if isStaff();
+      allow create: if isStaff() && request.resource.data.actorId == me();
+      allow read: if isAdmin()
+                  || isMeetingAdmin(resource.data.get('adminCode', ''))
+                  || (resource.data.get('classId', '') != ''
+                      && hasClassGrant(resource.data.get('classId', '')));
+      allow delete: if isAdmin() || isMeetingAdmin(resource.data.get('adminCode', ''));
     }
 
-    // ───────────── خدام الاجتماع ─────────────
-    match /meetings/{document=**} {
-      allow read, write: if isStaff();
+    // ───────────── بيانات خدام الاجتماع (قديمة) ─────────────
+    match /meetings/{meetingId} {
+      allow read: if isAdmin() || isMeetingAdmin(resource.data.get('adminCode', ''));
+      allow create: if isAdmin() || isMeetingAdmin(request.resource.data.get('adminCode', ''));
+      allow update, delete: if isAdmin() || isMeetingAdmin(resource.data.get('adminCode', ''));
+
+      match /{document=**} {
+        allow read, write: if isAdmin()
+                           || isMeetingAdmin(get(docPath('meetings', meetingId)).data.get('adminCode', ''));
+      }
     }
 
-    // أي مجموعة تانية: ممنوعة (القاعدة الافتراضية في Firestore)
+    // أي مجموعة تانية: ممنوعة
   }
 }

@@ -97,14 +97,37 @@ class AuditRepository {
     String? adminCode,
     String? action,
   }) async {
-    // نستخدم استعلامًا موحدًا بترتيب التاريخ فقط، ثم نطبق الفلاتر محليًا.
-    // هذا يمنع اختلاف الـ composite indexes بين كل تركيبة من الفلاتر.
-    final snap = await _firestore.collection('audit_logs')
-        .orderBy('createdAt', descending: true)
-        .limit(limit).get();
     final allowedClassIds = <String>{...classIds};
     if (classId != null && classId.isNotEmpty) allowedClassIds.add(classId);
-    final logs = snap.docs
+    final col = _firestore.collection('audit_logs');
+    final List<QueryDocumentSnapshot<Map<String, dynamic>>> docs;
+    if ((adminCode == null || adminCode.isEmpty) && allowedClassIds.isEmpty) {
+      // الأدمن: كل السجل بترتيب التاريخ
+      final snap = await col.orderBy('createdAt', descending: true).limit(limit).get();
+      docs = snap.docs;
+    } else {
+      // أمين الاجتماع / خادم الفصل: سجل اجتماعه وفصوله بس
+      // (استعلامات بفلتر واحد = مش محتاجة indexes، والترتيب على الجهاز).
+      final queries = <Query<Map<String, dynamic>>>[
+        if (adminCode != null && adminCode.isNotEmpty)
+          col.where('adminCode', isEqualTo: adminCode).limit(limit),
+        for (final id in allowedClassIds) col.where('classId', isEqualTo: id).limit(limit),
+      ];
+      final byId = <String, QueryDocumentSnapshot<Map<String, dynamic>>>{};
+      Object? lastError;
+      for (final q in queries) {
+        try {
+          for (final d in (await q.get()).docs) {
+            byId[d.id] = d;
+          }
+        } catch (e) {
+          lastError = e;
+        }
+      }
+      if (byId.isEmpty && lastError != null) throw lastError;
+      docs = byId.values.toList();
+    }
+    final logs = docs
         .map((d) => AuditLogModel.fromMap(d.id, d.data()))
         .where((log) {
           if (action != null && action.isNotEmpty && log.action != action) return false;
@@ -117,8 +140,9 @@ class AuditRepository {
           if (allowedClassIds.isNotEmpty && (adminCode == null || adminCode.isEmpty) &&
               !allowedClassIds.contains(log.classId)) return false;
           return true;
-        }).toList();
-    return logs;
+        }).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return logs.length > limit ? logs.sublist(0, limit) : logs;
   }
 
   /// مسح سجلات معينة (بالـ id) على دفعات علشان التخزين.

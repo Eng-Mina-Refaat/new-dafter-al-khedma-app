@@ -499,7 +499,7 @@ class _ClassPageState extends State<ClassPage> {
     await SavedAccess.clear();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const SplashPage()),
+      MaterialPageRoute(builder: (_) => const SplashPage(autoOpen: false)),
       (route) => false,
     );
   }

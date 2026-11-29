@@ -11,6 +11,10 @@ class ClassModel {
   final String classGender;
   final String createdBy;
 
+  /// معرّف الكنيسة (اسمها بعد التوحيد). فاضي في الفصول القديمة لحد ما
+  /// الأدمن يجهّز سجل الكنايس والاجتماعات.
+  final String churchId;
+
   /// نقاط كل كارت (اسم الكارت -> عدد النقاط).
   /// حقل إضافي اختياري: الفصول القديمة اللي مفيهاش الحقل ده
   /// بتفضل شغالة بالطريقة القديمة (كل كارت = نقطة، والتحذير = -1).
@@ -28,6 +32,7 @@ class ClassModel {
       required this.attendanceOptions,
       required this.classGender,
       required this.createdBy,
+      this.churchId = '',
       this.cardPoints = const {}});
 
   /// قراءة آمنة لحقل cardPoints من Firestore.
@@ -63,6 +68,7 @@ class ClassModel {
       'classGender': classGender,
       'createdBy': createdBy,
       if (cardPoints.isNotEmpty) 'cardPoints': cardPoints,
+      if (churchId.isNotEmpty) 'churchId': churchId,
     };
   }
 
@@ -79,6 +85,7 @@ class ClassModel {
         meetingDay: map['meetingDay'] ?? 'الجمعة',
         attendanceOptions: List<String>.from(map['attendanceOptions'] ?? []),
         classGender: map['classGender'] ?? '',
+        churchId: map['churchId']?.toString() ?? '',
         cardPoints: parseCardPoints(map['cardPoints']));
   }
 }

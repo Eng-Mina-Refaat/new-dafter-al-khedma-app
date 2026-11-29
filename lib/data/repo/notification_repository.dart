@@ -41,6 +41,8 @@ class NotificationTypes {
   static const String birthdayGreeting = 'birthday_greeting';
   static const String test = 'test';
   static const String absenceFollowup = 'absence_followup';
+  static const String accessRequest = 'access_request';
+  static const String accessUpdate = 'access_update';
 
   /// بعد قد إيه الإشعار يتمسح لوحده. null = مايتمسحش تلقائيًا
   /// (زي طلبات الخدام الجداد اللي لازم الأدمن ياخد فيها قرار).
@@ -55,6 +57,8 @@ class NotificationTypes {
         birthdayGreeting => const Duration(days: 3),
         test => const Duration(hours: 1),
         absenceFollowup => const Duration(days: 7),
+        accessRequest => const Duration(days: 7),
+        accessUpdate => const Duration(days: 7),
         _ => null,
       };
 
@@ -72,6 +76,8 @@ class NotificationTypes {
         birthdayGreeting => 'عيد ميلادك',
         test => 'تجربة',
         absenceFollowup => 'وحشتنا',
+        accessRequest => 'طلب انضمام لفصل',
+        accessUpdate => 'الصلاحيات',
         _ => 'إشعار',
       };
 }
@@ -192,13 +198,21 @@ class NotificationRepository {
   /// الإشعارات اللي معادها خلص مابتظهرش، وبنحاول نمسحها من السيرفر.
   /// الترتيب بيتم على الجهاز علشان مانحتاجش Index في Firestore.
   Stream<List<AppNotification>> watch(List<String> audiences) {
-    final list = audiences.where((a) => a.isNotEmpty).toList();
+    final list = audiences.where((a) => a.isNotEmpty).toSet().toList();
     if (list.isEmpty) return Stream.value(const <AppNotification>[]);
-    return _col.where('audience', whereIn: list).snapshots().map((snap) {
+    // استعلام منفصل لكل جمهور (بدل whereIn) علشان قواعد الأمان تقدر
+    // تتأكد إن كل واحد بيقرا إشعاراته هو بس.
+    late StreamController<List<AppNotification>> controller;
+    final latest = <String, List<AppNotification>>{};
+    final subs = <StreamSubscription<QuerySnapshot<Map<String, dynamic>>>>[];
+
+    void emit() {
       final cutoff = DateTime.now().subtract(_keepFor);
-      final all = snap.docs
-          .map((d) => AppNotification.fromMap(d.id, d.data()))
-          .toList();
+      final byId = <String, AppNotification>{
+        for (final items in latest.values)
+          for (final n in items) n.id: n,
+      };
+      final all = byId.values.toList();
       final expired = all
           .where((n) => n.isExpired || n.createdAt.isBefore(cutoff))
           .toList();
@@ -207,8 +221,34 @@ class NotificationRepository {
           .where((n) => !n.isExpired && n.createdAt.isAfter(cutoff))
           .toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      return items.take(60).toList();
-    });
+      if (!controller.isClosed) controller.add(items.take(60).toList());
+    }
+
+    controller = StreamController<List<AppNotification>>(
+      onListen: () {
+        for (final audience in list) {
+          subs.add(_col.where('audience', isEqualTo: audience).snapshots().listen(
+            (snap) {
+              latest[audience] = snap.docs
+                  .map((d) => AppNotification.fromMap(d.id, d.data()))
+                  .toList();
+              emit();
+            },
+            onError: (_) {
+              latest[audience] = const <AppNotification>[];
+              emit();
+            },
+          ));
+        }
+      },
+      onCancel: () async {
+        for (final sub in subs) {
+          await sub.cancel();
+        }
+        subs.clear();
+      },
+    );
+    return controller.stream;
   }
 
   /// مسح الإشعارات المنتهية من السيرفر (توفير مساحة). لو القواعد مش سامحة

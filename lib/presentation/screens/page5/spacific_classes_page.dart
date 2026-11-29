@@ -2,6 +2,14 @@
 import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/saved_access.dart';
 import 'package:absence_management/data/models/class_model.dart';
+import 'package:absence_management/data/models/access_models.dart';
+import 'package:absence_management/data/repo/access_repository.dart';
+import 'package:absence_management/data/repo/notification_repository.dart';
+import 'package:absence_management/presentation/reusable_widget/notification_bell.dart';
+import 'package:absence_management/presentation/screens/access/access_management_page.dart';
+import 'package:absence_management/presentation/screens/access/access_requests_page.dart';
+import 'package:absence_management/presentation/screens/page2/home_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
 import 'package:absence_management/presentation/screens/admin_pages/class_details_page.dart';
 import 'package:absence_management/data/models/student_model.dart';
@@ -46,10 +54,54 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
       _studentsByClass.putIfAbsent(
           classId, () => StudentRepository().getStudents(classId));
 
+  /// الأدمن بس اللي يقدر يغيّر كود الاجتماع (الصلاحيات مربوطة بيه).
+  bool _isAdmin = false;
+
   @override
   void initState() {
     super.initState();
     context.read<ClassCubit>().fetchClassesByAdminCode(widget.adminCode);
+    AccessRepository().isCurrentUserAdmin().then((v) {
+      if (mounted && v) setState(() => _isAdmin = true);
+    });
+  }
+
+  /// بيانات الاجتماع (من سجل الكنايس، ولو لسه مش متجهز من أول فصل).
+  Future<ChurchMeeting?> _meeting(List<ClassModel> classes) =>
+      AccessRepository().resolveMeeting(widget.adminCode,
+          sample: classes.isEmpty ? null : classes.first);
+
+  Future<void> _openAccess(List<ClassModel> classes) async {
+    final m = await _meeting(classes);
+    if (!mounted) return;
+    if (m == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('الاجتماع ده لسه مش متسجل — الأدمن يعمل «تجهيز البيانات القديمة» الأول')));
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => AccessManagementPage(meeting: m, isAdmin: _isAdmin),
+    ));
+  }
+
+  void _openRequests() {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => AccessRequestsPage(adminCodes: [widget.adminCode], isAdmin: _isAdmin),
+    ));
+  }
+
+  Future<void> _addClass(List<ClassModel> classes) async {
+    final m = await _meeting(classes);
+    if (!mounted) return;
+    if (m == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('الاجتماع ده لسه مش متسجل — الأدمن يعمل «تجهيز البيانات القديمة» الأول')));
+      return;
+    }
+    final added = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => HomePage(meeting: m)),
+    );
+    if (added == true && mounted) await _refresh();
   }
 
   Future<void> _refresh() async {
@@ -165,11 +217,10 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(successMessage)),
                 );
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => const SplashPage()),
-                  (route) => false,
-                );
+                Navigator.of(dialogContext).pop();
+                Future.delayed(const Duration(milliseconds: 800), () {
+                  if (mounted) _refresh();
+                });
               },
               child: const Text('حفظ'),
             ),
@@ -193,8 +244,14 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
         message: 'الرجاء إدخال كود أمين الاجتماع الجديد',
         hint: 'أدخل كود الأمين الجديد',
         successMessage: 'تم تحديث كود امين الاجتماع بنجاح',
-        onSave: (code) =>
-            context.read<ClassCubit>().updateAdminCode(classModel, code),
+        onSave: (code) async {
+          // كود الاجتماع اتغير لكل فصوله: نفتح الصفحة بالكود الجديد
+          await context.read<ClassCubit>().updateAdminCode(classModel, code);
+          if (!mounted) return;
+          Navigator.of(context).pushReplacement(MaterialPageRoute(
+            builder: (_) => SpacificClassesPage(adminCode: code),
+          ));
+        },
       );
 
   /// إدارة كروت الفصل: تعديل النقاط، حذف كروت، وإضافة كروت جديدة.
@@ -327,6 +384,13 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
         backgroundColor: AppColors.bg(_purple),
         centerTitle: true,
         actions: [
+          // طلبات الانضمام بتوصل لأمين الاجتماع هنا
+          if (FirebaseAuth.instance.currentUser != null)
+            NotificationBell(
+              audiences: [NotificationAudience.servant(FirebaseAuth.instance.currentUser!.uid)],
+              pushGroup: 'account',
+              color: Colors.white,
+            ),
           Padding(
             padding: EdgeInsetsDirectional.only(end: 6.w),
             child: TextButton.icon(
@@ -335,7 +399,7 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                 if (!context.mounted) return;
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(builder: (_) => const SplashPage()),
+                  MaterialPageRoute(builder: (_) => const SplashPage(autoOpen: false)),
                   (route) => false,
                 );
               },
@@ -499,6 +563,27 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
         icon: Icons.download_rounded,
         color: const Color(0xFF1E7B4F),
         onTap: disabled ? null : () => _exportMeeting(classes),
+      ),
+      (
+        label: 'الصلاحيات',
+        hint: 'مين خادم على أنهي فصل',
+        icon: Icons.key_rounded,
+        color: const Color(0xFF7552C8),
+        onTap: () => _openAccess(classes),
+      ),
+      (
+        label: 'الطلبات',
+        hint: 'طلبات الانضمام بالكود',
+        icon: Icons.how_to_reg_rounded,
+        color: const Color(0xFFD08A1E),
+        onTap: _openRequests,
+      ),
+      (
+        label: 'فصل جديد',
+        hint: 'إضافة فصل للاجتماع',
+        icon: Icons.add_home_work_rounded,
+        color: const Color(0xFF548B2A),
+        onTap: () => _addClass(classes),
       ),
     ];
     return Container(
@@ -746,8 +831,9 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
                     () => _resetClassPoints(classItem)),
                 _actionButton(Icons.vpn_key_rounded, 'كود الفصل', const Color(0xFF3D7BD9),
                     () => updateClassCode(classItem)),
-                _actionButton(Icons.admin_panel_settings_rounded, 'كود الأمين', _purple,
-                    () => updateAdminCode(classItem)),
+                if (_isAdmin)
+                  _actionButton(Icons.admin_panel_settings_rounded, 'كود الأمين', _purple,
+                      () => updateAdminCode(classItem)),
                 _actionButton(Icons.delete_outline_rounded, 'حذف', _red,
                     () => deleteClass(classItem.id)),
               ],

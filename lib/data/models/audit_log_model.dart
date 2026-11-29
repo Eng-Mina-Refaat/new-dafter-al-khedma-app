@@ -27,6 +27,8 @@ class AuditLogModel {
   static const String actionDeleteStudent = 'delete_student';
   static const String actionTransferStudent = 'transfer_student';
   static const String actionAddStudents = 'add_students';
+  static const String actionGrantAccess = 'grant_access';
+  static const String actionRevokeAccess = 'revoke_access';
 
   AuditLogModel({
     required this.id,
@@ -90,6 +92,10 @@ class AuditLogModel {
         return 'حذف مخدوم';
       case actionTransferStudent:
         return 'نقل مخدوم';
+      case actionGrantAccess:
+        return 'إضافة صلاحية';
+      case actionRevokeAccess:
+        return 'شيل صلاحية';
       case actionAddStudents:
         return 'إضافة مخدومين';
       default:

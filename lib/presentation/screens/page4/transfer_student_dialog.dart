@@ -1,6 +1,7 @@
 import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/student_model.dart';
+import 'package:absence_management/data/repo/access_repository.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
 import 'package:absence_management/data/repo/student_repo.dart';
 import 'package:flutter/material.dart';
@@ -17,9 +18,19 @@ Future<bool> showTransferStudentDialog(
   final effectiveAdminCode = (adminCode?.trim().isNotEmpty == true)
       ? adminCode!.trim()
       : sourceClass?.adminCode.trim();
-  final classes = effectiveAdminCode != null && effectiveAdminCode.isNotEmpty
-      ? await classRepo.fetchClassesByAdminCode(effectiveAdminCode)
-      : <ClassModel>[];
+  var classes = <ClassModel>[];
+  if (effectiveAdminCode != null && effectiveAdminCode.isNotEmpty) {
+    try {
+      classes = await classRepo.fetchClassesByAdminCode(effectiveAdminCode);
+    } catch (_) {
+      // خادم فصل (مش أمين الاجتماع): ينقل بس للفصول اللي ليه صلاحية عليها
+      final grants = await AccessRepository().myClassGrants();
+      for (final g in grants.where((g) => g.adminCode == effectiveAdminCode)) {
+        final c = await classRepo.getClassById(g.classId);
+        if (c != null) classes.add(c);
+      }
+    }
+  }
 
   final targets = classes.where((c) => c.id != fromClassId).toList();
   if (targets.isEmpty) {

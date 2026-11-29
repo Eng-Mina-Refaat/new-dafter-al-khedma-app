@@ -152,7 +152,14 @@ class PushService {
         return;
       }
       final messaging = FirebaseMessaging.instance;
-      for (final topic in current.difference(wanted)) {
+      // Topic مستخدم في مجموعة تانية (مثلًا الفصل مفتوح ومتسجل في «فصولي»)
+      // مانلغيش الاشتراك فيه.
+      final otherTopics = <String>{};
+      for (final g in prefs.getStringList(_groupsKey) ?? const <String>[]) {
+        if (g == group) continue;
+        otherTopics.addAll(prefs.getStringList('$_prefsPrefix$g') ?? const <String>[]);
+      }
+      for (final topic in current.difference(wanted).difference(otherTopics)) {
         await messaging.unsubscribeFromTopic(topic);
       }
       for (final topic in wanted.difference(current)) {

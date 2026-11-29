@@ -15,11 +15,15 @@ class NotificationBell extends StatefulWidget {
   final List<AppNotification> extra;
   final Color color;
 
+  /// اسم مجموعة اشتراكات الموبايل (Topics). لو فاضي بيتحدد من الجمهور.
+  final String? pushGroup;
+
   const NotificationBell({
     super.key,
     required this.audiences,
     this.extra = const [],
     this.color = const Color(0xFF302942),
+    this.pushGroup,
   });
 
   @override
@@ -45,7 +49,9 @@ class _NotificationBellState extends State<NotificationBell> {
   void _syncPush() {
     final audiences = widget.audiences;
     final String group;
-    if (audiences.contains(NotificationAudience.admins)) {
+    if (widget.pushGroup != null) {
+      group = widget.pushGroup!;
+    } else if (audiences.contains(NotificationAudience.admins)) {
       group = 'admin';
     } else if (audiences.any((a) => a.startsWith('class:'))) {
       group = 'class';
@@ -219,6 +225,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
           (Icons.favorite_rounded, const Color(0xFFD9558B)),
         NotificationTypes.birthdayGreeting =>
           (Icons.celebration_rounded, const Color(0xFFE0663B)),
+        NotificationTypes.accessRequest =>
+          (Icons.how_to_reg_rounded, const Color(0xFF3D7BD9)),
+        NotificationTypes.accessUpdate =>
+          (Icons.key_rounded, const Color(0xFF548B2A)),
         _ => (Icons.notifications_rounded, const Color(0xFF7552C8)),
       };
 
