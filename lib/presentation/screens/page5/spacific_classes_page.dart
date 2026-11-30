@@ -1,5 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:absence_management/core/app_colors.dart';
+import 'package:absence_management/core/access_watcher.dart';
 import 'package:absence_management/core/saved_access.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/models/access_models.dart';
@@ -64,6 +65,43 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
     AccessRepository().isCurrentUserAdmin().then((v) {
       if (mounted && v) setState(() => _isAdmin = true);
     });
+    // أمين الاجتماع: لو الأدمن شاله أو مسح الاجتماع وهو جواه، يطلع برسالة
+    AccessWatcher.forMeeting(widget.adminCode, _onAccessLost).then((w) {
+      if (mounted) {
+        _accessWatcher = w;
+      } else {
+        w?.dispose();
+      }
+    });
+  }
+
+  AccessWatcher? _accessWatcher;
+
+  @override
+  void dispose() {
+    _accessWatcher?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _onAccessLost() async {
+    if (!mounted) return;
+    await SavedAccess.clear();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.lock_outline_rounded),
+        title: const Text('مابقاش ليك صلاحية'),
+        content: const Text('صلاحيتك كأمين للاجتماع ده اتشالت أو الاجتماع اتمسح.'),
+        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('تمام'))],
+      ),
+    );
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const SplashPage(autoOpen: false)),
+      (route) => false,
+    );
   }
 
   /// بيانات الاجتماع (من سجل الكنايس، ولو لسه مش متجهز من أول فصل).

@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:absence_management/core/app_colors.dart';
+import 'package:absence_management/core/app_version_reporter.dart';
 import 'dart:async';
 
 import 'package:absence_management/data/repo/student_repo.dart';
@@ -190,7 +191,11 @@ class _MakhdomLoginPageState extends State<MakhdomLoginPage>
                     child: Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(maxWidth: 460.w),
-                        child: _buildCard(),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          _buildCard(),
+                          SizedBox(height: 10.h),
+                          const AppVersionLabel(),
+                        ]),
                       ),
                     ),
                   ),

@@ -99,3 +99,33 @@ class AppVersionChip extends StatelessWidget {
     );
   }
 }
+
+/// سطر صغير بنسخة التطبيق (مثال: "الإصدار 1.4.0 • رقم 5") — بيظهر في صفحات الدخول
+/// علشان أي حد يعرف هو على أنهي نسخة.
+class AppVersionLabel extends StatelessWidget {
+  final Color color;
+  const AppVersionLabel({super.key, this.color = Colors.white70});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<({int build, String version})>(
+      future: AppUpdate.currentVersion(),
+      builder: (context, snap) {
+        final v = snap.data;
+        if (v == null || (v.build == 0 && v.version.isEmpty)) return const SizedBox.shrink();
+        final text = v.version.isEmpty
+            ? 'رقم النسخة ${v.build}'
+            : 'الإصدار ${v.version} • رقم ${v.build}';
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.fg(color)),
+          ),
+        );
+      },
+    );
+  }
+}

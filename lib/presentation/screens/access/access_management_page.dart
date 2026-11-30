@@ -3,6 +3,7 @@ import 'package:absence_management/data/models/access_models.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/repo/access_repository.dart';
 import 'package:absence_management/data/repo/class_repository.dart';
+import 'package:absence_management/data/repo/student_repo.dart';
 import 'package:absence_management/presentation/screens/access/access_requests_page.dart';
 import 'package:absence_management/presentation/screens/access/access_widgets.dart';
 import 'package:flutter/material.dart';
@@ -53,7 +54,13 @@ class _AccessManagementPageState extends State<AccessManagementPage> {
       s.homeChurchId.isNotEmpty && _m.churchId.isNotEmpty && s.homeChurchId != _m.churchId;
 
   Future<void> _addToClass(ClassModel c, List<ClassGrant> grants) async {
-    final s = await showServantPicker(context, title: 'إضافة خادم لفصل ${c.shortName}');
+    final s = await showServantPicker(
+      context,
+      title: 'إضافة خادم لفصل ${c.shortName}',
+      churchId: _m.churchId,
+      isAdmin: widget.isAdmin,
+      existing: grants.where((g) => g.classId == c.id).map((g) => g.uid).toSet(),
+    );
     if (s == null || !mounted) return;
     if (grants.any((g) => g.classId == c.id && g.uid == s.uid)) {
       AccessUi.snack(context, '${s.name} خادم على الفصل ده بالفعل');
@@ -99,8 +106,37 @@ class _AccessManagementPageState extends State<AccessManagementPage> {
     }
   }
 
+  Future<void> _deleteClass(ClassModel c, int servants) async {
+    final ok = await AccessUi.confirmDelete(
+      context,
+      title: 'مسح فصل ${c.shortName}',
+      message: 'هيتمسح الفصل بكل مخدومينه وحضورهم وحساباتهم، '
+          '${servants > 0 ? 'و$servants خادم ليهم صلاحية عليه هيطلعوا. ' : ''}'
+          'مش هتقدر ترجّعه.',
+    );
+    if (!ok || !mounted) return;
+    AccessUi.showBusy(context, 'جاري مسح الفصل...');
+    try {
+      await StudentRepository().deleteClassWithStudents(c.id);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AccessUi.snack(context, 'اتمسح فصل ${c.shortName}');
+      await _loadClasses();
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AccessUi.snack(context, 'تعذر المسح: $e');
+    }
+  }
+
   Future<void> _addAdmin(List<MeetingGrant> admins) async {
-    final s = await showServantPicker(context, title: 'تعيين أمين لاجتماع ${_m.name}');
+    final s = await showServantPicker(
+      context,
+      title: 'تعيين أمين لاجتماع ${_m.name}',
+      churchId: _m.churchId,
+      isAdmin: widget.isAdmin,
+      existing: admins.map((a) => a.uid).toSet(),
+    );
     if (s == null || !mounted) return;
     if (admins.any((a) => a.uid == s.uid)) {
       AccessUi.snack(context, '${s.name} أمين الاجتماع بالفعل');
@@ -147,16 +183,22 @@ class _AccessManagementPageState extends State<AccessManagementPage> {
         title: Text('صلاحيات الخدام',
             style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.bold, color: AppColors.fg(Colors.white))),
       ),
+      // Column جوه SingleChildScrollView (مش ListView): الأجزاء اللي فيها
+      // بيانات لحظية لازم تفضل موجودة وانت بتعمل scroll، وإلا الصفحة بتقلب رمادي.
       body: RefreshIndicator(
         onRefresh: _loadClasses,
-        child: ListView(
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.all(14.r),
-          children: [
-            _header(),
-            _pendingBanner(),
-            _adminsCard(),
-            _classesSection(),
-          ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _header(),
+              _pendingBanner(),
+              _adminsCard(),
+              _classesSection(),
+            ],
+          ),
         ),
       ),
     );
@@ -303,6 +345,12 @@ class _AccessManagementPageState extends State<AccessManagementPage> {
                 style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColors.fg(AccessUi.ink))),
           ),
           Text('${mine.length} خادم', style: TextStyle(fontSize: 11.sp, color: AppColors.fg(Colors.black54))),
+          IconButton(
+            tooltip: 'مسح الفصل',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _deleteClass(c, mine.length),
+            icon: Icon(Icons.delete_outline_rounded, color: AppColors.fg(AccessUi.red), size: 20.sp),
+          ),
         ]),
         if (mine.isEmpty)
           Padding(

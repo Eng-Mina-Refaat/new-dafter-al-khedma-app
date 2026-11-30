@@ -112,8 +112,14 @@ service cloud.firestore {
                     && request.resource.data.get('isDeleted', false) == false
                     && !('homeChurchId' in request.resource.data);
       allow get: if (signedIn() && me() == uid) || isStaff();
-      // البحث عن خادم برقم التليفون/الإيميل (علشان يتضاف لفصل)
-      allow list: if isAdmin() || (isApprovedServant() && request.query.limit <= 3);
+      // البحث عن خادم (علشان يتضاف لفصل): بالاسم/التليفون/الإيميل (نتايج قليلة)،
+      // أو قايمة خدام نفس كنيستك
+      allow list: if isAdmin()
+                  || (isApprovedServant() && request.query.limit <= 10)
+                  || (isApprovedServant() && request.query.limit <= 300
+                      && resource.data.get('homeChurchId', '') != ''
+                      && resource.data.get('homeChurchId', '')
+                           == get(docPath('users', me())).data.get('homeChurchId', '-'));
       allow update: if isAdmin()
                     || (signedIn() && me() == uid
                         && request.resource.data.diff(resource.data).affectedKeys()

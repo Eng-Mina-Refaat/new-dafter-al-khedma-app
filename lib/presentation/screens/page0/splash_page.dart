@@ -232,9 +232,10 @@ class _SplashPageState extends State<SplashPage> {
             final loading = !meetingSnap.hasData && !classSnap.hasData &&
                 !meetingSnap.hasError && !classSnap.hasError;
             final nothing = meetings.isEmpty && classes.isEmpty;
-            return ListView(
+            // Column مش ListView: علشان «طلباتي» (بيانات لحظية) ماتتشالش وانت بتعمل scroll
+            return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(18.w, 8.h, 18.w, 28.h),
-              children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text('دفتر الخدمة',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 28.sp, color: AppColors.fg(Colors.white), fontWeight: FontWeight.w800)),
@@ -278,7 +279,7 @@ class _SplashPageState extends State<SplashPage> {
                 _requestsSection(),
                 SizedBox(height: 10.h),
                 _joinButton(),
-              ],
+              ]),
             );
           },
         );

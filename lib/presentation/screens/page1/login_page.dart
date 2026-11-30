@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:absence_management/core/app_colors.dart';
+import 'package:absence_management/core/app_version_reporter.dart';
 import 'package:absence_management/core/appearance.dart';
 import 'package:absence_management/business_logic/user_cubit/user_cubit.dart';
 import 'package:absence_management/business_logic/user_cubit/user_state.dart';
@@ -355,6 +356,8 @@ class _LoginPageState extends State<LoginPage> {
           delay: const Duration(milliseconds: 420),
           child: _buildFooter(context),
         ),
+        SizedBox(height: 10.h),
+        const AppVersionLabel(),
       ],
     );
   }

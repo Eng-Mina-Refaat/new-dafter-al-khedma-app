@@ -1,4 +1,5 @@
 import 'package:absence_management/core/app_colors.dart';
+import 'package:absence_management/core/access_watcher.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
 import 'package:absence_management/core/birthdays.dart';
@@ -78,6 +79,16 @@ class _ClassPageState extends State<ClassPage> {
   @override
   void initState() {
     super.initState();
+    // لو صلاحيته على الفصل اتشالت (أو الفصل اتمسح) وهو جواه: يطلع برسالة
+    AccessWatcher.forClass(widget.classId, () => _onAccessLost(
+          'صلاحيتك على الفصل ده اتشالت أو الفصل اتمسح.\nلو فيه لبس كلّم أمين الاجتماع.',
+        )).then((w) {
+      if (mounted) {
+        _accessWatcher = w;
+      } else {
+        w?.dispose();
+      }
+    });
     final cubit = context.read<StudentCubit>();
     _studentSub = cubit.stream.listen((state) {
       if (state is StudentLoaded) {
@@ -494,6 +505,29 @@ class _ClassPageState extends State<ClassPage> {
   void _openPage(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
 
+  AccessWatcher? _accessWatcher;
+
+  Future<void> _onAccessLost(String message) async {
+    if (!mounted) return;
+    await SavedAccess.clear();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        icon: const Icon(Icons.lock_outline_rounded),
+        title: const Text('مابقاش ليك صلاحية'),
+        content: Text(message),
+        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('تمام'))],
+      ),
+    );
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const SplashPage(autoOpen: false)),
+      (route) => false,
+    );
+  }
+
   // تغيير الفصل: بيمسح الكود المحفوظ ويرجع للشاشة الرئيسية
   Future<void> _changeClass() async {
     await SavedAccess.clear();
@@ -507,6 +541,7 @@ class _ClassPageState extends State<ClassPage> {
 
   @override
   void dispose() {
+    _accessWatcher?.dispose();
     _studentSub?.cancel();
     SyncStatus.instance.removeListener(_scheduleHonorUpdate);
     _honorTimer?.cancel();

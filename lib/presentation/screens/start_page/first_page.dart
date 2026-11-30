@@ -1,5 +1,6 @@
 import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/core/appearance.dart';
+import 'package:absence_management/core/app_version_reporter.dart';
 import 'package:absence_management/presentation/screens/makhdom_pages/makhdom_login_page.dart';
 import 'package:absence_management/presentation/screens/page1/login_page.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,13 @@ class _FirstPageState extends State<FirstPage> {
         ),
         child: SafeArea(
           child: Stack(children: [
+          // رقم نسخة التطبيق تحت
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 4,
+            child: IgnorePointer(child: AppVersionLabel()),
+          ),
           Center(
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 20.h),

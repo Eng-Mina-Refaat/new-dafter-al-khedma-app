@@ -1,5 +1,6 @@
 import 'package:absence_management/core/app_update.dart';
 import 'package:absence_management/core/appearance.dart';
+import 'package:absence_management/presentation/screens/admin_pages/admin_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -175,7 +176,9 @@ Future<void> showOptionalUpdateDialog(
 
 /// صفحة الأدمن: «إصدار التطبيق» — رقم أحدث نسخة، أقل نسخة مسموحة، ورابط الـ APK.
 class AppReleasePage extends StatefulWidget {
-  const AppReleasePage({super.key});
+  /// جوه تبويبات الأدمن (بالقائمة والجرس بدل زرار الرجوع).
+  final bool embedded;
+  const AppReleasePage({super.key, this.embedded = false});
 
   @override
   State<AppReleasePage> createState() => _AppReleasePageState();
@@ -293,12 +296,14 @@ class _AppReleasePageState extends State<AppReleasePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF6F5FA),
-      appBar: AppBar(
-        backgroundColor: _purple,
-        foregroundColor: Colors.white,
-        centerTitle: true,
-        title: const Text('إصدار التطبيق'),
-      ),
+      appBar: widget.embedded
+          ? AdminUi.appBar(context, 'إصدار التطبيق')
+          : AppBar(
+              backgroundColor: _purple,
+              foregroundColor: Colors.white,
+              centerTitle: true,
+              title: const Text('إصدار التطبيق'),
+            ),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: _purple))
           : ListView(

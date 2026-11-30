@@ -1,6 +1,7 @@
 import 'package:absence_management/core/app_colors.dart';
 import 'package:absence_management/data/models/access_models.dart';
 import 'package:absence_management/data/repo/access_repository.dart';
+import 'package:absence_management/presentation/screens/admin_pages/admin_ui.dart';
 import 'package:absence_management/presentation/screens/access/access_management_page.dart';
 import 'package:absence_management/presentation/screens/access/access_requests_page.dart';
 import 'package:absence_management/presentation/screens/access/access_review_page.dart';
@@ -12,7 +13,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// الأدمن: الكنايس والاجتماعات وأمناءها وطلبات الانضمام.
 class ChurchesPage extends StatefulWidget {
-  const ChurchesPage({super.key});
+  /// جوه تبويبات الأدمن (من غير زرار رجوع، وبالقائمة والجرس).
+  final bool embedded;
+  const ChurchesPage({super.key, this.embedded = false});
 
   @override
   State<ChurchesPage> createState() => _ChurchesPageState();
@@ -187,9 +190,64 @@ class _ChurchesPageState extends State<ChurchesPage> {
     nameCtrl.dispose();
     if (ok != true || name.isEmpty) return;
     try {
-      await _repo.updateMeetingInfo(m, name: name, meetingDay: day);
+      final n = await _repo.updateMeetingInfo(m, name: name, meetingDay: day);
+      if (mounted) AccessUi.snack(context, 'اتعدّل الاجتماع في السجل و$n فصل ✅');
     } catch (e) {
       if (mounted) AccessUi.snack(context, 'تعذر: $e');
+    }
+  }
+
+  Future<void> _deleteMeeting(ChurchMeeting m) async {
+    int classes;
+    try {
+      classes = await _repo.countMeetingClasses(m.adminCode);
+    } catch (e) {
+      if (mounted) AccessUi.snack(context, 'تعذر: $e');
+      return;
+    }
+    if (!mounted) return;
+    final ok = await AccessUi.confirmDelete(
+      context,
+      title: 'مسح اجتماع ${m.name}',
+      message: classes == 0
+          ? 'الاجتماع هيتمسح، وأمناءه وكل الصلاحيات والطلبات عليه هتتشال.'
+          : 'هيتمسح الاجتماع و$classes فصل جواه بكل مخدومينهم وحضورهم وحساباتهم، '
+              'وكل الخدام اللي ليهم صلاحية عليه هيطلعوا.\nمش هتقدر ترجّعه.',
+    );
+    if (!ok || !mounted) return;
+    AccessUi.showBusy(context, 'جاري مسح الاجتماع...');
+    try {
+      final n = await _repo.deleteMeeting(m);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AccessUi.snack(context, 'اتمسح اجتماع ${m.name}${n > 0 ? ' و$n فصل' : ''}');
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AccessUi.snack(context, 'تعذر المسح: $e');
+    }
+  }
+
+  Future<void> _deleteChurch(ChurchModel church, List<ChurchMeeting> meetings) async {
+    final ok = await AccessUi.confirmDelete(
+      context,
+      title: 'مسح كنيسة ${church.name}',
+      message: meetings.isEmpty
+          ? 'الكنيسة هتتمسح من السجل.'
+          : 'هتتمسح الكنيسة و${meetings.length} اجتماع بكل فصولهم ومخدومينهم، '
+              'وكل الخدام اللي ليهم صلاحية عليهم هيطلعوا.\nمش هتقدر ترجّعها.',
+    );
+    if (!ok || !mounted) return;
+    AccessUi.showBusy(context, 'جاري مسح الكنيسة...');
+    try {
+      final n = await _repo.deleteChurch(church);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AccessUi.snack(context, 'اتمسحت كنيسة ${church.name}${n > 0 ? ' و$n فصل' : ''}');
+    } catch (e) {
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AccessUi.snack(context, 'تعذر المسح: $e');
     }
   }
 
@@ -197,13 +255,15 @@ class _ChurchesPageState extends State<ChurchesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bg(AccessUi.background),
-      appBar: AppBar(
-        backgroundColor: AppColors.bg(AccessUi.purple),
-        foregroundColor: AppColors.fg(Colors.white),
-        centerTitle: true,
-        title: Text('الكنايس والاجتماعات',
-            style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.bold, color: AppColors.fg(Colors.white))),
-      ),
+      appBar: widget.embedded
+          ? AdminUi.appBar(context, 'الكنايس والاجتماعات')
+          : AppBar(
+              backgroundColor: AppColors.bg(AccessUi.purple),
+              foregroundColor: AppColors.fg(Colors.white),
+              centerTitle: true,
+              title: Text('الكنايس والاجتماعات',
+                  style: TextStyle(fontSize: 19.sp, fontWeight: FontWeight.bold, color: AppColors.fg(Colors.white))),
+            ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addChurch,
         icon: const Icon(Icons.add_business_rounded),
@@ -224,9 +284,10 @@ class _ChurchesPageState extends State<ChurchesPage> {
               }
             }
             final orphanMeetings = meetings.where((m) => m.churchId.isEmpty).toList();
-            return ListView(
+            // Column مش ListView: علشان الأجزاء اللي فيها بيانات لحظية ماتتشالش وانت بتعمل scroll
+            return SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 90.h),
-              children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 _toolsCard(),
                 if (churchSnap.hasData && churches.isEmpty)
                   AccessUi.card(
@@ -237,7 +298,7 @@ class _ChurchesPageState extends State<ChurchesPage> {
                   _churchCard(c, meetings.where((m) => m.churchId == c.id).toList()),
                 if (orphanMeetings.isNotEmpty)
                   _churchCard(const ChurchModel(id: '', name: 'اجتماعات من غير كنيسة'), orphanMeetings),
-              ],
+              ]),
             );
           },
         ),
@@ -304,14 +365,20 @@ class _ChurchesPageState extends State<ChurchesPage> {
           children: [
             for (final m in meetings) _meetingTile(m),
             if (church.id.isNotEmpty)
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton.icon(
+              Row(children: [
+                TextButton.icon(
                   onPressed: () => _addMeeting(church),
                   icon: const Icon(Icons.add_rounded),
                   label: const Text('اجتماع جديد'),
                 ),
-              ),
+                const Spacer(),
+                TextButton.icon(
+                  style: TextButton.styleFrom(foregroundColor: AppColors.fg(AccessUi.red)),
+                  onPressed: () => _deleteChurch(church, meetings),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  label: const Text('مسح الكنيسة'),
+                ),
+              ]),
           ],
         ),
       ),
@@ -343,6 +410,8 @@ class _ChurchesPageState extends State<ChurchesPage> {
                 _push(HomePage(meeting: m));
               case 'edit':
                 _editMeeting(m);
+              case 'delete':
+                _deleteMeeting(m);
             }
           },
           itemBuilder: (_) => const [
@@ -350,6 +419,10 @@ class _ChurchesPageState extends State<ChurchesPage> {
             PopupMenuItem(value: 'open', child: Text('فتح الاجتماع')),
             PopupMenuItem(value: 'class', child: Text('فصل جديد')),
             PopupMenuItem(value: 'edit', child: Text('تعديل الاسم واليوم')),
+            PopupMenuItem(
+              value: 'delete',
+              child: Text('مسح الاجتماع', style: TextStyle(color: AccessUi.red)),
+            ),
           ],
         ),
       ),

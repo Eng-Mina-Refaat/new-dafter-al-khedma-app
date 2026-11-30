@@ -9,6 +9,7 @@ import 'package:absence_management/data/models/audit_log_model.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/repo/audit_repository.dart';
 import 'package:absence_management/data/repo/notification_repository.dart';
+import 'package:absence_management/data/repo/student_repo.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -422,6 +423,66 @@ class AccessRepository {
       .map((s) => s.docs.map((d) => MeetingGrant.fromMap(d.id, d.data())).toList()
         ..sort((a, b) => a.servantName.compareTo(b.servantName)));
 
+  static ServantLookup? _lookupFrom(QueryDocumentSnapshot<Map<String, dynamic>> d) {
+    final m = d.data();
+    if (m['status'] != 'approved' || m['isDeleted'] == true) return null;
+    return ServantLookup(
+      uid: d.id,
+      name: m['name']?.toString() ?? '',
+      phone: m['phone']?.toString() ?? '',
+      email: m['email']?.toString() ?? '',
+      homeChurchId: m['homeChurchId']?.toString() ?? '',
+    );
+  }
+
+  /// الخدام اللي بيظهروا في البحث قبل ما تكتب (وبيتفلتروا بالاسم على الجهاز):
+  /// الأدمن = كل الخدام المتوافق عليهم، أمين الاجتماع = خدام كنيسته.
+  Future<List<ServantLookup>> servantCandidates({required bool isAdmin, String churchId = ''}) async {
+    final users = _db.collection('users');
+    try {
+      final Query<Map<String, dynamic>> q = isAdmin
+          ? users.where('status', isEqualTo: 'approved').limit(500)
+          : users.where('homeChurchId', isEqualTo: churchId).limit(300);
+      if (!isAdmin && churchId.isEmpty) return const [];
+      final s = await q.get();
+      final list = s.docs.map(_lookupFrom).whereType<ServantLookup>().toList()
+        ..sort((a, b) => a.name.compareTo(b.name));
+      return list;
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// بحث بالاسم (أوله) في كل الخدام — للخدام الجداد اللي لسه مالهمش كنيسة.
+  Future<List<ServantLookup>> searchServantsByName(String query) async {
+    final q = query.trim();
+    if (q.length < 2) return const [];
+    final variants = <String>{q};
+    // أول حرف ألف بأشكاله
+    if (RegExp(r'^[اأإآ]').hasMatch(q)) {
+      for (final a in ['ا', 'أ', 'إ']) {
+        variants.add(a + q.substring(1));
+      }
+    }
+    final found = <String, ServantLookup>{};
+    for (final v in variants) {
+      try {
+        final s = await _db
+            .collection('users')
+            .orderBy('name')
+            .startAt([v])
+            .endAt(['$v\uf8ff'])
+            .limit(10)
+            .get();
+        for (final d in s.docs) {
+          final l = _lookupFrom(d);
+          if (l != null) found[l.uid] = l;
+        }
+      } catch (_) {}
+    }
+    return found.values.toList();
+  }
+
   /// بحث عن خادم متوافق عليه برقم التليفون أو الإيميل (بالظبط).
   Future<List<ServantLookup>> findServants(String query) async {
     final q = query.trim();
@@ -597,11 +658,102 @@ class AccessRepository {
     });
   }
 
-  Future<void> updateMeetingInfo(ChurchMeeting m, {String? name, String? meetingDay}) =>
-      _meetings.doc(m.adminCode).update({
-        if (name != null) 'name': name.trim(),
+  /// تعديل اسم/يوم الاجتماع: بيتغير في سجل الاجتماع وفي كل فصوله
+  /// (اسم الاجتماع ويوم الاجتماع اللي بتستخدمهم صفحة الكروت والحضور)
+  /// وفي الصلاحيات. معرّفات الفصول مابتتغيرش.
+  Future<int> updateMeetingInfo(ChurchMeeting m, {String? name, String? meetingDay}) async {
+    final code = m.adminCode;
+    final newName = name?.trim();
+    await _meetings.doc(code).update({
+      if (newName != null && newName.isNotEmpty) 'name': newName,
+      if (meetingDay != null) 'meetingDay': meetingDay,
+    });
+    final refs = <DocumentReference<Map<String, dynamic>>, Map<String, dynamic>>{};
+    final classes = await _db.collection('classes').where('adminCode', isEqualTo: code).get();
+    for (final d in classes.docs) {
+      refs[d.reference] = {
+        if (newName != null && newName.isNotEmpty) 'className': newName,
         if (meetingDay != null) 'meetingDay': meetingDay,
-      });
+      };
+    }
+    if (newName != null && newName.isNotEmpty) {
+      for (final d in (await _classGrants.where('adminCode', isEqualTo: code).get()).docs) {
+        refs[d.reference] = {'meetingName': newName};
+      }
+      for (final d in (await _meetingGrants.where('adminCode', isEqualTo: code).get()).docs) {
+        refs[d.reference] = {'meetingName': newName};
+      }
+    }
+    await _updateAll(refs);
+    return classes.docs.length;
+  }
+
+  Future<void> _updateAll(Map<DocumentReference<Map<String, dynamic>>, Map<String, dynamic>> refs) async {
+    final entries = refs.entries.where((e) => e.value.isNotEmpty).toList();
+    for (var i = 0; i < entries.length; i += 400) {
+      final batch = _db.batch();
+      for (final e in entries.skip(i).take(400)) {
+        batch.update(e.key, e.value);
+      }
+      await batch.commit();
+    }
+  }
+
+  Future<void> _deleteWhere(Query<Map<String, dynamic>> query) async {
+    final docs = (await query.get()).docs;
+    for (var i = 0; i < docs.length; i += 400) {
+      final batch = _db.batch();
+      for (final d in docs.skip(i).take(400)) {
+        batch.delete(d.reference);
+      }
+      await batch.commit();
+    }
+  }
+
+  Future<int> countMeetingClasses(String adminCode) async {
+    final s = await _db.collection('classes').where('adminCode', isEqualTo: adminCode).get();
+    return s.docs.length;
+  }
+
+  /// مسح اجتماع (أدمن): فصوله بمخدوميها، وأمناءه، وكل الصلاحيات والطلبات عليه.
+  /// كل الخدام اللي كانوا داخلين عليه بيطلعوا. مابيرجعش.
+  Future<int> deleteMeeting(ChurchMeeting m) async {
+    final code = m.adminCode;
+    final classes = await _db.collection('classes').where('adminCode', isEqualTo: code).get();
+    final students = StudentRepository();
+    for (final c in classes.docs) {
+      await students.deleteClassWithStudents(c.id);
+    }
+    await _deleteWhere(_classGrants.where('adminCode', isEqualTo: code));
+    await _deleteWhere(_meetingGrants.where('adminCode', isEqualTo: code));
+    await _deleteWhere(_requests.where('adminCode', isEqualTo: code));
+    await _deleteWhere(_codes.where('adminCode', isEqualTo: code));
+    await _meetings.doc(code).delete();
+    unawaited(AuditRepository().log(
+      action: AuditLogModel.actionRevokeAccess,
+      details: 'مسح اجتماع ${m.title} و${classes.docs.length} فصل وكل الصلاحيات عليه',
+      actorName: await CurrentServant.name(),
+      adminCode: code,
+      churchName: m.churchName,
+    ));
+    return classes.docs.length;
+  }
+
+  /// مسح كنيسة (أدمن): كل اجتماعاتها (بفصولها وصلاحياتها) وسجلها.
+  Future<int> deleteChurch(ChurchModel church) async {
+    var classes = 0;
+    final meetings = await _meetings.where('churchId', isEqualTo: church.id).get();
+    for (final d in meetings.docs) {
+      classes += await deleteMeeting(ChurchMeeting.fromMap(d.id, d.data()));
+    }
+    // صلاحيات فاضلة على فصول الكنيسة (لو فيه فصول من غير اجتماع)
+    await _deleteWhere(_classGrants.where('churchId', isEqualTo: church.id));
+    // الخدام اللي كانوا تبع الكنيسة دي يبقوا من غير كنيسة
+    final users = await _db.collection('users').where('homeChurchId', isEqualTo: church.id).get();
+    await _updateAll({for (final u in users.docs) u.reference: {'homeChurchId': FieldValue.delete()}});
+    await _churches.doc(church.id).delete();
+    return classes;
+  }
 
   // ───────────────────────── أكواد الفصول ─────────────────────────
 
