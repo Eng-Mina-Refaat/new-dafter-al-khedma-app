@@ -435,19 +435,38 @@ class AccessRepository {
     );
   }
 
-  /// الخدام اللي بيظهروا في البحث قبل ما تكتب (وبيتفلتروا بالاسم على الجهاز):
-  /// الأدمن = كل الخدام المتوافق عليهم، أمين الاجتماع = خدام كنيسته.
-  Future<List<ServantLookup>> servantCandidates({required bool isAdmin, String churchId = ''}) async {
-    final users = _db.collection('users');
+  /// الخدام اللي بيظهروا في البحث (وبيتفلتروا بالاسم على الجهاز):
+  /// - الأدمن: كل الخدام المتوافق عليهم.
+  /// - أمين الاجتماع: خدام اجتماعه بس (اللي ليهم صلاحية على أي فصل فيه + الأمناء).
+  ///   الخادم الجديد بيدخل الاجتماع بطلب انضمام بكود الفصل، أو الأدمن يضيفه.
+  Future<List<ServantLookup>> servantCandidates({required bool isAdmin, String adminCode = ''}) async {
     try {
-      final Query<Map<String, dynamic>> q = isAdmin
-          ? users.where('status', isEqualTo: 'approved').limit(500)
-          : users.where('homeChurchId', isEqualTo: churchId).limit(300);
-      if (!isAdmin && churchId.isEmpty) return const [];
-      final s = await q.get();
-      final list = s.docs.map(_lookupFrom).whereType<ServantLookup>().toList()
-        ..sort((a, b) => a.name.compareTo(b.name));
-      return list;
+      if (isAdmin) {
+        final s = await _db
+            .collection('users')
+            .where('status', isEqualTo: 'approved')
+            .limit(500)
+            .get();
+        return s.docs.map(_lookupFrom).whereType<ServantLookup>().toList()
+          ..sort((a, b) => a.name.compareTo(b.name));
+      }
+      if (!isValidMeetingCode(adminCode)) return const [];
+      final found = <String, ServantLookup>{};
+      final grants = await _classGrants.where('adminCode', isEqualTo: adminCode).get();
+      final admins = await _meetingGrants.where('adminCode', isEqualTo: adminCode).get();
+      for (final d in [...grants.docs, ...admins.docs]) {
+        final m = d.data();
+        final uid = m['uid']?.toString() ?? '';
+        if (uid.isEmpty || found.containsKey(uid)) continue;
+        found[uid] = ServantLookup(
+          uid: uid,
+          name: m['servantName']?.toString() ?? '',
+          phone: m['servantPhone']?.toString() ?? '',
+          email: '',
+          homeChurchId: m['churchId']?.toString() ?? '',
+        );
+      }
+      return found.values.toList()..sort((a, b) => a.name.compareTo(b.name));
     } catch (_) {
       return const [];
     }

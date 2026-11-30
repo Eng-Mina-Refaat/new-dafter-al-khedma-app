@@ -221,8 +221,9 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
     required String hint,
     required String successMessage,
     required void Function(String code) onSave,
+    String initial = '',
   }) {
-    final TextEditingController codeController = TextEditingController();
+    final TextEditingController codeController = TextEditingController(text: initial);
     showDialog(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -270,7 +271,10 @@ class _SpacificClassesPageState extends State<SpacificClassesPage> {
 
   void updateClassCode(ClassModel classModel) => _codeDialog(
         title: 'تعديل كود الفصل',
-        message: 'الرجاء إدخال كود الفصل الجديد',
+        message: classModel.classCode.trim().isEmpty
+            ? 'الفصل ده مالوش كود. اكتب كود جديد'
+            : 'الكود الحالي: ${classModel.classCode.trim()}\nعدّله لو عايز تغيّره',
+        initial: classModel.classCode.trim(),
         hint: 'أدخل كود الفصل الجديد',
         successMessage: 'تم تحديث كود الفصل بنجاح',
         onSave: (code) =>

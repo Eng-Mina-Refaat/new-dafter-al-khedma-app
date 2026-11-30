@@ -1,4 +1,6 @@
 import 'package:absence_management/core/app_colors.dart';
+import 'package:absence_management/core/app_update.dart';
+import 'package:absence_management/core/contact_actions.dart';
 import 'package:absence_management/data/models/access_models.dart';
 import 'package:absence_management/data/models/class_model.dart';
 import 'package:absence_management/data/repo/access_repository.dart';
@@ -7,6 +9,7 @@ import 'package:absence_management/data/repo/student_repo.dart';
 import 'package:absence_management/presentation/screens/access/access_requests_page.dart';
 import 'package:absence_management/presentation/screens/access/access_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// صلاحيات الخدام في اجتماع: مين خادم على أنهي فصل، وأمناء الاجتماع.
@@ -58,6 +61,7 @@ class _AccessManagementPageState extends State<AccessManagementPage> {
       context,
       title: 'إضافة خادم لفصل ${c.shortName}',
       churchId: _m.churchId,
+      adminCode: _m.adminCode,
       isAdmin: widget.isAdmin,
       existing: grants.where((g) => g.classId == c.id).map((g) => g.uid).toSet(),
     );
@@ -106,6 +110,83 @@ class _AccessManagementPageState extends State<AccessManagementPage> {
     }
   }
 
+  /// رسالة جاهزة للخادم: الكود وخطوات الانضمام ولينك تحميل التطبيق.
+  Future<void> _shareCode(ClassModel c) async {
+    final code = c.classCode.trim();
+    String apk = '';
+    try {
+      apk = (await AppUpdate.load(fromServer: false))?.apkUrl.trim() ?? '';
+    } catch (_) {}
+    final place = [
+      if (_m.name.isNotEmpty) 'اجتماع ${_m.name}',
+      if (_m.churchName.isNotEmpty) _m.churchName,
+    ].join(' — ');
+    final message = 'سلام ونعمة 🙏\n'
+        'علشان تبقى خادم في فصل ${c.shortName}${place.isEmpty ? '' : ' ($place)'} على تطبيق «دفتر الخدمة»:\n\n'
+        '1️⃣ افتح التطبيق وسجّل دخول بحسابك '
+        '(لو مالكش حساب اعمل «حساب جديد» واستنى موافقة الأدمن).\n'
+        '2️⃣ من الشاشة الرئيسية اضغط «انضم لفصل بالكود».\n'
+        '3️⃣ اكتب كود الفصل: $code\n\n'
+        'وأنا هوافق على طلبك أول ما يوصلني ✅'
+        '${apk.isEmpty ? '' : '\n\n📲 لو التطبيق مش عندك نزّله من هنا:\n$apk'}';
+    final ok = await ContactActions.whatsApp('', message);
+    if (!ok && mounted) {
+      await Clipboard.setData(ClipboardData(text: message));
+      if (mounted) AccessUi.snack(context, 'واتساب مافتحش — الرسالة اتنسخت، الزقها في أي شات');
+    }
+  }
+
+  Widget _codeRow(ClassModel c) {
+    final code = c.classCode.trim();
+    if (code.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.only(top: 6.h),
+        child: Text('الفصل ده مالوش كود — اعمله كود من زرار «كود الفصل» في صفحة الاجتماع.',
+            style: TextStyle(fontSize: 11.sp, color: AppColors.fg(AccessUi.orange))),
+      );
+    }
+    return Container(
+      margin: EdgeInsets.only(top: 8.h, bottom: 4.h),
+      padding: EdgeInsets.fromLTRB(10.w, 6.h, 6.w, 6.h),
+      decoration: BoxDecoration(
+        color: AppColors.bg(AccessUi.purple.withOpacity(.07)),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Row(children: [
+        Icon(Icons.vpn_key_rounded, size: 18.sp, color: AppColors.fg(AccessUi.purple)),
+        SizedBox(width: 6.w),
+        Text('كود الفصل: ', style: TextStyle(fontSize: 12.sp, color: AppColors.fg(Colors.black54))),
+        Expanded(
+          child: Text(code,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.start,
+              style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w800, color: AppColors.fg(AccessUi.ink))),
+        ),
+        IconButton(
+          tooltip: 'نسخ الكود',
+          visualDensity: VisualDensity.compact,
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: code));
+            if (mounted) AccessUi.snack(context, 'اتنسخ الكود $code');
+          },
+          icon: Icon(Icons.copy_rounded, size: 18.sp, color: AppColors.fg(AccessUi.purple)),
+        ),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.bg(const Color(0xFF25A35A)),
+            padding: EdgeInsets.symmetric(horizontal: 10.w),
+            visualDensity: VisualDensity.compact,
+          ),
+          onPressed: () => _shareCode(c),
+          icon: Icon(Icons.send_rounded, size: 16.sp),
+          label: Text('ابعته واتساب', style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w700)),
+        ),
+      ]),
+    );
+  }
+
   Future<void> _deleteClass(ClassModel c, int servants) async {
     final ok = await AccessUi.confirmDelete(
       context,
@@ -134,6 +215,7 @@ class _AccessManagementPageState extends State<AccessManagementPage> {
       context,
       title: 'تعيين أمين لاجتماع ${_m.name}',
       churchId: _m.churchId,
+      adminCode: _m.adminCode,
       isAdmin: widget.isAdmin,
       existing: admins.map((a) => a.uid).toSet(),
     );
@@ -352,6 +434,7 @@ class _AccessManagementPageState extends State<AccessManagementPage> {
             icon: Icon(Icons.delete_outline_rounded, color: AppColors.fg(AccessUi.red), size: 20.sp),
           ),
         ]),
+        _codeRow(c),
         if (mine.isEmpty)
           Padding(
             padding: EdgeInsets.symmetric(vertical: 6.h),

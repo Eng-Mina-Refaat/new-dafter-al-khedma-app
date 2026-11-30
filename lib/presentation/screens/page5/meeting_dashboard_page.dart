@@ -11,7 +11,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// لوحة متابعة أمين الخدمة:
 /// - نسبة الحضور لكل فصل في آخر اجتماع مقارنة باللي قبله.
 /// - الفصول اللي لسه ماسجلتش حضور آخر اجتماع.
-/// - المخدومين اللي محتاجين افتقاد، ومين اتفقد ومين لأ.
+/// - المخدومين اللي محتاجين افتقاد، ومين افتقد ومين لأ.
 class MeetingDashboardPage extends StatefulWidget {
   final List<ClassModel> classes;
   const MeetingDashboardPage({super.key, required this.classes});
@@ -260,7 +260,7 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
                           .map(_followUpCard),
                       if (_summaries.every((s) => _onlyPending ? s.needCount == 0 : s.followUps.isEmpty))
                         _okBox(_onlyPending
-                            ? 'كل الغايبين اتفقدوا 👏'
+                            ? 'كل الغايبين افتقدوا 👏'
                             : 'مفيش حد غايب آخر اجتماعين 🎉'),
                     ]),
                   ]),
@@ -363,7 +363,7 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
             _overviewStat('ماسجلوش', '$notReg فصل',
                 notReg == 0 ? Icons.check_circle_rounded : Icons.error_outline_rounded),
             _overviewStat('محتاجين افتقاد', '$need', Icons.hourglass_top_rounded),
-            _overviewStat('اتفقدوا', '$done', Icons.verified_rounded),
+            _overviewStat('افتقدوا', '$done', Icons.verified_rounded),
           ]),
         ],
       ),
@@ -542,7 +542,7 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
             padding: EdgeInsets.only(top: 4.h),
             child: Wrap(spacing: 6.w, runSpacing: 4.h, children: [
               _pill('${s.needCount} لسه', _orange),
-              _pill('${s.followedCount} اتفقدوا', _green),
+              _pill('${s.followedCount} افتقدوا', _green),
             ]),
           ),
           initiallyExpanded: s.needCount > 0,
@@ -586,7 +586,7 @@ class _MeetingDashboardPageState extends State<MeetingDashboardPage> {
                         color: AppColors.fg(_ink))),
                 Text(
                   r == null
-                      ? 'لسه ماتفقدش'
+                      ? 'لسه مافتقدش'
                       : '${FollowUpRecord.labelOf(r.status)} • ${_fmt(r.createdAt)}'
                           '${r.byName.isNotEmpty ? ' • ${r.byName}' : ''}'
                           '${r.note.isNotEmpty ? '\n${r.note}' : ''}',

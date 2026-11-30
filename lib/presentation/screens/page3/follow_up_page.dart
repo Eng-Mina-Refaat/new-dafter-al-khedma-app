@@ -70,7 +70,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
     return result.reversed.toList();
   }
 
-  /// بداية فترة الغياب: أي افتقاد من التاريخ ده وبعده بيتحسب "اتفقد".
+  /// بداية فترة الغياب: أي افتقاد من التاريخ ده وبعده بيتحسب "افتقد".
   DateTime get _periodStart =>
       DateTime.tryParse(selectedMeetings.first) ?? DateTime.now();
 
@@ -142,7 +142,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
   Map<String, FollowUpRecord> get _latest =>
       FollowUpRepository.latestByStudent(records);
 
-  /// المخدوم اتفقد (اتصلت/زرته) في فترة الغياب الحالية؟
+  /// المخدوم افتقد (اتصلت/زرته) في فترة الغياب الحالية؟
   bool _isFollowedUp(StudentModel s, Map<String, FollowUpRecord> latest) {
     final r = latest[s.id];
     if (r == null) return false;
@@ -497,8 +497,8 @@ class _FollowUpPageState extends State<FollowUpPage> {
                         spacing: 8,
                         children: [
                           _filterChip(_Filter.all, 'الكل (${absentStudents.length})'),
-                          _filterChip(_Filter.pending, 'لسه ماتفقدش ($pendingCount)'),
-                          _filterChip(_Filter.done, 'اتفقد ($doneCount)'),
+                          _filterChip(_Filter.pending, 'لسه مافتقدش ($pendingCount)'),
+                          _filterChip(_Filter.done, 'افتقد ($doneCount)'),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -569,7 +569,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
                     fontWeight: FontWeight.bold)),
             const SizedBox(height: 5),
             Text(
-                'اتصل أو ابعت واتساب، وبعدها سجّل الافتقاد — أمين الخدمة بيشوف مين اتفقد ومين لأ.',
+                'اتصل أو ابعت واتساب، وبعدها سجّل الافتقاد — أمين الخدمة بيشوف مين افتقد ومين لأ.',
                 style: TextStyle(
                     color: AppColors.fg(Colors.white70), height: 1.5, fontSize: 12.sp)),
             const SizedBox(height: 16),
@@ -577,7 +577,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
               children: [
                 _summaryValue('غايبين', '${absentStudents.length}'),
                 const SizedBox(width: 22),
-                _summaryValue('اتفقدوا', '$done'),
+                _summaryValue('افتقدوا', '$done'),
                 const SizedBox(width: 22),
                 _summaryValue('لسه', '$pending'),
                 const Spacer(),
@@ -626,7 +626,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
                 absentStudents.isEmpty
                     ? 'مفيش حد غايب الاجتماعات دي 🎉'
                     : filter == _Filter.pending
-                        ? 'كل الغايبين اتفقدوا 👏'
+                        ? 'كل الغايبين افتقدوا 👏'
                         : 'مفيش نتايج.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.fg(Colors.black54), height: 1.5)),
@@ -726,7 +726,7 @@ class _FollowUpPageState extends State<FollowUpPage> {
                           Icon(Icons.hourglass_top_rounded,
                               size: 16, color: AppColors.fg(Color(0xFF9A5B00))),
                           const SizedBox(width: 6),
-                          Text('لسه ماتفقدش',
+                          Text('لسه مافتقدش',
                               style: TextStyle(
                                   fontSize: 11.5.sp,
                                   fontWeight: FontWeight.w700,

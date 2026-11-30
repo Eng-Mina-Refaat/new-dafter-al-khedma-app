@@ -185,13 +185,16 @@ class AccessUi {
   }
 }
 
-/// اختيار خادم: بحث بالاسم أو التليفون أو الإيميل.
-/// [churchId] = كنيسة الاجتماع (علشان نعرض خدامها الأول ونعلّم اللي من كنيسة تانية).
+/// اختيار خادم بالاسم أو التليفون.
+/// - الأدمن: بيدوّر في كل الخدام (بالاسم أو التليفون أو الإيميل).
+/// - أمين الاجتماع: خدام اجتماعه [adminCode] بس.
+/// [churchId] = كنيسة الاجتماع (علشان نعلّم اللي من كنيسة تانية).
 /// [existing] = اللي متضافين بالفعل (بيظهروا بس مش بيتختاروا).
 Future<ServantLookup?> showServantPicker(
   BuildContext context, {
   required String title,
   String churchId = '',
+  String adminCode = '',
   bool isAdmin = false,
   Set<String> existing = const {},
 }) {
@@ -203,6 +206,7 @@ Future<ServantLookup?> showServantPicker(
     builder: (_) => _ServantPickerSheet(
       title: title,
       churchId: churchId,
+      adminCode: adminCode,
       isAdmin: isAdmin,
       existing: existing,
     ),
@@ -212,12 +216,14 @@ Future<ServantLookup?> showServantPicker(
 class _ServantPickerSheet extends StatefulWidget {
   final String title;
   final String churchId;
+  final String adminCode;
   final bool isAdmin;
   final Set<String> existing;
 
   const _ServantPickerSheet({
     required this.title,
     required this.churchId,
+    required this.adminCode,
     required this.isAdmin,
     required this.existing,
   });
@@ -240,7 +246,7 @@ class _ServantPickerSheetState extends State<_ServantPickerSheet> {
   void initState() {
     super.initState();
     _repo
-        .servantCandidates(isAdmin: widget.isAdmin, churchId: widget.churchId)
+        .servantCandidates(isAdmin: widget.isAdmin, adminCode: widget.adminCode)
         .then((list) {
       if (mounted) {
         setState(() {
@@ -264,7 +270,8 @@ class _ServantPickerSheetState extends State<_ServantPickerSheet> {
     setState(() {});
     _debounce?.cancel();
     final q = value.trim();
-    if (q.length < 2) {
+    // أمين الاجتماع بيدوّر في خدام اجتماعه بس (على الجهاز) — البحث في كل الخدام للأدمن
+    if (q.length < 2 || !widget.isAdmin) {
       setState(() {
         _remote.clear();
         _searching = false;
@@ -362,7 +369,9 @@ class _ServantPickerSheetState extends State<_ServantPickerSheet> {
               textInputAction: TextInputAction.search,
               style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w600, color: AppColors.fg(AccessUi.ink)),
               decoration: InputDecoration(
-                hintText: 'اكتب اسم الخادم أو تليفونه أو إيميله',
+                hintText: widget.isAdmin
+                    ? 'اكتب اسم الخادم أو تليفونه أو إيميله'
+                    : 'اكتب اسم الخادم أو تليفونه',
                 filled: true,
                 fillColor: AppColors.bg(Colors.white),
                 prefixIcon: Icon(Icons.search_rounded, color: AppColors.fg(AccessUi.purple)),
@@ -397,7 +406,7 @@ class _ServantPickerSheetState extends State<_ServantPickerSheet> {
               Expanded(
                 child: Text(
                   query.isEmpty
-                      ? (widget.isAdmin ? 'كل الخدام المتوافق عليهم' : 'خدام كنيستك — أو اكتب اسم أي خادم')
+                      ? (widget.isAdmin ? 'كل الخدام المتوافق عليهم' : 'خدام الاجتماع')
                       : 'النتايج (${results.length})',
                   style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.w700, color: AppColors.fg(Colors.black54)),
                 ),
@@ -430,14 +439,19 @@ class _ServantPickerSheetState extends State<_ServantPickerSheet> {
               size: 46.sp, color: AppColors.fg(AccessUi.purple.withOpacity(.45))),
           SizedBox(height: 10.h),
           Text(
-            query.isEmpty ? 'اكتب اسم الخادم علشان تدوّر عليه' : 'مفيش خادم بالاسم ده',
+            query.isEmpty
+                ? (widget.isAdmin ? 'اكتب اسم الخادم علشان تدوّر عليه' : 'لسه مفيش خدام في الاجتماع')
+                : 'مفيش خادم بالاسم ده',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700, color: AppColors.fg(AccessUi.ink)),
           ),
           SizedBox(height: 6.h),
           Text(
-            'لازم يكون عامل حساب في التطبيق والأدمن وافق عليه. '
-            'لو مش لاقيه بالاسم جرّب رقم تليفونه.',
+            widget.isAdmin
+                ? 'لازم يكون عامل حساب في التطبيق والأدمن وافق عليه. '
+                    'لو مش لاقيه بالاسم جرّب رقم تليفونه.'
+                : 'هنا بيظهر خدام اجتماعك بس. الخادم الجديد يكتب كود الفصل من «انضم لفصل بالكود» '
+                    'وطلبه هيوصلك في «الطلبات»، أو الأدمن يضيفه.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12.sp, height: 1.5, color: AppColors.fg(Colors.black54)),
           ),
@@ -448,9 +462,10 @@ class _ServantPickerSheetState extends State<_ServantPickerSheet> {
 
   Widget _resultTile(ServantLookup s) {
     final already = widget.existing.contains(s.uid);
-    final otherChurch =
+    // العلامات دي للأدمن بس (أمين الاجتماع بيشوف خدام اجتماعه أصلًا)
+    final otherChurch = widget.isAdmin &&
         s.homeChurchId.isNotEmpty && widget.churchId.isNotEmpty && s.homeChurchId != widget.churchId;
-    final isNew = s.homeChurchId.isEmpty;
+    final isNew = widget.isAdmin && s.homeChurchId.isEmpty;
     final name = s.name.isEmpty ? s.email : s.name;
     final initial = name.isEmpty ? '؟' : name.characters.first;
     return Padding(
